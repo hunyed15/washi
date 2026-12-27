@@ -41,6 +41,7 @@ export interface ShowcaseHomeViewProps {
   onOpenComponents: (componentId?: string) => void;
   onOpenTemplates: () => void;
   onOpenFoundations?: () => void;
+  onOpenAiTooling?: () => void;
 }
 
 function PlatformIcons({ mobile = true }: { mobile?: boolean }) {
@@ -165,28 +166,66 @@ function MiniSpark({ data, color }: { data: number[]; color: string }) {
   );
 }
 
+const MCP_QUICK_TOOLS = [
+  { name: "washi_list_modules", desc: "6 大跨端模组与 49 套模板索引" },
+  { name: "washi_search_components", desc: "按关键词与终端类型实时检索" },
+  { name: "washi_get_source", desc: "读取最新 TS / CSS / WXSS 源码" },
+  { name: "washi_get_tokens", desc: "导出 json / css / wxss / rn 令牌" },
+  { name: "washi_get_guidelines", desc: "返回 DESIGN.md + SKILL.md 护栏" },
+];
+
+const MCP_SNIPPET = `{
+  "mcpServers": {
+    "washi-ui": {
+      "command": "node",
+      "args": ["<path-to-washi>/packages/mcp-server/src/index.mjs"]
+    }
+  }
+}`;
+
 export function ShowcaseHomeView({
   onOpenComponents,
   onOpenTemplates,
   onOpenFoundations,
+  onOpenAiTooling,
 }: ShowcaseHomeViewProps) {
   const [activePlatform, setActivePlatform] = useState<"web" | "pc" | "app" | "mini">("web");
+  const [quickMode, setQuickMode] = useState<"cli" | "mcp" | "skill">("cli");
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const [copiedMcp, setCopiedMcp] = useState(false);
 
   const installCmd =
-    activePlatform === "web"
-      ? "pnpm washi:add web --to src/washi"
-      : activePlatform === "pc"
-        ? "pnpm washi:add pc --to src/washi"
-        : activePlatform === "app"
-          ? "pnpm washi:add app --to src/washi"
-          : "pnpm washi:add mini-app --to src/washi";
+    quickMode === "mcp"
+      ? "pnpm mcp  # stdio MCP Server (5 tools)"
+      : quickMode === "skill"
+        ? "cp -R skills/washi-ui .agents/skills/washi-ui"
+        : activePlatform === "web"
+          ? "pnpm washi:add web --to src/washi"
+          : activePlatform === "pc"
+            ? "pnpm washi:add pc --to src/washi"
+            : activePlatform === "app"
+              ? "pnpm washi:add app --to src/washi"
+              : "pnpm washi:add mini-app --to src/washi";
 
   const copyCommand = () => {
-    navigator.clipboard?.writeText(installCmd).catch(() => {});
+    const textToCopy = quickMode === "mcp" ? "pnpm mcp" : installCmd;
+    navigator.clipboard?.writeText(textToCopy).catch(() => {});
     setCopiedCmd(true);
-    toast.success("已复制安装命令");
+    toast.success(
+      quickMode === "mcp"
+        ? "已复制 MCP 启动命令"
+        : quickMode === "skill"
+          ? "已复制 Skill 接入命令"
+          : "已复制安装命令"
+    );
     window.setTimeout(() => setCopiedCmd(false), 1600);
+  };
+
+  const copyMcpJson = () => {
+    navigator.clipboard?.writeText(MCP_SNIPPET).catch(() => {});
+    setCopiedMcp(true);
+    toast.success("已复制 MCP 客户端 JSON 配置");
+    window.setTimeout(() => setCopiedMcp(false), 1600);
   };
 
   return (
@@ -220,9 +259,15 @@ export function ShowcaseHomeView({
                 <Button variant="secondary" size="md" onPress={onOpenTemplates}>
                   <span>探索 49 套场景模板</span>
                 </Button>
+                {onOpenAiTooling && (
+                  <Button variant="secondary" size="md" onPress={onOpenAiTooling}>
+                    <Sparkles className="size-3.5 text-accent" />
+                    <span>MCP &amp; Skill 接入</span>
+                  </Button>
+                )}
                 {onOpenFoundations && (
                   <Button variant="ghost" size="md" onPress={onOpenFoundations}>
-                    <span>阅读设计规范</span>
+                    <span>设计规范</span>
                   </Button>
                 )}
               </div>
@@ -230,15 +275,41 @@ export function ShowcaseHomeView({
 
             {/* Right Quick-Install & Proof Card */}
             <div className="lg:col-span-5">
-              <div className="w-paper flex flex-col gap-4 rounded-[14px] p-4.5">
-                <div className="flex items-center justify-between gap-2">
+              <div className="w-paper flex flex-col gap-3.5 rounded-[14px] p-4.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-fg">
                     <Terminal className="size-3.5 text-accent" />
-                    <span>双轨接入 · 子路径 npm 或源码直拷</span>
+                    <span>
+                      {quickMode === "cli"
+                        ? "双轨接入 · 源码直拷"
+                        : quickMode === "mcp"
+                          ? "Washi MCP · 5 个实时工具"
+                          : "Agent Skill · 视觉护栏"}
+                    </span>
                   </span>
-                  <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[10.5px] text-fg-muted">
-                    Zero Drift
-                  </span>
+                  <div className="inline-flex items-center rounded-[7px] bg-canvas p-0.5 text-[11px]">
+                    {(
+                      [
+                        { id: "cli", label: "CLI" },
+                        { id: "mcp", label: "MCP" },
+                        { id: "skill", label: "Skill" },
+                      ] as const
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setQuickMode(m.id)}
+                        className={cn(
+                          "cursor-pointer rounded-[5px] px-2 py-0.5 font-medium transition-colors",
+                          quickMode === m.id
+                            ? "bg-surface text-fg shadow-thumb"
+                            : "text-fg-muted hover:text-fg"
+                        )}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 rounded-[9px] border border-separator bg-canvas px-3 py-2.5 font-mono text-[12px] text-fg">
@@ -779,15 +850,93 @@ export function ShowcaseHomeView({
               <p className="text-[13px] leading-[20px] text-fg-secondary">
                 内置 DESIGN.md、SKILL.md、静态风格漂移检测与零依赖 MCP 服务，让 AI 编程工具实时读取最新源码、令牌与规范。
               </p>
-              {onOpenFoundations && (
+              {onOpenAiTooling ? (
                 <button
                   type="button"
-                  onClick={onOpenFoundations}
+                  onClick={onOpenAiTooling}
                   className="mt-auto inline-flex w-fit cursor-pointer items-center gap-1 text-[12.5px] font-medium text-accent hover:underline"
                 >
-                  查看规范与令牌 <ArrowRight className="size-3.5" />
+                  进入 MCP &amp; Skill 接入指南 <ArrowRight className="size-3.5" />
                 </button>
+              ) : (
+                onOpenFoundations && (
+                  <button
+                    type="button"
+                    onClick={onOpenFoundations}
+                    className="mt-auto inline-flex w-fit cursor-pointer items-center gap-1 text-[12.5px] font-medium text-accent hover:underline"
+                  >
+                    查看规范与令牌 <ArrowRight className="size-3.5" />
+                  </button>
+                )
               )}
+            </div>
+          </div>
+
+          {/* Dedicated MCP & Skill Capability Panel on Homepage */}
+          <div className="w-paper grid grid-cols-1 gap-5 rounded-[14px] p-5 lg:grid-cols-12 lg:p-6">
+            <div className="flex flex-col gap-3 lg:col-span-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-medium text-accent-soft-fg">
+                  @washi/mcp-server
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-fill px-2 py-0.5 font-mono text-[11px] font-medium text-fg-secondary">
+                  skills/washi-ui/SKILL.md
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-fill px-2 py-0.5 font-mono text-[11px] font-medium text-fg-secondary">
+                  llms.txt
+                </span>
+              </div>
+
+              <h3 className="text-[17px] font-medium tracking-[-0.015em] text-fg">
+                零依赖 stdio MCP Server 与 Agent Skill 开箱即用
+              </h3>
+              <p className="text-[13px] leading-[20px] text-fg-secondary">
+                兼容 Antigravity、Cursor、Claude Code 与 VS Code。MCP 暴露 5 个实时工具直接读取仓库源码与四端令牌，Skill 配合 <code className="rounded bg-fill px-1 font-mono text-[11.5px]">pnpm check:washi</code> 门禁锁死视觉与跨端边界。
+              </p>
+
+              <div className="grid grid-cols-1 gap-1.5 pt-1 sm:grid-cols-2">
+                {MCP_QUICK_TOOLS.map((tool) => (
+                  <div
+                    key={tool.name}
+                    className="flex flex-col rounded-[8px] border border-separator bg-canvas px-3 py-2"
+                  >
+                    <span className="font-mono text-[11.5px] font-medium text-fg">{tool.name}</span>
+                    <span className="mt-0.5 text-[11px] text-fg-muted">{tool.desc}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 lg:col-span-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-medium text-fg-secondary">
+                  MCP 客户端配置（Antigravity / Cursor / Claude Code）
+                </span>
+                <button
+                  type="button"
+                  onClick={copyMcpJson}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] bg-canvas px-2.5 py-1 text-[11.5px] font-medium text-fg-secondary shadow-field transition-colors hover:text-fg"
+                >
+                  {copiedMcp ? <Check className="size-3 text-success-fg" /> : <Copy className="size-3" />}
+                  <span>{copiedMcp ? "已复制" : "复制 JSON"}</span>
+                </button>
+              </div>
+
+              <pre className="overflow-x-auto rounded-[10px] border border-separator bg-canvas p-3.5 font-mono text-[11.5px] leading-[19px] text-fg">
+                {MCP_SNIPPET}
+              </pre>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="text-[12px] text-fg-muted">
+                  支持一键复制完整 <span className="font-mono text-fg-secondary">SKILL.md</span> 与 <span className="font-mono text-fg-secondary">llms.txt</span>
+                </span>
+                {onOpenAiTooling && (
+                  <Button variant="ink" size="sm" onPress={onOpenAiTooling}>
+                    <span>查看完整 MCP &amp; Skill 文档</span>
+                    <ArrowRight className="size-3.5" />
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </section>
@@ -809,6 +958,11 @@ export function ShowcaseHomeView({
                 <span>开始使用</span>
                 <ArrowRight className="size-4" />
               </Button>
+              {onOpenAiTooling && (
+                <Button variant="secondary" size="md" onPress={onOpenAiTooling}>
+                  <span>MCP &amp; Skill 接入</span>
+                </Button>
+              )}
               <Button variant="secondary" size="md" onPress={onOpenTemplates}>
                 <span>探索模板库</span>
               </Button>

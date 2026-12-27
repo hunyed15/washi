@@ -8,6 +8,11 @@ const base = rawBase === "/" ? "/" : `${rawBase.replace(/\/+$/, "")}/`;
 export default defineConfig({
   base,
   plugins: [react(), tailwindcss()],
+  server: {
+    fs: {
+      allow: ["../.."],
+    },
+  },
   optimizeDeps: {
     include: [
       "react",

@@ -26,8 +26,11 @@ const TemplatesView = lazy(() =>
 const FoundationsView = lazy(() =>
   import("./views/FoundationsView").then((m) => ({ default: m.FoundationsView }))
 );
+const AiToolingView = lazy(() =>
+  import("./views/AiToolingView").then((m) => ({ default: m.AiToolingView }))
+);
 
-type Section = "showcase" | "components" | "templates" | "foundations";
+type Section = "showcase" | "components" | "templates" | "foundations" | "ai";
 type ThemeMode = "light" | "dark";
 type DensityMode = "comfortable" | "compact";
 
@@ -45,6 +48,7 @@ function parseHashRoute(): {
   if (head === "components") return { section: "components", comp: rest || null, tpl: null };
   if (head === "templates") return { section: "templates", comp: null, tpl: rest || null };
   if (head === "foundations") return { section: "foundations", comp: null, tpl: null };
+  if (head === "ai" || head === "mcp") return { section: "ai", comp: null, tpl: null };
   return { section: "showcase", comp: null, tpl: null };
 }
 
@@ -88,7 +92,9 @@ export function App() {
             : "#templates"
           : section === "foundations"
             ? "#foundations"
-            : "#showcase";
+            : section === "ai"
+              ? "#ai"
+              : "#showcase";
     if (window.location.hash !== nextHash) {
       window.history.replaceState(null, "", nextHash);
     }
@@ -145,11 +151,12 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const navLinks: Array<{ id: Section; label: string }> = [
+  const navLinks: Array<{ id: Section; label: string; mobileLabel?: string }> = [
     { id: "showcase", label: "总览" },
     { id: "components", label: "组件" },
     { id: "templates", label: "模板" },
     { id: "foundations", label: "规范" },
+    { id: "ai", label: "MCP & Skill", mobileLabel: "MCP" },
   ];
 
   const openComponents = (componentId?: string) => {
@@ -367,7 +374,7 @@ export function App() {
                   active ? "bg-surface text-fg shadow-thumb" : "text-fg-secondary"
                 )}
               >
-                {link.label}
+                {link.mobileLabel ?? link.label}
               </button>
             );
           })}
@@ -412,6 +419,7 @@ export function App() {
               setSelectedTemplate(null);
             }}
             onOpenFoundations={() => setSection("foundations")}
+            onOpenAiTooling={() => setSection("ai")}
           />
         )}
         {section === "components" && (
@@ -445,6 +453,20 @@ export function App() {
             }
           >
             <FoundationsView />
+          </Suspense>
+        )}
+        {section === "ai" && (
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center">
+                <Spinner size="md" />
+              </div>
+            }
+          >
+            <AiToolingView
+              onOpenComponents={openComponents}
+              onOpenFoundations={() => setSection("foundations")}
+            />
           </Suspense>
         )}
       </div>
