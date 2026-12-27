@@ -1,0 +1,382 @@
+"use client";
+
+import { Fragment, useEffect, useId, useMemo, useState } from "react";
+import { CodeFork, Globe, Xmark } from "@gravity-ui/icons";
+import { parseMarkdownBlocks, sanitizeHref } from "@washi/core";
+import katex from "katex";
+import { cn } from "../../utils";
+import { CodeBlock } from "../CodeBlock";
+import type { SourceItem } from "./types";
+
+export interface StreamingMarkdownProps {
+  content: string;
+  streaming?: boolean;
+  sources?: SourceItem[];
+  onCitationClick?: (source: SourceItem, index: number) => void;
+  className?: string;
+}
+
+function MathBlock({ tex }: { tex: string }) {
+  const html = useMemo(() => {
+    try {
+      return katex.renderToString(tex, {
+        displayMode: true,
+        throwOnError: false,
+        strict: false,
+        trust: false,
+      });
+    } catch {
+      return null;
+    }
+  }, [tex]);
+
+  return (
+    <div
+      role="math"
+      aria-label={tex}
+      className="overflow-x-auto rounded-[10px] border border-separator bg-surface-muted/50 px-4 py-3 text-center text-fg"
+    >
+      {html ? (
+        <div dangerouslySetInnerHTML={{ __html: html }} />
+      ) : (
+        <span className="font-mono text-[13px]">{tex}</span>
+      )}
+    </div>
+  );
+}
+
+function MermaidDiagramBlock({ code }: { code: string }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [svg, setSvg] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Only attempt real Mermaid SVG render in real browser canvas (skip minimal jsdom)
+    if (typeof window === "undefined" || typeof document.createElementNS !== "function") return;
+    if (navigator.userAgent?.includes("jsdom")) return;
+
+    let cancelled = false;
+    const isDark = document.documentElement.dataset.theme === "dark";
+
+    import("mermaid")
+      .then(async (mod) => {
+        const mermaid = mod.default;
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "strict",
+          theme: isDark ? "dark" : "neutral",
+          fontFamily: "Inter Variable, Noto Sans SC Variable, sans-serif",
+        });
+        const rendered = await mermaid.render(`washi-mmd-${uid}`, code);
+        if (!cancelled) setSvg(rendered.svg);
+      })
+      .catch(() => {
+        if (!cancelled) setSvg(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [code, uid]);
+
+  const parsedEdges = useMemo(
+    () =>
+      code
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l && !/^(graph|flowchart|sequenceDiagram|stateDiagram)\b/i.test(l))
+        .map((l) => l.split(/-->|->/).map((s) => s.trim())),
+    [code]
+  );
+
+  return (
+    <div className="w-paper overflow-hidden rounded-[12px]">
+      <div className="flex items-center justify-between border-b border-separator bg-surface-muted/50 px-3 py-1.5 text-[11.5px]">
+        <span className="inline-flex items-center gap-1.5 font-medium text-fg">
+          <CodeFork className="size-3.5 text-accent" />
+          Mermaid 流程图
+        </span>
+        <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[10.5px] text-fg-muted">
+          {svg ? "svg" : "diagram"}
+        </span>
+      </div>
+
+      {svg ? (
+        <div
+          className="flex justify-center overflow-x-auto bg-surface p-4 [&_svg]:max-w-full"
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      ) : (
+        <div className="flex flex-col gap-2 bg-surface p-3.5">
+          {parsedEdges.map((nodes, ei) => (
+            <div key={ei} className="flex flex-wrap items-center gap-1.5">
+              {nodes.map((node, ni) => {
+                const clean = node.replace(/^[^[]+\[([^\]]+)\]$/, "$1");
+                return (
+                  <Fragment key={ni}>
+                    <span className="rounded-[7px] border border-border-strong bg-surface-muted/50 px-2.5 py-1 font-mono text-[12px] font-medium text-fg">
+                      {clean}
+                    </span>
+                    {ni < nodes.length - 1 && (
+                      <span aria-hidden="true" className="text-accent">
+                        →
+                      </span>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function StreamingMarkdown({
+  content,
+  streaming = false,
+  sources = [],
+  onCitationClick,
+  className,
+}: StreamingMarkdownProps) {
+  const [activeCit, setActiveCit] = useState<{ idx: number; source: SourceItem } | null>(null);
+  const blocks = parseMarkdownBlocks(content);
+
+  const renderInline = (text: string) => {
+    // Supports bold, italic, strikethrough, inline code, inline $math$, safe [label](url), and [n] citations
+    const parts = text.split(
+      /(\*\*[^*]+\*\*|\*[^*]+\*|~~[^~]+~~|`[^`]+`|\$[^$\n]+\$|\[[^\]]+\]\([^)]+\)|\[\d+\])/g
+    );
+    return parts.map((part, idx) => {
+      if (part.startsWith("**") && part.endsWith("**")) {
+        return (
+          <strong key={idx} className="font-medium text-fg">
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+        return (
+          <em key={idx} className="italic">
+            {part.slice(1, -1)}
+          </em>
+        );
+      }
+      if (part.startsWith("~~") && part.endsWith("~~")) {
+        return (
+          <del key={idx} className="text-fg-muted line-through">
+            {part.slice(2, -2)}
+          </del>
+        );
+      }
+      if (part.startsWith("`") && part.endsWith("`")) {
+        return (
+          <code
+            key={idx}
+            className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[12px] text-fg"
+          >
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+      if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
+        const tex = part.slice(1, -1);
+        try {
+          const html = katex.renderToString(tex, {
+            displayMode: false,
+            throwOnError: false,
+            strict: false,
+            trust: false,
+          });
+          return <span key={idx} dangerouslySetInnerHTML={{ __html: html }} />;
+        } catch {
+          return (
+            <code key={idx} className="font-mono text-[12px]">
+              {tex}
+            </code>
+          );
+        }
+      }
+      const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      if (linkMatch) {
+        const safeUrl = sanitizeHref(linkMatch[2]);
+        if (!safeUrl) return <Fragment key={idx}>{linkMatch[1]}</Fragment>;
+        return (
+          <a
+            key={idx}
+            href={safeUrl}
+            target={safeUrl.startsWith("http") ? "_blank" : undefined}
+            rel={safeUrl.startsWith("http") ? "noopener noreferrer" : undefined}
+            className="font-medium text-accent underline underline-offset-2 hover:text-accent-hover"
+          >
+            {linkMatch[1]}
+          </a>
+        );
+      }
+      const citMatch = part.match(/^\[(\d+)\]$/);
+      if (citMatch) {
+        const num = Number(citMatch[1]);
+        const src = sources[num - 1];
+        return (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => {
+              if (src) {
+                setActiveCit((cur) => (cur?.idx === num ? null : { idx: num, source: src }));
+                onCitationClick?.(src, num);
+              }
+            }}
+            className="w-num mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-[4px] bg-accent-soft px-1 align-baseline font-mono text-[10.5px] font-medium text-accent-soft-fg transition-colors hover:bg-accent hover:text-accent-fg"
+          >
+            {num}
+          </button>
+        );
+      }
+      return <Fragment key={idx}>{part}</Fragment>;
+    });
+  };
+
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-3 text-[14px] leading-[22px] text-fg-secondary",
+        className
+      )}
+    >
+      {blocks.map((blk, idx) => {
+        const isLast = idx === blocks.length - 1;
+        if (blk.type === "hr") {
+          return <hr key={idx} className="my-1 border-separator" />;
+        }
+        if (blk.type === "code") {
+          return (
+            <CodeBlock
+              key={idx}
+              code={blk.text}
+              language={blk.language}
+              showLineNumbers={false}
+            />
+          );
+        }
+        if (blk.type === "table" && blk.headers) {
+          return (
+            <div key={idx} className="w-paper overflow-x-auto rounded-[12px]">
+              <table className="w-full border-collapse text-left text-[12.5px]">
+                <thead>
+                  <tr className="border-b border-separator bg-surface-muted/50">
+                    {blk.headers.map((h, hi) => (
+                      <th key={hi} className="px-3 py-2 font-medium text-fg">
+                        {renderInline(h)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {blk.rows?.map((row, ri) => (
+                    <tr key={ri} className="border-t border-separator bg-surface">
+                      {row.map((cell, ci) => (
+                        <td key={ci} className="px-3 py-2 text-fg-secondary">
+                          {renderInline(cell)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        if (blk.type === "mermaid") {
+          return <MermaidDiagramBlock key={idx} code={blk.text} />;
+        }
+        if (blk.type === "math") {
+          return <MathBlock key={idx} tex={blk.text} />;
+        }
+        if (blk.type === "heading") {
+          return (
+            <div
+              key={idx}
+              className={cn(
+                "font-medium tracking-[-0.015em] text-fg",
+                blk.level === 1
+                  ? "text-[17px]"
+                  : blk.level === 2
+                    ? "text-[15.5px]"
+                    : "text-[14px]"
+              )}
+            >
+              {renderInline(blk.text)}
+            </div>
+          );
+        }
+        if (blk.type === "quote") {
+          return (
+            <blockquote
+              key={idx}
+              className="rounded-r-[8px] border-l-2 border-accent bg-surface-muted/50 py-2 pr-3 pl-3.5 text-[13px] text-fg-secondary"
+            >
+              {renderInline(blk.text)}
+            </blockquote>
+          );
+        }
+        if (blk.type === "list") {
+          const ListTag = blk.ordered ? "ol" : "ul";
+          return (
+            <ListTag key={idx} className="flex flex-col gap-1.5 pl-4">
+              {blk.items?.map((item, ii) => (
+                <li
+                  key={ii}
+                  className={cn(
+                    blk.ordered ? "list-decimal" : "list-disc",
+                    "marker:text-fg-muted"
+                  )}
+                >
+                  {renderInline(item)}
+                </li>
+              ))}
+            </ListTag>
+          );
+        }
+        return (
+          <p key={idx}>
+            {renderInline(blk.text)}
+            {streaming && isLast && (
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse rounded-[2px] bg-accent"
+              />
+            )}
+          </p>
+        );
+      })}
+
+      {activeCit && (
+        <div className="w-paper flex items-start justify-between gap-3 rounded-[10px] p-3 text-[12.5px]">
+          <div className="flex items-start gap-2.5">
+            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[6px] bg-accent-soft text-accent">
+              <Globe className="size-3.5" />
+            </span>
+            <div>
+              <div className="font-medium text-fg">
+                [{activeCit.idx}] {activeCit.source.title}
+              </div>
+              <div className="font-mono text-[11px] text-fg-muted">{activeCit.source.domain}</div>
+              {activeCit.source.snippet && (
+                <p className="mt-1 text-[12px] text-fg-secondary">{activeCit.source.snippet}</p>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="关闭引用预览"
+            onClick={() => setActiveCit(null)}
+            className="cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+          >
+            <Xmark className="size-3.5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

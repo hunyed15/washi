@@ -1,0 +1,1383 @@
+{
+  "$schema": "https://washi.ui/schema/registry.v2.json",
+  "name": "washi-ui",
+  "version": "2.1.0",
+  "platforms": [
+    "web",
+    "pc",
+    "app",
+    "mini-app"
+  ],
+  "modules": [
+    {
+      "id": "tokens",
+      "package": "@washi/tokens",
+      "platform": "all",
+      "description": "Single-source light/dark WCAG AA tokens outputting theme.css, tokens.json, tokens.wxss (WeChat/uni-app), and tokens.rn.ts (React Native)",
+      "files": [
+        "packages/tokens/src/tokens.ts",
+        "packages/tokens/dist/theme.css",
+        "packages/tokens/dist/tokens.wxss",
+        "packages/tokens/dist/tokens.rn.ts"
+      ],
+      "dependencies": [],
+      "registryDependencies": []
+    },
+    {
+      "id": "core",
+      "package": "@washi/core",
+      "platform": "all",
+      "description": "Zero-DOM pure TypeScript logic: ISO QR encoder (uqr), streaming Markdown parser, i18n, password strength, real-clock date presets, Vercel AI SDK adapter",
+      "files": [
+        "packages/core/src/index.ts"
+      ],
+      "dependencies": [
+        "uqr"
+      ],
+      "registryDependencies": []
+    },
+    {
+      "id": "web",
+      "package": "@washi/web",
+      "platform": "web",
+      "description": "React 19 + HeroUI v3 + Tailwind v4 Web & AI Agent UI library with subpath entries (core/charts/ai), WashiProvider, and full keyboard/a11y",
+      "files": [
+        "packages/web/src/components/Accordion.tsx",
+        "packages/web/src/components/ActionMenu.tsx",
+        "packages/web/src/components/Alert.tsx",
+        "packages/web/src/components/AppShell.tsx",
+        "packages/web/src/components/Button.tsx",
+        "packages/web/src/components/Card.tsx",
+        "packages/web/src/components/Charts.tsx",
+        "packages/web/src/components/Chip.tsx",
+        "packages/web/src/components/CodeBlock.tsx",
+        "packages/web/src/components/CommunityData.tsx",
+        "packages/web/src/components/CommunityInputs.tsx",
+        "packages/web/src/components/ContextMenu.tsx",
+        "packages/web/src/components/DataTable.tsx",
+        "packages/web/src/components/Display.tsx",
+        "packages/web/src/components/EnterpriseWidgets.tsx",
+        "packages/web/src/components/Feedback.tsx",
+        "packages/web/src/components/FloatingPortal.tsx",
+        "packages/web/src/components/FormAdvanced.tsx",
+        "packages/web/src/components/Input.tsx",
+        "packages/web/src/components/KpiCard.tsx",
+        "packages/web/src/components/MobilePrimitives.tsx",
+        "packages/web/src/components/Navigation.tsx",
+        "packages/web/src/components/NumberField.tsx",
+        "packages/web/src/components/Overlays.tsx",
+        "packages/web/src/components/RadioGroup.tsx",
+        "packages/web/src/components/SearchField.tsx",
+        "packages/web/src/components/Segment.tsx",
+        "packages/web/src/components/Select.tsx",
+        "packages/web/src/components/SelectionControls.tsx",
+        "packages/web/src/components/Textarea.tsx",
+        "packages/web/src/components/WashiProvider.tsx",
+        "packages/web/src/components/agent/AgentAvatar.tsx",
+        "packages/web/src/components/agent/AgentProgress.tsx",
+        "packages/web/src/components/agent/AiEcosystem.tsx",
+        "packages/web/src/components/agent/ApprovalCard.tsx",
+        "packages/web/src/components/agent/ArtifactCard.tsx",
+        "packages/web/src/components/agent/ChatMessage.tsx",
+        "packages/web/src/components/agent/ComposerPanel.tsx",
+        "packages/web/src/components/agent/GenerativeUIContainer.tsx",
+        "packages/web/src/components/agent/QuestionnaireCard.tsx",
+        "packages/web/src/components/agent/ReasoningPanel.tsx",
+        "packages/web/src/components/agent/SourcesBar.tsx",
+        "packages/web/src/components/agent/StreamingMarkdown.tsx",
+        "packages/web/src/components/agent/TokenQuotaMeter.tsx",
+        "packages/web/src/components/agent/ToolCallCard.tsx",
+        "packages/web/src/components/agent/VoiceInputBar.tsx",
+        "packages/web/src/components/agent/types.ts",
+        "packages/web/src/components/agent/useWashiChat.ts",
+        "packages/web/src/components/pro/ActivityRings.tsx",
+        "packages/web/src/components/pro/CommandMenu.tsx",
+        "packages/web/src/components/pro/KanbanBoard.tsx",
+        "packages/web/src/components/pro/ScheduleCard.tsx",
+        "packages/web/src/entries/ai.ts",
+        "packages/web/src/entries/charts.ts",
+        "packages/web/src/entries/core.ts",
+        "packages/web/src/index.ts",
+        "packages/web/src/styles/washi.css",
+        "packages/web/src/utils.ts"
+      ],
+      "dependencies": [
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "@gravity-ui/icons",
+        "@heroui/react",
+        "@heroui/styles",
+        "@internationalized/date",
+        "@tanstack/react-table",
+        "clsx",
+        "katex",
+        "mermaid",
+        "recharts",
+        "shiki",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "tokens",
+        "core"
+      ]
+    },
+    {
+      "id": "pc",
+      "package": "@washi/pc",
+      "platform": "pc",
+      "description": "Tauri / Electron desktop workbench shell (data-tauri-drag-region WindowTitlebar, ActivityRail, WorkbenchTabs, pointer-drag SplitPane, StatusBar)",
+      "files": [
+        "packages/pc/src/components.tsx",
+        "packages/pc/src/index.ts"
+      ],
+      "dependencies": [
+        "@gravity-ui/icons"
+      ],
+      "registryDependencies": [
+        "web",
+        "core"
+      ]
+    },
+    {
+      "id": "app",
+      "package": "@washi/app",
+      "platform": "app",
+      "description": "Route B zero-DOM Mobile App kit (WashiAppProvider primitive adapter for React Native / Expo + MobileShell, MobileListGroup, SwipeCell, PullToRefresh, ResultView, BottomTabBar, ActionSheet)",
+      "files": [
+        "packages/app/src/components.tsx",
+        "packages/app/src/index.ts",
+        "packages/app/src/primitives.tsx"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens",
+        "core"
+      ]
+    },
+    {
+      "id": "mini-app",
+      "package": "@washi/mini-app",
+      "platform": "mini-app",
+      "description": "Route B zero-DOM Mini App kit (WashiMiniProvider primitive adapter for Taro 4 + CapsuleNavbar, NoticeBar, GridMenu, PickupCodeCard, SkuActionBar, CascaderPicker, MiniTabBar + WXSS stylesheet)",
+      "files": [
+        "packages/mini-app/src/components.tsx",
+        "packages/mini-app/src/index.ts",
+        "packages/mini-app/src/mini-app.css",
+        "packages/mini-app/src/mini-app.wxss",
+        "packages/mini-app/src/primitives.tsx"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens",
+        "core"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "washi-provider",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/WashiProvider.tsx",
+        "packages/web/src/utils.ts"
+      ],
+      "exports": [
+        "WashiProvider",
+        "useWashi",
+        "cn"
+      ],
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "core"
+      ]
+    },
+    {
+      "id": "multi-select",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/CommunityInputs.tsx"
+      ],
+      "exports": [
+        "MultiSelect",
+        "PasswordInput",
+        "PresetDateRangePicker"
+      ],
+      "dependencies": [
+        "@gravity-ui/icons"
+      ],
+      "registryDependencies": [
+        "core",
+        "washi-provider"
+      ]
+    },
+    {
+      "id": "community-data",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/CommunityData.tsx"
+      ],
+      "exports": [
+        "Tracker",
+        "CategoryBar",
+        "DonutChartCard",
+        "PackageManagerCode",
+        "QRCodeCard",
+        "ImageZoom",
+        "NumberTicker",
+        "Marquee",
+        "AnnouncementBar"
+      ],
+      "dependencies": [
+        "@gravity-ui/icons",
+        "recharts"
+      ],
+      "registryDependencies": [
+        "core",
+        "washi-provider"
+      ]
+    },
+    {
+      "id": "charts",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/Charts.tsx",
+        "packages/web/src/entries/charts.ts"
+      ],
+      "exports": [
+        "AreaChartCard",
+        "BarChartCard",
+        "LineChartCard",
+        "ComboChartCard",
+        "BarList"
+      ],
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "washi-provider"
+      ]
+    },
+    {
+      "id": "context-menu",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/ContextMenu.tsx",
+        "packages/web/src/components/FloatingPortal.tsx"
+      ],
+      "exports": [
+        "ContextMenu",
+        "FloatingPortal"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "washi-provider"
+      ]
+    },
+    {
+      "id": "ai-ecosystem",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/agent/AiEcosystem.tsx",
+        "packages/web/src/components/agent/StreamingMarkdown.tsx",
+        "packages/web/src/components/agent/ComposerPanel.tsx",
+        "packages/web/src/components/agent/ApprovalCard.tsx",
+        "packages/web/src/components/agent/useWashiChat.ts"
+      ],
+      "exports": [
+        "WelcomePrompts",
+        "MessageActions",
+        "AutoScrollContainer",
+        "StreamingMarkdown",
+        "ComposerPanel",
+        "ApprovalCard",
+        "useWashiChat"
+      ],
+      "dependencies": [
+        "@gravity-ui/icons"
+      ],
+      "registryDependencies": [
+        "core"
+      ]
+    },
+    {
+      "id": "pc-workbench",
+      "module": "pc",
+      "files": [
+        "packages/pc/src/components.tsx",
+        "packages/pc/src/index.ts"
+      ],
+      "exports": [
+        "WindowTitlebar",
+        "ActivityRail",
+        "WorkbenchTabs",
+        "SplitPane",
+        "StatusBar",
+        "ShortcutBadge"
+      ],
+      "dependencies": [
+        "@gravity-ui/icons"
+      ],
+      "registryDependencies": [
+        "web",
+        "core"
+      ]
+    },
+    {
+      "id": "app-mobile",
+      "module": "app",
+      "files": [
+        "packages/app/src/primitives.tsx",
+        "packages/app/src/components.tsx",
+        "packages/app/src/index.ts"
+      ],
+      "exports": [
+        "WashiAppProvider",
+        "useWashiApp",
+        "MobileShell",
+        "MobileListGroup",
+        "SwipeCell",
+        "PullToRefresh",
+        "ResultView",
+        "BottomTabBar",
+        "ActionSheet"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens",
+        "core"
+      ]
+    },
+    {
+      "id": "mini-app-kit",
+      "module": "mini-app",
+      "files": [
+        "packages/mini-app/src/primitives.tsx",
+        "packages/mini-app/src/components.tsx",
+        "packages/mini-app/src/index.ts",
+        "packages/mini-app/src/mini-app.css",
+        "packages/mini-app/src/mini-app.wxss"
+      ],
+      "exports": [
+        "WashiMiniProvider",
+        "useWashiMini",
+        "CapsuleNavbar",
+        "NoticeBar",
+        "GridMenu",
+        "PickupCodeCard",
+        "SkuActionBar",
+        "CascaderPicker",
+        "MiniTabBar"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens",
+        "core"
+      ]
+    }
+  ],
+  "templates": [
+    "cloud-portal",
+    "api-docs",
+    "auth-portal",
+    "bento",
+    "aurora",
+    "editorial",
+    "swiss",
+    "flat2",
+    "organic",
+    "eink",
+    "glass",
+    "antd",
+    "rbac-admin",
+    "billing-center",
+    "carbon",
+    "data-dense",
+    "dark-dev",
+    "chakra",
+    "shoelace",
+    "mantine",
+    "terminal",
+    "crm-pipeline",
+    "heroui",
+    "ai-native",
+    "shadcn",
+    "material3",
+    "mail-client",
+    "team-im",
+    "vscode",
+    "jetbrains",
+    "obsidian",
+    "macos-light",
+    "fluent2",
+    "radix-themes",
+    "adwaita",
+    "media-player",
+    "cmdk",
+    "liquid-glass",
+    "mini-retail",
+    "app-workspace",
+    "ios",
+    "neubrutalism",
+    "neumorphism",
+    "claymorphism",
+    "cyberpunk",
+    "y2k",
+    "skeuo",
+    "spatial",
+    "pixel"
+  ],
+  "templateItems": [
+    {
+      "id": "template-cloud-portal",
+      "templateId": "cloud-portal",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "企业云官网与定价",
+      "productName": "千帆智算云",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP0.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-api-docs",
+      "templateId": "api-docs",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "API 开放平台与调试台",
+      "productName": "Nexus Open",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP1.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-auth-portal",
+      "templateId": "auth-portal",
+      "group": "marketing",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "企业登录与开户向导",
+      "productName": "PassGate",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP1.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-bento",
+      "templateId": "bento",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "AI 便当格主页",
+      "productName": "Cove",
+      "files": [
+        "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-aurora",
+      "templateId": "aurora",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "AI 观测着陆页",
+      "productName": "Lumen",
+      "files": [
+        "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-editorial",
+      "templateId": "editorial",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "数字季刊排版",
+      "productName": "The Long Margin",
+      "files": [
+        "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-swiss",
+      "templateId": "swiss",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "瑞士极简作品集",
+      "productName": "Büro Raster",
+      "files": [
+        "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-flat2",
+      "templateId": "flat2",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "协作白板官网",
+      "productName": "Lattice",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-organic",
+      "templateId": "organic",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "品牌零售独立站",
+      "productName": "Loam",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-eink",
+      "templateId": "eink",
+      "group": "marketing",
+      "platforms": [
+        "web",
+        "app"
+      ],
+      "title": "长文精读与边注",
+      "productName": "The Quiet Folio",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-glass",
+      "templateId": "glass",
+      "group": "marketing",
+      "platforms": [
+        "web"
+      ],
+      "title": "流媒体产品页",
+      "productName": "Prism",
+      "files": [
+        "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-antd",
+      "templateId": "antd",
+      "group": "admin",
+      "platforms": [
+        "web"
+      ],
+      "title": "审批控制台",
+      "productName": "云枢工作台",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-rbac-admin",
+      "templateId": "rbac-admin",
+      "group": "admin",
+      "platforms": [
+        "web"
+      ],
+      "title": "多租户权限与安全中心",
+      "productName": "ShieldAuth",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP0.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-billing-center",
+      "templateId": "billing-center",
+      "group": "admin",
+      "platforms": [
+        "web"
+      ],
+      "title": "财务账单与用量计费",
+      "productName": "LedgerPay",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP1.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-carbon",
+      "templateId": "carbon",
+      "group": "admin",
+      "platforms": [
+        "web"
+      ],
+      "title": "云资源台账",
+      "productName": "Vela Cloud",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-data-dense",
+      "templateId": "data-dense",
+      "group": "admin",
+      "platforms": [
+        "web"
+      ],
+      "title": "生产可观测面板",
+      "productName": "Sentriq",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-dark-dev",
+      "templateId": "dark-dev",
+      "group": "admin",
+      "platforms": [
+        "web"
+      ],
+      "title": "部署控制台",
+      "productName": "Relay",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-chakra",
+      "templateId": "chakra",
+      "group": "admin",
+      "platforms": [
+        "web"
+      ],
+      "title": "通用记录管理台",
+      "productName": "Tallymark",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-shoelace",
+      "templateId": "shoelace",
+      "group": "admin",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "主从资产台",
+      "productName": "Halyard",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-mantine",
+      "templateId": "mantine",
+      "group": "admin",
+      "platforms": [
+        "web"
+      ],
+      "title": "团队工单与负载后台",
+      "productName": "Rivet",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-terminal",
+      "templateId": "terminal",
+      "group": "admin",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "云运维终端台",
+      "productName": "binnacle",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-crm-pipeline",
+      "templateId": "crm-pipeline",
+      "group": "saas",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "销售管道与客户台",
+      "productName": "Horizon CRM",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP0.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-heroui",
+      "templateId": "heroui",
+      "group": "saas",
+      "platforms": [
+        "web"
+      ],
+      "title": "活动策划台 · 河岸开源周",
+      "productName": "Lanyard",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-ai-native",
+      "templateId": "ai-native",
+      "group": "saas",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "AI 研究与 Agent 工作台",
+      "productName": "Aster",
+      "files": [
+        "apps/docs/src/views/templates/registry.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-shadcn",
+      "templateId": "shadcn",
+      "group": "saas",
+      "platforms": [
+        "web"
+      ],
+      "title": "AI 网关总览台",
+      "productName": "Kestrel Gateway",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-material3",
+      "templateId": "material3",
+      "group": "saas",
+      "platforms": [
+        "web",
+        "app"
+      ],
+      "title": "轻量团队笔记",
+      "productName": "Morrow",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-mail-client",
+      "templateId": "mail-client",
+      "group": "desktop",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "三栏企业邮箱客户端",
+      "productName": "Dispatch Mail",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP0.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-team-im",
+      "templateId": "team-im",
+      "group": "desktop",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "团队频道 IM 客户端",
+      "productName": "RelayChat",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP1.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-vscode",
+      "templateId": "vscode",
+      "group": "desktop",
+      "platforms": [
+        "pc",
+        "web"
+      ],
+      "title": "桌面代码 IDE",
+      "productName": "Cinder Workbench",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-jetbrains",
+      "templateId": "jetbrains",
+      "group": "desktop",
+      "platforms": [
+        "pc"
+      ],
+      "title": "新一代桌面 IDE",
+      "productName": "Sable",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-obsidian",
+      "templateId": "obsidian",
+      "group": "desktop",
+      "platforms": [
+        "pc",
+        "web"
+      ],
+      "title": "双链知识库笔记",
+      "productName": "Tessera",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-macos-light",
+      "templateId": "macos-light",
+      "group": "desktop",
+      "platforms": [
+        "pc"
+      ],
+      "title": "云盘桌面同步客户端",
+      "productName": "Kestrel",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-fluent2",
+      "templateId": "fluent2",
+      "group": "desktop",
+      "platforms": [
+        "pc"
+      ],
+      "title": "桌面系统设置",
+      "productName": "Lumen OS",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-radix-themes",
+      "templateId": "radix-themes",
+      "group": "desktop",
+      "platforms": [
+        "pc",
+        "web"
+      ],
+      "title": "独立偏好设置窗口",
+      "productName": "Trellis",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-adwaita",
+      "templateId": "adwaita",
+      "group": "desktop",
+      "platforms": [
+        "pc"
+      ],
+      "title": "Linux 本地工作区",
+      "productName": "Ginkgo",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-media-player",
+      "templateId": "media-player",
+      "group": "desktop",
+      "platforms": [
+        "pc"
+      ],
+      "title": "桌面音乐播放器",
+      "productName": "Overtone",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-cmdk",
+      "templateId": "cmdk",
+      "group": "desktop",
+      "platforms": [
+        "pc",
+        "web"
+      ],
+      "title": "全局命令启动器",
+      "productName": "Keyway",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-liquid-glass",
+      "templateId": "liquid-glass",
+      "group": "desktop",
+      "platforms": [
+        "pc"
+      ],
+      "title": "空间媒体控制台",
+      "productName": "Prism Spatial",
+      "files": [
+        "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-mini-retail",
+      "templateId": "mini-retail",
+      "group": "mobile",
+      "platforms": [
+        "mini",
+        "app"
+      ],
+      "title": "Mini App 零售点单闭环",
+      "productName": "鲜序优选",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP0.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-app-workspace",
+      "templateId": "app-workspace",
+      "group": "mobile",
+      "platforms": [
+        "app",
+        "mini"
+      ],
+      "title": "移动审批与个人中心",
+      "productName": "Pulse Mobile",
+      "files": [
+        "apps/docs/src/views/templates/BusinessTemplatesP0.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-ios",
+      "templateId": "ios",
+      "group": "mobile",
+      "platforms": [
+        "app"
+      ],
+      "title": "移动音乐流媒体",
+      "productName": "Tempo Music",
+      "files": [
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-neubrutalism",
+      "templateId": "neubrutalism",
+      "group": "style",
+      "platforms": [
+        "web"
+      ],
+      "title": "孔版印刷俱乐部",
+      "productName": "LOUDMOUTH",
+      "files": [
+        "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-neumorphism",
+      "templateId": "neumorphism",
+      "group": "style",
+      "platforms": [
+        "web",
+        "app"
+      ],
+      "title": "智能家居面板",
+      "productName": "Halo",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-claymorphism",
+      "templateId": "claymorphism",
+      "group": "style",
+      "platforms": [
+        "web",
+        "app"
+      ],
+      "title": "儿童习惯激励",
+      "productName": "Pippin",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-cyberpunk",
+      "templateId": "cyberpunk",
+      "group": "style",
+      "platforms": [
+        "web"
+      ],
+      "title": "空域管制 HUD",
+      "productName": "NOCTIS-7",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-y2k",
+      "templateId": "y2k",
+      "group": "style",
+      "platforms": [
+        "web"
+      ],
+      "title": "巡演与周边站点",
+      "productName": "NOVA STARR",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-skeuo",
+      "templateId": "skeuo",
+      "group": "style",
+      "platforms": [
+        "pc"
+      ],
+      "title": "Hi-Fi 桌面台",
+      "productName": "Aurelia Hi-Fi",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-spatial",
+      "templateId": "spatial",
+      "group": "style",
+      "platforms": [
+        "pc"
+      ],
+      "title": "空间桌面工作区",
+      "productName": "Aurora Spatial",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-pixel",
+      "templateId": "pixel",
+      "group": "style",
+      "platforms": [
+        "web"
+      ],
+      "title": "像素远征街机站",
+      "productName": "PIXEL QUEST",
+      "files": [
+        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,473 @@
+"use client";
+
+import { Fragment, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronRight,
+  Magnifier,
+  Sliders,
+} from "@gravity-ui/icons";
+import {
+  flexRender,
+  getCoreRowModel,
+  getExpandedRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type ExpandedState,
+  type SortingState,
+  type VisibilityState,
+} from "@tanstack/react-table";
+import { cn } from "../utils";
+import { FloatingPortal } from "./FloatingPortal";
+import { Pagination } from "./Navigation";
+import { Checkbox } from "./SelectionControls";
+import { useWashi } from "./WashiProvider";
+
+export interface DataTableColumn<T> {
+  key: string;
+  header: string;
+  align?: "left" | "right";
+  widthClass?: string;
+  hideable?: boolean;
+  defaultHidden?: boolean;
+  sortValue?: (row: T) => string | number;
+  render: (row: T) => ReactNode;
+}
+
+export interface DataTableProps<T> {
+  rows: T[];
+  columns: Array<DataTableColumn<T>>;
+  getRowId: (row: T) => string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  searchFilter?: (row: T, query: string) => boolean;
+  selectable?: boolean;
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  bulkActions?: ReactNode;
+  columnToggle?: boolean;
+  stickyFirstColumn?: boolean;
+  renderSubRow?: (row: T) => ReactNode;
+  /** Enable windowed virtual scrolling for 1,000–100,000+ rows */
+  virtualized?: boolean;
+  virtualHeight?: number;
+  estimateRowHeight?: number;
+  overscan?: number;
+  toolbar?: ReactNode;
+  pageSize?: number;
+  emptyText?: string;
+  className?: string;
+}
+
+export function DataTable<T>({
+  rows,
+  columns,
+  getRowId,
+  searchable = false,
+  searchPlaceholder,
+  searchFilter,
+  selectable = false,
+  selectedIds = [],
+  onSelectionChange,
+  bulkActions,
+  columnToggle = false,
+  stickyFirstColumn = false,
+  renderSubRow,
+  virtualized = false,
+  virtualHeight = 360,
+  estimateRowHeight = 44,
+  overscan = 6,
+  toolbar,
+  pageSize,
+  emptyText,
+  className,
+}: DataTableProps<T>) {
+  const { messages } = useWashi();
+  const [query, setQuery] = useState("");
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [expanded, setExpanded] = useState<ExpandedState>({});
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => {
+    const initial: VisibilityState = {};
+    for (const c of columns) {
+      if (c.defaultHidden) initial[c.key] = false;
+    }
+    return initial;
+  });
+  const [colMenuOpen, setColMenuOpen] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [scrollTop, setScrollTop] = useState(0);
+  const colBtnRef = useRef<HTMLButtonElement>(null);
+
+  const filteredData = useMemo(() => {
+    if (!searchable || !query.trim() || !searchFilter) return rows;
+    const q = query.trim().toLowerCase();
+    return rows.filter((r) => searchFilter(r, q));
+  }, [rows, searchable, query, searchFilter]);
+
+  const columnDefs = useMemo<Array<ColumnDef<T>>>(
+    () =>
+      columns.map((col) => ({
+        id: col.key,
+        header: () => col.header,
+        accessorFn: col.sortValue ? (row: T) => col.sortValue!(row) : () => "",
+        enableSorting: Boolean(col.sortValue),
+        enableHiding: col.hideable !== false,
+        cell: (ctx) => col.render(ctx.row.original),
+        meta: col,
+      })),
+    [columns]
+  );
+
+  const table = useReactTable({
+    data: filteredData,
+    columns: columnDefs,
+    getRowId,
+    state: {
+      sorting,
+      columnVisibility,
+      expanded,
+      pagination: {
+        pageIndex,
+        pageSize: pageSize && pageSize > 0 ? pageSize : Math.max(1, filteredData.length || 10),
+      },
+    },
+    onSortingChange: setSorting,
+    onColumnVisibilityChange: setColumnVisibility,
+    onExpandedChange: setExpanded,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
+    getRowCanExpand: () => Boolean(renderSubRow),
+  });
+
+  const visibleRowModels = table.getRowModel().rows;
+  const visibleIds = visibleRowModels.map((r) => r.id);
+  const selectedInVisible = visibleIds.filter((id) => selectedIds.includes(id));
+  const allVisibleSelected =
+    visibleIds.length > 0 && selectedInVisible.length === visibleIds.length;
+  const someVisibleSelected = selectedInVisible.length > 0 && !allVisibleSelected;
+
+  // Windowed virtual slice for large datasets
+  const virtualWindow = useMemo(() => {
+    if (!virtualized || visibleRowModels.length === 0) {
+      return {
+        rows: visibleRowModels,
+        topPad: 0,
+        bottomPad: 0,
+      };
+    }
+    const total = visibleRowModels.length;
+    const startIdx = Math.max(0, Math.floor(scrollTop / estimateRowHeight) - overscan);
+    const visibleCount = Math.ceil(virtualHeight / estimateRowHeight) + overscan * 2;
+    const endIdx = Math.min(total, startIdx + visibleCount);
+    return {
+      rows: visibleRowModels.slice(startIdx, endIdx),
+      topPad: startIdx * estimateRowHeight,
+      bottomPad: Math.max(0, (total - endIdx) * estimateRowHeight),
+    };
+  }, [virtualized, visibleRowModels, scrollTop, estimateRowHeight, virtualHeight, overscan]);
+
+  const toggleSelectVisible = (checked: boolean) => {
+    if (!onSelectionChange) return;
+    if (checked) {
+      onSelectionChange(Array.from(new Set([...selectedIds, ...visibleIds])));
+    } else {
+      const removeSet = new Set(visibleIds);
+      onSelectionChange(selectedIds.filter((id) => !removeSet.has(id)));
+    }
+  };
+
+  const totalPages = pageSize && pageSize > 0 ? Math.max(1, table.getPageCount()) : 1;
+  const visibleLeafCols = table.getVisibleLeafColumns();
+  const extraColCount = (selectable ? 1 : 0) + (renderSubRow ? 1 : 0);
+
+  return (
+    <div className={cn("flex flex-col gap-2.5", className)}>
+      {(searchable || toolbar || columnToggle) && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {searchable ? (
+            <label className="relative flex items-center">
+              <Magnifier className="pointer-events-none absolute left-3 size-3.5 text-fg-muted" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPageIndex(0);
+                }}
+                placeholder={searchPlaceholder ?? messages.searchPlaceholder}
+                className="w-field-surface h-8 w-56 rounded-[8px] pr-3 pl-8 text-[13px] text-fg placeholder:text-fg-muted focus:shadow-[0_0_0_2px_var(--w-accent)] focus:outline-none"
+              />
+            </label>
+          ) : (
+            <div />
+          )}
+
+          <div className="flex items-center gap-2">
+            {toolbar}
+            {columnToggle && (
+              <>
+                <button
+                  ref={colBtnRef}
+                  type="button"
+                  aria-expanded={colMenuOpen}
+                  onClick={() => setColMenuOpen((o) => !o)}
+                  className="w-paper inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-medium text-fg-secondary hover:text-fg"
+                >
+                  <Sliders className="size-3.5" />
+                  <span>{messages.columns}</span>
+                </button>
+                <FloatingPortal
+                  open={colMenuOpen}
+                  anchorRef={colBtnRef}
+                  onClose={() => setColMenuOpen(false)}
+                  placement="bottom-end"
+                  minWidth={176}
+                  className="p-2"
+                >
+                  <div className="flex flex-col gap-1.5">
+                    {table.getAllLeafColumns().map((col) => {
+                      const meta = col.columnDef.meta as DataTableColumn<T> | undefined;
+                      if (!col.getCanHide()) return null;
+                      return (
+                        <Checkbox
+                          key={col.id}
+                          checked={col.getIsVisible()}
+                          onChange={(checked) => col.toggleVisibility(checked)}
+                          label={meta?.header ?? col.id}
+                        />
+                      );
+                    })}
+                  </div>
+                </FloatingPortal>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {selectable && selectedIds.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-accent-soft px-3.5 py-2 text-[12.5px]">
+          <span className="w-num font-medium text-accent-soft-fg">
+            已选中 {selectedIds.length} 项
+          </span>
+          <div className="flex items-center gap-2">
+            {bulkActions}
+            {onSelectionChange && (
+              <button
+                type="button"
+                onClick={() => onSelectionChange([])}
+                className="cursor-pointer rounded-[6px] px-2 py-1 text-[12px] text-fg-secondary hover:bg-surface/60"
+              >
+                {messages.clearSelection}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="w-bezel-lg">
+        <div
+          className={cn("overflow-x-auto", virtualized && "overflow-y-auto")}
+          style={virtualized ? { maxHeight: virtualHeight } : undefined}
+          onScroll={
+            virtualized
+              ? (e) => setScrollTop(e.currentTarget.scrollTop)
+              : undefined
+          }
+        >
+          <table className="w-full min-w-[520px] border-collapse text-left">
+            <thead className={cn(virtualized && "sticky top-0 z-20")}>
+              {table.getHeaderGroups().map((hg) => (
+                <tr key={hg.id} className="border-b border-separator bg-surface-muted/45">
+                  {renderSubRow && <th className="w-9 px-2 py-2.5" aria-label="展开" />}
+                  {selectable && (
+                    <th className="w-10 px-3.5 py-2.5">
+                      <Checkbox
+                        checked={allVisibleSelected}
+                        indeterminate={someVisibleSelected}
+                        onChange={toggleSelectVisible}
+                      />
+                    </th>
+                  )}
+                  {hg.headers.map((header, idx) => {
+                    const meta = header.column.columnDef.meta as DataTableColumn<T> | undefined;
+                    const sortable = header.column.getCanSort();
+                    const sorted = header.column.getIsSorted();
+                    const sticky = stickyFirstColumn && idx === 0;
+                    return (
+                      <th
+                        key={header.id}
+                        aria-sort={
+                          sorted === "asc"
+                            ? "ascending"
+                            : sorted === "desc"
+                              ? "descending"
+                              : undefined
+                        }
+                        className={cn(
+                          "px-3.5 py-2.5 text-[12px] font-medium text-fg-secondary",
+                          meta?.align === "right" && "text-right",
+                          meta?.widthClass,
+                          sticky && "sticky left-0 z-10 bg-surface-muted/95 backdrop-blur-xs"
+                        )}
+                      >
+                        {sortable ? (
+                          <button
+                            type="button"
+                            onClick={header.column.getToggleSortingHandler()}
+                            className={cn(
+                              "inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-fg",
+                              meta?.align === "right" && "flex-row-reverse"
+                            )}
+                          >
+                            <span>
+                              {flexRender(header.column.columnDef.header, header.getContext())}
+                            </span>
+                            {sorted === "asc" && <ArrowUp className="size-3 text-accent" />}
+                            {sorted === "desc" && <ArrowDown className="size-3 text-accent" />}
+                          </button>
+                        ) : (
+                          flexRender(header.column.columnDef.header, header.getContext())
+                        )}
+                      </th>
+                    );
+                  })}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {virtualWindow.topPad > 0 && (
+                <tr aria-hidden="true">
+                  <td
+                    colSpan={visibleLeafCols.length + extraColCount}
+                    style={{ height: virtualWindow.topPad, padding: 0 }}
+                  />
+                </tr>
+              )}
+              {virtualWindow.rows.map((row, rIdx) => {
+                const isFirst = rIdx === 0;
+                const rowId = row.id;
+                const isSelected = selectable && selectedIds.includes(rowId);
+                return (
+                  <Fragment key={rowId}>
+                    <tr
+                      className={cn(
+                        "group transition-colors",
+                        isSelected ? "bg-accent-soft/45" : "bg-surface hover:bg-surface-muted/50"
+                      )}
+                    >
+                      {renderSubRow && (
+                        <td
+                          className={cn(
+                            "w-9 px-2 py-2.5",
+                            !isFirst && "border-t border-separator"
+                          )}
+                        >
+                          <button
+                            type="button"
+                            aria-expanded={row.getIsExpanded()}
+                            aria-label="展开行详情"
+                            onClick={row.getToggleExpandedHandler()}
+                            className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted hover:bg-fill hover:text-fg"
+                          >
+                            {row.getIsExpanded() ? (
+                              <ChevronDown className="size-3.5" />
+                            ) : (
+                              <ChevronRight className="size-3.5" />
+                            )}
+                          </button>
+                        </td>
+                      )}
+                      {selectable && (
+                        <td
+                          className={cn(
+                            "w-10 px-3.5 py-2.5",
+                            !isFirst && "border-t border-separator"
+                          )}
+                        >
+                          <Checkbox
+                            checked={isSelected}
+                            onChange={(checked) => {
+                              if (!onSelectionChange) return;
+                              onSelectionChange(
+                                checked
+                                  ? Array.from(new Set([...selectedIds, rowId]))
+                                  : selectedIds.filter((id) => id !== rowId)
+                              );
+                            }}
+                          />
+                        </td>
+                      )}
+                      {row.getVisibleCells().map((cell, cIdx) => {
+                        const meta = cell.column.columnDef.meta as DataTableColumn<T> | undefined;
+                        const sticky = stickyFirstColumn && cIdx === 0;
+                        return (
+                          <td
+                            key={cell.id}
+                            className={cn(
+                              "px-3.5 py-2.5 text-[13px] text-fg",
+                              !isFirst && "border-t border-separator",
+                              meta?.align === "right" && "text-right",
+                              meta?.widthClass,
+                              sticky && "sticky left-0 z-10 bg-surface"
+                            )}
+                          >
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                    {renderSubRow && row.getIsExpanded() && (
+                      <tr className="bg-surface-muted/35">
+                        <td
+                          colSpan={visibleLeafCols.length + extraColCount}
+                          className="border-t border-separator px-4 py-3 text-[12.5px] text-fg-secondary"
+                        >
+                          {renderSubRow(row.original)}
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+              {virtualWindow.bottomPad > 0 && (
+                <tr aria-hidden="true">
+                  <td
+                    colSpan={visibleLeafCols.length + extraColCount}
+                    style={{ height: virtualWindow.bottomPad, padding: 0 }}
+                  />
+                </tr>
+              )}
+              {visibleRowModels.length === 0 && (
+                <tr className="bg-surface">
+                  <td
+                    colSpan={visibleLeafCols.length + extraColCount}
+                    className="px-4 py-8 text-center text-[13px] text-fg-muted"
+                  >
+                    {emptyText ?? messages.emptyData}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {pageSize && pageSize > 0 && totalPages > 1 && (
+        <Pagination
+          size="sm"
+          page={Math.min(pageIndex + 1, totalPages)}
+          totalPages={totalPages}
+          totalItems={filteredData.length}
+          onChange={(p) => setPageIndex(Math.max(0, p - 1))}
+        />
+      )}
+    </div>
+  );
+}

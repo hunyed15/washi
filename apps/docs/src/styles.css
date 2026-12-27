@@ -1,0 +1,5 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-sc";
+@import "@fontsource-variable/geist-mono";
+@import "@washi/web/styles.css";
+@source "../../../packages/web/src";

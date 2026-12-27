@@ -1,0 +1,23 @@
+{
+  "name": "@washi/tokens",
+  "version": "0.2.0",
+  "private": false,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/tokens.ts",
+  "types": "./src/tokens.ts",
+  "exports": {
+    ".": "./src/tokens.ts",
+    "./theme.css": "./dist/theme.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./wxss": "./dist/tokens.wxss",
+    "./rn": "./dist/tokens.rn.ts"
+  },
+  "scripts": {
+    "build": "node --experimental-strip-types scripts/build.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

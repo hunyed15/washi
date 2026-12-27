@@ -1,0 +1,98 @@
+/* Washi Mini App — WeChat WXSS / uni-app 兼容纯样式表（搭配 @washi/tokens/wxss 使用） */
+
+.washi-mini-page {
+  background-color: var(--w-canvas);
+  color: var(--w-fg);
+  min-height: 100vh;
+}
+
+.washi-mini-navbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 12px;
+  background-color: var(--w-surface);
+  border-bottom: 1px solid var(--w-separator);
+}
+
+.washi-mini-capsule {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border-radius: 9999px;
+  background-color: var(--w-surface);
+  border: 1px solid var(--w-border);
+  box-shadow: var(--w-shadow-field);
+}
+
+.washi-mini-card {
+  background-color: var(--w-surface);
+  border: 1px solid var(--w-border);
+  border-radius: 14px;
+  box-shadow: var(--w-shadow-paper);
+  padding: 14px;
+}
+
+.washi-mini-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  background-color: var(--w-warning-soft);
+  color: var(--w-warning-fg);
+}
+
+.washi-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.washi-mini-sku-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: var(--w-surface);
+  border-top: 1px solid var(--w-separator);
+  padding: 8px 12px;
+}
+
+.washi-mini-tabbar {
+  display: flex;
+  flex-direction: row;
+  background-color: var(--w-surface);
+  border-top: 1px solid var(--w-separator);
+  padding: 6px 8px;
+}
+
+.washi-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border-radius: 9999px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 500;
+  background-color: var(--w-accent);
+  color: var(--w-accent-fg);
+}
+
+.washi-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 600;
+  background-color: var(--w-danger);
+  color: var(--w-accent-fg);
+}

@@ -1,0 +1,350 @@
+@import "@heroui/styles";
+@import "@washi/tokens/theme.css";
+@import "katex/dist/katex.min.css";
+@source "..";
+@source "../../../pc/src";
+
+@theme inline {
+  --color-canvas: var(--w-canvas);
+  --color-surface: var(--w-surface);
+  --color-surface-muted: var(--w-surface-muted);
+  --color-surface-hover: var(--w-surface-hover);
+  --color-overlay: var(--w-overlay);
+  --color-border: var(--w-border);
+  --color-border-strong: var(--w-border-strong);
+  --color-separator: var(--w-separator);
+  --color-fg: var(--w-fg);
+  --color-fg-secondary: var(--w-fg-secondary);
+  --color-fg-muted: var(--w-fg-muted);
+  --color-accent: var(--w-accent);
+  --color-accent-hover: var(--w-accent-hover);
+  --color-accent-fg: var(--w-accent-fg);
+  --color-accent-soft: var(--w-accent-soft);
+  --color-accent-soft-fg: var(--w-accent-soft-fg);
+  --color-success: var(--w-success);
+  --color-success-soft: var(--w-success-soft);
+  --color-success-fg: var(--w-success-fg);
+  --color-warning: var(--w-warning);
+  --color-warning-soft: var(--w-warning-soft);
+  --color-warning-fg: var(--w-warning-fg);
+  --color-danger: var(--w-danger);
+  --color-danger-soft: var(--w-danger-soft);
+  --color-danger-fg: var(--w-danger-fg);
+  --color-bubble: var(--w-bubble);
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+
+  --font-sans: var(--w-font-sans);
+  --font-mono: var(--w-font-mono);
+
+  --shadow-paper: var(--w-shadow-paper);
+  --shadow-field: var(--w-shadow-field);
+  --shadow-raised: var(--w-shadow-raised);
+  --shadow-studio: var(--w-shadow-studio);
+  --shadow-glass: var(--w-shadow-glass);
+  --shadow-overlay: var(--w-shadow-overlay);
+  --shadow-thumb: var(--w-shadow-thumb);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--w-canvas);
+    color: var(--w-fg);
+    font-family: var(--w-font-sans);
+    font-size: var(--w-text-sm);
+    line-height: var(--w-text-sm-lh);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    caret-color: var(--w-accent);
+  }
+
+  ::selection {
+    background-color: var(--w-accent-soft);
+    color: var(--w-accent-soft-fg);
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 9999px;
+  }
+
+  *:hover::-webkit-scrollbar-thumb {
+    background-color: var(--w-border-strong);
+  }
+
+  /* Keep HeroUI [data-slot] controls using their own crisp ring-2 focus utilities */
+  :focus-visible:not([data-slot]) {
+    outline: 2px solid var(--w-focus);
+    outline-offset: 2px;
+  }
+}
+
+.w-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.w-segment [data-slot="tabs-list-container"],
+.w-segment [data-slot="tabs-list"] {
+  border-radius: 8px;
+}
+
+.w-segment [data-slot="tabs-tab"],
+.w-segment [data-slot="tabs-indicator"] {
+  border-radius: 6px;
+}
+
+/* Whisper-ring sculpted surfaces (HeroUI light separation without hard wireframes) */
+.w-paper {
+  background-color: var(--w-surface);
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-field-surface {
+  background-color: var(--field-background);
+  box-shadow: var(--w-shadow-field);
+}
+
+.w-raised {
+  background-color: var(--w-surface);
+  box-shadow: var(--w-shadow-raised);
+}
+
+.w-studio {
+  background-color: var(--w-surface);
+  box-shadow: var(--w-shadow-studio);
+}
+
+.w-glass {
+  background-color: color-mix(in srgb, var(--w-surface) 90%, transparent);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  border-bottom: 1px solid var(--w-separator);
+}
+
+.w-overlay {
+  background-color: var(--w-overlay);
+  box-shadow: var(--w-shadow-overlay);
+}
+
+/* Refined Stage Frame: subtle whisper-ring outer shell + flush inner stage */
+.w-bezel {
+  border-radius: 14px;
+  background-color: var(--w-surface);
+  box-shadow: var(--w-shadow-paper);
+  overflow: hidden;
+}
+
+.w-bezel-lg {
+  border-radius: 14px;
+  background-color: var(--w-surface);
+  box-shadow: var(--w-shadow-paper);
+  overflow: hidden;
+}
+
+.w-bezel-stage {
+  border-radius: 10px;
+  background-color: var(--w-canvas);
+}
+
+.w-code-fade {
+  -webkit-mask-image: linear-gradient(180deg, #000 18%, rgba(0, 0, 0, 0.08) 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 18%, rgba(0, 0, 0, 0.08) 92%, transparent 100%);
+}
+
+.w-recessed {
+  background-color: var(--w-surface-muted);
+}
+
+.w-showcase-bg {
+  background-color: var(--w-surface);
+}
+
+[data-theme="dark"] .w-showcase-bg {
+  background-color: var(--w-canvas);
+}
+
+.w-stage-fade::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(180deg, transparent 0%, var(--w-canvas) 98%);
+  pointer-events: none;
+}
+
+/* Crisp Secondary Outlined CTA & Obsidian Ink Primary CTA */
+.w-btn-ink {
+  background-color: var(--w-fg);
+  color: var(--w-surface);
+  --button-bg: var(--w-fg);
+  --button-bg-hover: color-mix(in oklab, var(--w-fg) 86%, var(--w-surface) 14%);
+  --button-bg-pressed: color-mix(in oklab, var(--w-fg) 80%, var(--w-surface) 20%);
+  --button-fg: var(--w-surface);
+}
+
+/* Subtle animations */
+@keyframes w-iris-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes w-shimmer-sweep {
+  0% {
+    background-position: 140% 50%;
+  }
+  100% {
+    background-position: -40% 50%;
+  }
+}
+
+@keyframes w-iris-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--w-accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 4px var(--w-accent-soft);
+  }
+}
+
+.w-iris-ring {
+  box-shadow: 0 0 0 1.5px var(--w-accent), var(--w-shadow-raised);
+}
+
+.w-iris-spinner {
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 80deg, var(--w-fg) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.7px), #000 calc(100% - 1.35px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.7px), #000 calc(100% - 1.35px));
+  animation: w-iris-spin 1s linear infinite;
+}
+
+.w-shimmer-text {
+  background-image: linear-gradient(
+    90deg,
+    var(--w-fg-muted) 0%,
+    var(--w-fg-muted) 36%,
+    var(--w-fg) 50%,
+    var(--w-fg-muted) 64%,
+    var(--w-fg-muted) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: w-shimmer-sweep 2.1s linear infinite;
+}
+
+.w-iris-orb {
+  background-color: var(--w-fg);
+  color: var(--w-surface);
+}
+
+.w-iris-orb--active {
+  animation: w-iris-breathe 2.2s var(--w-ease-in-out) infinite;
+}
+
+.w-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--w-dur-base) var(--w-ease-out);
+}
+
+.w-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.w-collapse > div {
+  overflow: hidden;
+}
+
+@keyframes w-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes w-wave-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.w-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: w-marquee var(--w-marquee-dur, 22s) linear infinite;
+}
+
+.w-marquee-track[data-reverse="true"] {
+  animation-direction: reverse;
+}
+
+.w-marquee-wrap:hover .w-marquee-track[data-pause-on-hover="true"] {
+  animation-play-state: paused;
+}
+
+.w-wave-bar {
+  transform-origin: center;
+  animation: w-wave-pulse 0.85s ease-in-out infinite;
+}
+
+/* Touch target expansion on coarse-pointer devices (44px WCAG 2.5.5) */
+@media (pointer: coarse) {
+  .w-touch-target {
+    position: relative;
+  }
+  .w-touch-target::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    min-width: var(--w-touch-min, 44px);
+    min-height: var(--w-touch-min, 44px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-iris-spinner,
+  .w-shimmer-text,
+  .w-iris-orb--active,
+  .w-marquee-track,
+  .w-wave-bar {
+    animation: none;
+  }
+
+  .w-shimmer-text {
+    color: var(--w-fg-secondary);
+    background-image: none;
+  }
+
+  .w-collapse {
+    transition-duration: 0ms;
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "washi",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "dev": "pnpm -C apps/docs dev",
+    "dev:fast": "node apps/docs/node_modules/vite/bin/vite.js apps/docs --host 127.0.0.1 --port 4310",
+    "build:packages": "pnpm -C packages/tokens build && pnpm -C packages/core build && pnpm -C packages/web build && pnpm -C packages/pc build && pnpm -C packages/app build && pnpm -C packages/mini-app build",
+    "build": "pnpm build:packages && pnpm -C apps/docs build",
+    "tokens": "pnpm -C packages/tokens build",
+    "registry": "node packages/registry/scripts/build-registry.mjs",
+    "washi:add": "node scripts/washi-add.mjs",
+    "mcp": "node packages/mcp-server/src/index.mjs",
+    "test": "vitest run",
+    "typecheck": "pnpm -C packages/tokens typecheck && pnpm -C packages/core typecheck && pnpm -C packages/web typecheck && pnpm -C packages/pc typecheck && pnpm -C packages/app typecheck && pnpm -C packages/mini-app typecheck && pnpm -C apps/docs typecheck",
+    "check:washi": "node scripts/check-washi.mjs"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@types/katex": "^0.16.7",
+    "@vitejs/plugin-react": "^6.0.0",
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.4",
+    "vitest-axe": "^0.1.0"
+  }
+}

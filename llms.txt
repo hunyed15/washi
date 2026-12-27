@@ -1,0 +1,27 @@
+# Washi UI (v2.1)
+
+> Light-first, dark-synced, WCAG 2.1 AA compliant, Route B true multi-platform UI & AI Agent component system for Web, Tauri PC, Mobile App (React Native), and Mini App (Taro / WXSS).
+
+## Key Files & Tooling
+- Design System Spec: `DESIGN.md`
+- Agent Skill: `skills/washi-ui/SKILL.md`
+- Design Tokens (single source of truth): `packages/tokens/src/tokens.ts`
+- Generated Token Artifacts: `packages/tokens/dist/{theme.css,tokens.json,tokens.wxss,tokens.rn.ts}`
+- Zero-DOM Core Logic & AI SDK Adapter (`@washi/core`): `packages/core/src/index.ts`
+- Web & AI Components (`@washi/web`): `packages/web/src/index.ts` (subpaths: `@washi/web/core`, `@washi/web/charts`, `@washi/web/ai`)
+- Desktop Workbench (`@washi/pc`): `packages/pc/src/index.ts`
+- Native-Compatible Mobile App (`@washi/app`, zero DOM / zero `@washi/web`): `packages/app/src/index.ts`
+- Native-Compatible Mini App (`@washi/mini-app`, Taro primitive adapter + WXSS): `packages/mini-app/src/index.ts`, `packages/mini-app/src/mini-app.wxss`
+- Registry & Copy-to-Project CLI: `packages/registry/registry.json`, `scripts/washi-add.mjs` (`pnpm washi:add <id> --to <dir>`)
+- Washi MCP Server: `packages/mcp-server/src/index.mjs` (`pnpm mcp`)
+- Guardrail Linter (enforces tokens + Route B isolation): `scripts/check-washi.mjs` (`pnpm check:washi`)
+- Test Suite (Vitest + Testing Library): `pnpm test`
+
+## Package Exports Summary
+- `@washi/core`: `parseMarkdownBlocks`, `parseSseChunk`, `sanitizeHref`, `evaluatePasswordStrength`, `getDatePresetRange`, `sortAndFilterRows`, `formatDurationTimer`, `computeQuotaPercent`, `generateQrMatrix` (ISO-18004 via `uqr`), `getWashiMessages` (`zh-CN` / `zh-TW` / `en-US`), `fromAiSdkMessage`
+- `@washi/web/core`: `WashiProvider`, `useWashi`, `cn` (`clsx` + `tailwind-merge`), `FloatingPortal`, `ContextMenu`, `AppShell`, `Button`, `Card`, `Chip`, `TrendChip`, `Segment`, `Avatar`, `EmptyState`, `Accordion`, `Breadcrumbs`, `Pagination`, `ActionMenu`, `Input`, `Textarea`, `SearchField`, `NumberField`, `Select`, `ComboBox`, `DatePicker`, `DateRangePicker`, `PresetDateRangePicker`, `MultiSelect`, `PasswordInput`, `OtpInput`, `RadioGroup`, `Checkbox`, `Switch`, `Alert`, `AlertDialog`, `Dialog`, `Drawer`, `ProgressBar`, `BadgeAnchor`, `TagList`, `DataTable` (TanStack Table v8 + `virtualized` + `columnToggle` + `renderSubRow`), `CodeBlock` (`shiki/core` JS engine), `DiffViewer`, `Descriptions`, `Timeline`, `TreeView`, `FileDropzone`, `Stepper`, `BottomTabBar`, `ActionSheet`, `CommandMenu`, `KanbanBoard` (`@dnd-kit`), `ScheduleCard`
+- `@washi/web/charts`: `KpiCard`, `ChartCard`, `ActivityRings`, `AreaChartCard`, `BarChartCard`, `LineChartCard`, `ComboChartCard`, `BarList`, `Tracker`, `CategoryBar`, `DonutChartCard`
+- `@washi/web/ai`: `useWashiChat`, `AgentAvatar`, `UserAvatar`, `UserMessage`, `AssistantMessage`, `StreamingMarkdown` (KaTeX + Mermaid), `ArtifactCard`, `QuestionnaireCard`, `GenerativeUIContainer`, `VoiceInputBar`, `TokenQuotaMeter`, `ReasoningPanel`, `AgentProgress`, `ToolCallCard`, `ApprovalCard`, `SourcesBar`, `ComposerPanel`, `WelcomePrompts`, `MessageActions`, `AutoScrollContainer`
+- `@washi/pc`: Re-exports `@washi/web` + `WindowTitlebar` (`data-tauri-drag-region`), `ActivityRail`, `WorkbenchTabs`, `SplitPane` (pointer-drag), `StatusBar`, `ShortcutBadge`
+- `@washi/app`: `WashiAppProvider`, `useWashiApp`, `MobileShell`, `MobileListGroup`, `SwipeCell`, `PullToRefresh`, `ResultView`, `BottomTabBar`, `ActionSheet`
+- `@washi/mini-app`: `WashiMiniProvider`, `useWashiMini`, `CapsuleNavbar`, `NoticeBar`, `GridMenu`, `PickupCodeCard`, `SkuActionBar`, `CascaderPicker`, `MiniTabBar`, `@washi/mini-app/wxss`

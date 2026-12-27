@@ -1,0 +1,212 @@
+// Generates dist/theme.css, dist/tokens.json, dist/tokens.wxss, and dist/tokens.rn.ts from src/tokens.ts.
+// Run: pnpm tokens  (node --experimental-strip-types)
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { tokens } from "../src/tokens.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const out = join(root, "dist");
+mkdirSync(out, { recursive: true });
+
+const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+const { color, chart, iris, radius, font, shadow, motion, size } = tokens;
+
+function themeBlock(mode: "light" | "dark") {
+  const c = color[mode];
+  const lines: string[] = [];
+  for (const [k, v] of Object.entries(c)) lines.push(`--w-${kebab(k)}: ${v};`);
+  chart[mode].forEach((v, i) => lines.push(`--w-chart-${i + 1}: ${v};`));
+  for (const [k, v] of Object.entries(shadow[mode])) lines.push(`--w-shadow-${k}: ${v};`);
+
+  // HeroUI v3 native variable bridge
+  const hero: Record<string, string> = {
+    background: c.canvas,
+    foreground: c.fg,
+    surface: c.surface,
+    "surface-foreground": c.fg,
+    "surface-secondary": c.surfaceMuted,
+    "surface-tertiary": c.surfaceHover,
+    overlay: c.overlay,
+    "overlay-foreground": c.fg,
+    muted: c.fgMuted,
+    default: c.surfaceMuted,
+    "default-hover": c.surfaceHover,
+    "default-foreground": c.fg,
+    accent: c.accent,
+    "accent-hover": c.accentHover,
+    "accent-foreground": c.accentFg,
+    "accent-soft": c.accentSoft,
+    "accent-soft-foreground": c.accentSoftFg,
+    success: c.success,
+    "success-foreground": "#FFFFFF",
+    "success-soft": c.successSoft,
+    "success-soft-foreground": c.successFg,
+    warning: c.warning,
+    "warning-foreground": "#18181B",
+    "warning-soft": c.warningSoft,
+    "warning-soft-foreground": c.warningFg,
+    danger: c.danger,
+    "danger-foreground": "#FFFFFF",
+    "danger-soft": c.dangerSoft,
+    "danger-soft-foreground": c.dangerFg,
+    border: c.border,
+    separator: c.separator,
+    focus: c.focus,
+    link: c.accent,
+    fill:
+      mode === "light"
+        ? "color-mix(in oklab, var(--foreground) 4.5%, transparent)"
+        : "color-mix(in oklab, var(--foreground) 8.5%, transparent)",
+    "fill-hover":
+      mode === "light"
+        ? "color-mix(in oklab, var(--foreground) 7.5%, transparent)"
+        : "color-mix(in oklab, var(--foreground) 12%, transparent)",
+    "field-background": mode === "light" ? c.surface : c.surfaceMuted,
+    "field-foreground": c.fg,
+    "field-placeholder": c.fgMuted,
+    "field-border": c.borderStrong,
+    "field-border-width": "1px",
+    segment: mode === "light" ? c.surface : c.surfaceHover,
+    "segment-foreground": c.fg,
+    scrollbar: c.borderStrong,
+    backdrop: c.scrim,
+    "surface-shadow": shadow[mode].paper,
+    "overlay-shadow": shadow[mode].overlay,
+    "field-shadow": shadow[mode].field,
+  };
+  for (const [k, v] of Object.entries(hero)) lines.push(`--${k}: ${v};`);
+  return lines.map((l) => "  " + l).join("\n");
+}
+
+function wxssThemeVars(mode: "light" | "dark") {
+  const c = color[mode];
+  const lines: string[] = [];
+  for (const [k, v] of Object.entries(c)) lines.push(`  --w-${kebab(k)}: ${v};`);
+  for (const [k, v] of Object.entries(shadow[mode])) lines.push(`  --w-shadow-${k}: ${v};`);
+  lines.push(
+    `  --w-fill: ${mode === "light" ? "rgba(13, 14, 18, 0.045)" : "rgba(243, 244, 246, 0.085)"};`,
+    `  --w-fill-hover: ${mode === "light" ? "rgba(13, 14, 18, 0.075)" : "rgba(243, 244, 246, 0.12)"};`
+  );
+  for (const [k, v] of Object.entries(radius)) lines.push(`  --w-radius-${k}: ${v}px;`);
+  return lines.join("\n");
+}
+
+const statics: string[] = [];
+for (const [k, v] of Object.entries(radius)) statics.push(`--w-radius-${k}: ${v}px;`);
+statics.push(`--w-font-sans: ${font.sans};`, `--w-font-mono: ${font.mono};`);
+for (const [k, [fs, lh, ls, fw]] of Object.entries(font.scale)) {
+  statics.push(
+    `--w-text-${k}: ${fs}px;`,
+    `--w-text-${k}-lh: ${lh}px;`,
+    `--w-text-${k}-ls: ${ls}em;`,
+    `--w-text-${k}-fw: ${fw};`
+  );
+}
+for (const [k, v] of Object.entries(motion.duration)) statics.push(`--w-dur-${k}: ${v}ms;`);
+statics.push(`--w-ease-out: ${motion.ease.out};`, `--w-ease-in-out: ${motion.ease.inOut};`);
+statics.push(`--w-iris: linear-gradient(${iris.angle}deg, ${iris.stops.join(", ")});`);
+statics.push(`--w-iris-conic: conic-gradient(from 0deg, ${[...iris.stops, iris.stops[0]].join(", ")});`);
+for (const [k, v] of Object.entries(size.comfortable)) statics.push(`--w-h-${k}: ${v}px;`);
+statics.push(
+  `--w-sidebar: ${size.sidebar}px;`,
+  `--w-inspector: ${size.inspector}px;`,
+  `--w-reading: ${size.readingWidth}px;`,
+  `--w-touch-min: ${size.touchMin}px;`
+);
+statics.push(`--radius: 0.5rem;`, `--field-radius: 0.5rem;`, `--field-border-width: 1px;`);
+
+const compact = Object.entries(size.compact)
+  .map(([k, v]) => `  --w-h-${k}: ${v}px;`)
+  .join("\n");
+
+const css = `/* AUTO-GENERATED by @washi/tokens — do not edit. Source: packages/tokens/src/tokens.ts */
+@layer base {
+  :root,
+  :host {
+${statics.map((l) => "    " + l).join("\n")}
+  }
+
+  :root,
+  [data-theme="light"],
+  .light {
+    color-scheme: light;
+${themeBlock("light").split("\n").map((l) => "  " + l).join("\n")}
+  }
+
+  [data-theme="dark"],
+  .dark {
+    color-scheme: dark;
+${themeBlock("dark").split("\n").map((l) => "  " + l).join("\n")}
+  }
+
+  [data-density="compact"] {
+${compact.split("\n").map((l) => "  " + l).join("\n")}
+  }
+}
+`;
+
+// Genuine WeChat Mini Program / uni-app WXSS (no @layer, no :root, no color-mix oklab)
+const wxss = `/* AUTO-GENERATED by @washi/tokens — WeChat Mini Program & uni-app compatible WXSS */
+page {
+${wxssThemeVars("light")}
+  background-color: var(--w-canvas);
+  color: var(--w-fg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.washi-dark {
+${wxssThemeVars("dark")}
+}
+`;
+
+// Genuine React Native / Expo native tokens module (zero DOM, zero CSS vars)
+const rnTs = `/* AUTO-GENERATED by @washi/tokens — React Native / Expo typed tokens */
+export const washiColor = ${JSON.stringify(color, null, 2)} as const;
+
+export const washiRadius = ${JSON.stringify(radius, null, 2)} as const;
+
+export const washiSpace = ${JSON.stringify(tokens.space, null, 2)} as const;
+
+export const washiSize = ${JSON.stringify(size, null, 2)} as const;
+
+export const washiShadowRN = {
+  paper: {
+    shadowColor: "#0D0E12",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  raised: {
+    shadowColor: "#0D0E12",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  overlay: {
+    shadowColor: "#0D0E12",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.14,
+    shadowRadius: 24,
+    elevation: 6,
+  },
+} as const;
+
+export type WashiThemeMode = "light" | "dark";
+export const getWashiNativeTheme = (mode: WashiThemeMode = "light") => ({
+  color: washiColor[mode],
+  radius: washiRadius,
+  space: washiSpace,
+  size: washiSize,
+  shadow: washiShadowRN,
+});
+`;
+
+writeFileSync(join(out, "theme.css"), css);
+writeFileSync(join(out, "tokens.json"), JSON.stringify(tokens, null, 2));
+writeFileSync(join(out, "tokens.wxss"), wxss);
+writeFileSync(join(out, "tokens.rn.ts"), rnTs);
+console.log("tokens → dist/theme.css, dist/tokens.json, dist/tokens.wxss, dist/tokens.rn.ts");
