@@ -376,6 +376,54 @@
   color: #ffffff;
 }
 
+.w-gov-azure-topbar {
+  background: linear-gradient(90deg, #1565ea 0%, #2b85fb 36%, #b9d9ff 74%, #edf5ff 100%);
+  border-bottom: 1px solid rgba(22, 119, 255, 0.16);
+}
+
+.w-gov-kpi-blue {
+  background: radial-gradient(circle at 100% 100%, rgba(22, 119, 255, 0.12) 0%, var(--w-surface) 58%);
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-gov-kpi-green {
+  background: radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.12) 0%, var(--w-surface) 58%);
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-gov-kpi-amber {
+  background: radial-gradient(circle at 100% 100%, rgba(236, 122, 46, 0.13) 0%, var(--w-surface) 58%);
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-gov-kpi-red {
+  background: radial-gradient(circle at 100% 100%, rgba(229, 72, 88, 0.12) 0%, var(--w-surface) 58%);
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-gov-map-stage {
+  background: radial-gradient(circle at 50% 45%, #edf5ff 0%, #f7faff 62%, #ffffff 100%);
+  border: 1px solid rgba(22, 119, 255, 0.12);
+}
+
+.w-gov-table-head {
+  background-color: #edf4ff;
+}
+
+[data-theme="dark"] .w-gov-azure-topbar {
+  background: linear-gradient(90deg, #0f3880 0%, #164ea8 45%, #122647 82%, #101b2e 100%);
+  border-bottom-color: rgba(93, 155, 255, 0.18);
+}
+
+[data-theme="dark"] .w-gov-map-stage {
+  background: radial-gradient(circle at 50% 45%, rgba(22, 119, 255, 0.14) 0%, var(--w-canvas) 75%);
+  border-color: rgba(93, 155, 255, 0.16);
+}
+
+[data-theme="dark"] .w-gov-table-head {
+  background-color: rgba(59, 99, 246, 0.14);
+}
+
 [data-theme="dark"] .w-gov-red-bar {
   background: linear-gradient(90deg, #631018 0%, #7d1520 55%, #6a111a 100%);
   border-bottom-color: rgba(255, 210, 170, 0.16);

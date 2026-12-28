@@ -391,6 +391,7 @@
     "organic",
     "eink",
     "glass",
+    "gov-data-hub",
     "gov-party-portal",
     "gov-unified-portal",
     "gov-smart-workbench",
@@ -638,6 +639,26 @@
       "productName": "Prism",
       "files": [
         "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-gov-data-hub",
+      "templateId": "gov-data-hub",
+      "group": "gov",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "政务数据中台与云资源平台",
+      "productName": "数枢中台",
+      "files": [
+        "apps/docs/src/views/templates/DataHubTemplate.tsx",
         "apps/docs/src/views/templates/TemplateChrome.tsx",
         "apps/docs/src/views/templates/types.ts",
         "apps/docs/src/data/demo.ts"

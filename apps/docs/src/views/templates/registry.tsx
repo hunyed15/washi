@@ -52,6 +52,7 @@ import {
   BillingCenterView,
   TeamImView,
 } from "./BusinessTemplatesP1";
+import { GovDataHubView } from "./DataHubTemplate";
 import {
   GovMultiTabConsoleView,
   GovPartyPortalView,
@@ -73,8 +74,8 @@ import {
 } from "./ExperimentalTemplates";
 
 /**
- * 53 Templates organized by Business Domain + Target Platforms
- * (39 ui.nite07.com cases + 10 commercial Web/PC/App/Mini App + 4 serious Party-Gov & SOE portals).
+ * 54 Templates organized by Business Domain + Target Platforms
+ * (39 ui.nite07.com cases + 10 commercial Web/PC/App/Mini App + 5 serious Party-Gov & Data Mid-Platform portals).
  */
 export { ATLAS_TEMPLATES } from "./meta";
 
@@ -107,7 +108,9 @@ export function renderTemplateScene(
   } = options ?? {};
 
   switch (id) {
-    /* 4 Serious Party-Government & SOE Portal Templates */
+    /* 5 Serious Party-Government, Data Mid-Platform & SOE Portal Templates */
+    case "gov-data-hub":
+      return <GovDataHubView />;
     case "gov-party-portal":
       return <GovPartyPortalView />;
     case "gov-unified-portal":

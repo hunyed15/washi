@@ -126,6 +126,17 @@ export const ATLAS_TEMPLATES: TemplateMeta[] = [
 
   // ==================== 2. 党政与政务 (4) ====================
   {
+    id: "gov-data-hub",
+    atlasId: "gov-data-hub",
+    group: "gov",
+    platforms: ["web", "pc"],
+    title: "政务数据中台与云资源平台",
+    productName: "数枢中台",
+    atlasLabel: "天蓝数据中台",
+    reference: "Gov Data Mid-Platform · Cloud Hub",
+    description: "天蓝渐变顶栏、全景看板（柱折双图/区域节点地图/质量预警/数据域排行/里程碑）与多条件节点资源台账双视图。",
+  },
+  {
     id: "gov-party-portal",
     atlasId: "gov-party-portal",
     group: "gov",

@@ -43,6 +43,7 @@ function parseTemplates() {
     // Locate template implementation file
     let sourceFile = "apps/docs/src/views/templates/registry.tsx";
     const candidates = [
+      "apps/docs/src/views/templates/DataHubTemplate.tsx",
       "apps/docs/src/views/templates/GovTemplates.tsx",
       "apps/docs/src/views/templates/BusinessTemplatesP0.tsx",
       "apps/docs/src/views/templates/BusinessTemplatesP1.tsx",
