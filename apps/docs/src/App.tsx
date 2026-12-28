@@ -33,6 +33,7 @@ const AiToolingView = lazy(() =>
 type Section = "showcase" | "components" | "templates" | "foundations" | "ai";
 type ThemeMode = "light" | "dark";
 type DensityMode = "comfortable" | "compact";
+type PaletteMode = "optical" | "washi";
 
 function parseHashRoute(): {
   section: Section;
@@ -125,6 +126,13 @@ export function App() {
       return "comfortable";
     }
   });
+  const [palette, setPalette] = useState<PaletteMode>(() => {
+    try {
+      return (localStorage.getItem("washi-palette") as PaletteMode) || "optical";
+    } catch {
+      return "optical";
+    }
+  });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -139,6 +147,13 @@ export function App() {
       localStorage.setItem("washi-density", density);
     } catch {}
   }, [density]);
+
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette;
+    try {
+      localStorage.setItem("washi-palette", palette);
+    } catch {}
+  }, [palette]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -322,6 +337,29 @@ export function App() {
                 ⌘K
               </kbd>
             </button>
+
+            <div className="inline-flex h-8 items-center rounded-[8px] bg-fill p-0.5 text-[11.5px]">
+              {(
+                [
+                  { id: "optical", label: "瓷白" },
+                  { id: "washi", label: "和纸" },
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPalette(p.id)}
+                  className={cn(
+                    "h-7 cursor-pointer rounded-[6px] px-2 font-medium transition-colors",
+                    palette === p.id
+                      ? "bg-surface text-fg shadow-thumb"
+                      : "text-fg-muted hover:text-fg"
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
 
             <Button
               variant="ghost"

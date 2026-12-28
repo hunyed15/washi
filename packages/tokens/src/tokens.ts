@@ -185,14 +185,14 @@ export const font = {
 
 export const shadow = {
   light: {
-    /** Optical porcelain hairline ring + gentle layered elevation */
-    paper: "0 0 0 1px rgba(14, 21, 37, 0.058), 0 1px 2px 0 rgba(14, 21, 37, 0.04), 0 4px 12px -4px rgba(14, 21, 37, 0.04)",
-    field: "0 0 0 1px rgba(14, 21, 37, 0.1), 0 1px 2px 0 rgba(14, 21, 37, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.85)",
-    raised: "0 0 0 1px rgba(14, 21, 37, 0.068), 0 8px 22px -6px rgba(14, 21, 37, 0.095), 0 2px 6px -2px rgba(14, 21, 37, 0.045)",
-    studio: "0 0 0 1px rgba(14, 21, 37, 0.065), 0 12px 32px -8px rgba(14, 21, 37, 0.11), 0 4px 12px -4px rgba(14, 21, 37, 0.055)",
-    glass: "0 0 0 1px rgba(14, 21, 37, 0.06), 0 4px 16px -4px rgba(14, 21, 37, 0.055)",
-    overlay: "0 0 0 1px rgba(14, 21, 37, 0.075), 0 18px 42px -8px rgba(14, 21, 37, 0.16)",
-    thumb: "0 0 0 1px rgba(14, 21, 37, 0.06), 0 1px 3px 0 rgba(14, 21, 37, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+    /** Whisper porcelain hairline ring + light tactile lift */
+    paper: "0 0 0 1px rgba(14, 21, 37, 0.055), 0 1px 2px 0 rgba(14, 21, 37, 0.03)",
+    field: "0 0 0 1px rgba(14, 21, 37, 0.095), 0 1px 1.5px 0 rgba(14, 21, 37, 0.025)",
+    raised: "0 0 0 1px rgba(14, 21, 37, 0.065), 0 5px 16px -6px rgba(14, 21, 37, 0.075)",
+    studio: "0 0 0 1px rgba(14, 21, 37, 0.06), 0 8px 22px -8px rgba(14, 21, 37, 0.085)",
+    glass: "0 0 0 1px rgba(14, 21, 37, 0.055), 0 4px 14px -6px rgba(14, 21, 37, 0.045)",
+    overlay: "0 0 0 1px rgba(14, 21, 37, 0.075), 0 14px 34px -10px rgba(14, 21, 37, 0.13)",
+    thumb: "0 0 0 1px rgba(14, 21, 37, 0.055), 0 1px 2px 0 rgba(14, 21, 37, 0.055)",
   },
   dark: {
     paper: "0 0 0 1px rgba(255, 255, 255, 0.085), 0 1px 2px 0 rgba(0, 0, 0, 0.4)",
