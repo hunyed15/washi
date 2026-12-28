@@ -181,7 +181,18 @@ export const ATLAS_TEMPLATES: TemplateMeta[] = [
     description: "可检索折叠树形菜单、可关闭多标签工作栏、10 宫格快捷菜单、项目合规状态与督查工单监控。",
   },
 
-  // ==================== 3. 后台与中台 (10) ====================
+  // ==================== 3. 后台与中台 (11) ====================
+  {
+    id: "qdata-studio",
+    atlasId: "qdata-studio",
+    group: "admin",
+    platforms: ["web", "pc"],
+    title: "开源数据研发与集成中台",
+    productName: "千枢 qData",
+    atlasLabel: "qData 开源数据中台",
+    reference: "qData Open-Source DataOps",
+    description: "顶栏 6 大数据域、深海蓝侧栏、TagsView 多标签、可关闭引导条、类目树与双开关 DataX/Spark/SQL 调度任务台。",
+  },
   {
     id: "antd",
     atlasId: "antd",

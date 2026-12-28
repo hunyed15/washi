@@ -53,6 +53,7 @@ import {
   TeamImView,
 } from "./BusinessTemplatesP1";
 import { GovDataHubView } from "./DataHubTemplate";
+import { QDataStudioView } from "./QDataTemplate";
 import {
   GovMultiTabConsoleView,
   GovPartyPortalView,
@@ -74,8 +75,8 @@ import {
 } from "./ExperimentalTemplates";
 
 /**
- * 54 Templates organized by Business Domain + Target Platforms
- * (39 ui.nite07.com cases + 10 commercial Web/PC/App/Mini App + 5 serious Party-Gov & Data Mid-Platform portals).
+ * 55 Templates organized by Business Domain + Target Platforms
+ * (39 ui.nite07.com cases + 10 commercial + 5 Party-Gov & Data Mid-Platform + 1 qData DataOps Studio).
  */
 export { ATLAS_TEMPLATES } from "./meta";
 
@@ -111,6 +112,8 @@ export function renderTemplateScene(
     /* 5 Serious Party-Government, Data Mid-Platform & SOE Portal Templates */
     case "gov-data-hub":
       return <GovDataHubView />;
+    case "qdata-studio":
+      return <QDataStudioView />;
     case "gov-party-portal":
       return <GovPartyPortalView />;
     case "gov-unified-portal":

@@ -396,6 +396,7 @@
     "gov-unified-portal",
     "gov-smart-workbench",
     "gov-multi-tab-console",
+    "qdata-studio",
     "antd",
     "rbac-admin",
     "billing-center",
@@ -739,6 +740,26 @@
       "productName": "国资监管台",
       "files": [
         "apps/docs/src/views/templates/GovTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-qdata-studio",
+      "templateId": "qdata-studio",
+      "group": "admin",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "开源数据研发与集成中台",
+      "productName": "千枢 qData",
+      "files": [
+        "apps/docs/src/views/templates/QDataTemplate.tsx",
         "apps/docs/src/views/templates/TemplateChrome.tsx",
         "apps/docs/src/views/templates/types.ts",
         "apps/docs/src/data/demo.ts"

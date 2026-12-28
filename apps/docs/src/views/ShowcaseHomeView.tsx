@@ -167,7 +167,7 @@ function MiniSpark({ data, color }: { data: number[]; color: string }) {
 }
 
 const MCP_QUICK_TOOLS = [
-  { name: "washi_list_modules", desc: "6 大跨端模组与 54 套模板索引" },
+  { name: "washi_list_modules", desc: "6 大跨端模组与 55 套模板索引" },
   { name: "washi_search_components", desc: "按关键词与终端类型实时检索" },
   { name: "washi_get_source", desc: "读取最新 TS / CSS / WXSS 源码" },
   { name: "washi_get_tokens", desc: "导出 json / css / wxss / rn 令牌" },
@@ -257,7 +257,7 @@ export function ShowcaseHomeView({
                   <ArrowRight className="size-4" />
                 </Button>
                 <Button variant="secondary" size="md" onPress={onOpenTemplates}>
-                  <span>探索 54 套场景模板</span>
+                  <span>探索 55 套场景模板</span>
                 </Button>
                 {onOpenAiTooling && (
                   <Button variant="secondary" size="md" onPress={onOpenAiTooling}>
@@ -338,7 +338,7 @@ export function ShowcaseHomeView({
                     <div className="text-[11px] text-fg-muted">组件族</div>
                   </div>
                   <div className="px-1">
-                    <div className="w-num text-[17px] font-medium text-fg">54</div>
+                    <div className="w-num text-[17px] font-medium text-fg">55</div>
                     <div className="text-[11px] text-fg-muted">全端模板</div>
                   </div>
                   <div className="px-1">
@@ -831,14 +831,14 @@ export function ShowcaseHomeView({
               </span>
               <h3 className="text-[15px] font-medium text-fg">双轨分发：按需包 + 源码直拷</h3>
               <p className="text-[13px] leading-[20px] text-fg-secondary">
-                支持 core / charts / ai 子路径按需引入，也可通过 washi:add 一键拷贝可编译源码与 54 套完整业务模板并自动重写导入路径。
+                支持 core / charts / ai 子路径按需引入，也可通过 washi:add 一键拷贝可编译源码与 55 套完整业务模板并自动重写导入路径。
               </p>
               <button
                 type="button"
                 onClick={onOpenTemplates}
                 className="mt-auto inline-flex w-fit cursor-pointer items-center gap-1 text-[12.5px] font-medium text-accent hover:underline"
               >
-                浏览 54 套业务模板 <ArrowRight className="size-3.5" />
+                浏览 55 套业务模板 <ArrowRight className="size-3.5" />
               </button>
             </div>
 

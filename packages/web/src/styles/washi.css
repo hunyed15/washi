@@ -410,6 +410,25 @@
   background-color: #edf4ff;
 }
 
+.w-qdata-sidebar {
+  background: linear-gradient(180deg, #0b1d3a 0%, #0f264a 60%, #0a1933 100%);
+  color: #e6eefc;
+}
+
+.w-qdata-notice {
+  background: linear-gradient(90deg, #fff9ec 0%, #fffdf7 100%);
+  border: 1px solid #f5dca4;
+}
+
+[data-theme="dark"] .w-qdata-sidebar {
+  background: linear-gradient(180deg, #091428 0%, #0d1d38 60%, #081224 100%);
+}
+
+[data-theme="dark"] .w-qdata-notice {
+  background: rgba(245, 147, 66, 0.12);
+  border-color: rgba(245, 147, 66, 0.28);
+}
+
 [data-theme="dark"] .w-gov-azure-topbar {
   background: linear-gradient(90deg, #0f3880 0%, #164ea8 45%, #122647 82%, #101b2e 100%);
   border-bottom-color: rgba(93, 155, 255, 0.18);
