@@ -1,6 +1,6 @@
 # `@washi/mcp-server`
 
-Zero-dependency stdio MCP Server exposing Washi v2.1 live components, design tokens (`json` / `css` / `wxss` / `rn`), 49 templates, and `DESIGN.md` / `SKILL.md` rules directly to AI coding agents.
+Zero-dependency stdio MCP Server exposing Washi v2.1 live components, design tokens (`json` / `css` / `wxss` / `rn`), 53 templates, and `DESIGN.md` / `SKILL.md` rules directly to AI coding agents.
 
 ## Tools
 - `washi_list_modules` — List all 6 multi-platform modules (`tokens`, `core`, `web`, `pc`, `app`, `mini-app`), registry items, and template count.

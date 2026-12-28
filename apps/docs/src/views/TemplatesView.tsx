@@ -209,10 +209,10 @@ export function TemplatesView({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="text-[26px] font-medium tracking-[-0.022em] text-fg">
-              49 套全端场景模板（按业务域与端分类）
+              {ATLAS_TEMPLATES.length} 套全端场景模板（按业务域与端分类）
             </h1>
             <p className="mt-1 text-[13.5px] text-fg-secondary">
-              覆盖官网文档、后台中台、SaaS/CRM、PC 桌面软件、App 与 Mini App，以同一套 Washi 工程令牌统一交付。
+              覆盖党政政务、官网文档、后台中台、SaaS/CRM、PC 桌面软件、App 与 Mini App，以同一套 Washi 工程令牌统一交付。
             </p>
           </div>
 
@@ -236,7 +236,7 @@ export function TemplatesView({
               options={[
                 { value: "all", label: "全部", badge: ATLAS_TEMPLATES.length },
                 ...(
-                  ["marketing", "admin", "saas", "desktop", "mobile", "style"] as const
+                  ["gov", "marketing", "admin", "saas", "desktop", "mobile", "style"] as const
                 ).map((g) => ({
                   value: g,
                   label: TEMPLATE_GROUP_LABELS[g],

@@ -32,7 +32,7 @@ const TOOLS = [
   {
     name: "washi_search_components",
     description:
-      "Search Washi components, modules, or 49 templates by keyword and optional platform filter (web, pc, app, mini-app).",
+      "Search Washi components, modules, or 53 templates by keyword and optional platform filter (web, pc, app, mini-app).",
     inputSchema: {
       type: "object",
       properties: {

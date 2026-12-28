@@ -124,7 +124,53 @@ export const ATLAS_TEMPLATES: TemplateMeta[] = [
     description: "正在播放控制卡、音量滑块、分类榜单与无损试听弹窗。",
   },
 
-  // ==================== 2. 后台与中台 (10) ====================
+  // ==================== 2. 党政与政务 (4) ====================
+  {
+    id: "gov-party-portal",
+    atlasId: "gov-party-portal",
+    group: "gov",
+    platforms: ["web", "pc"],
+    title: "党政公文与党建督办台",
+    productName: "政枢 OA",
+    atlasLabel: "严肃党政红蓝门户",
+    reference: "Gov OA · Party Governance",
+    description: "红头督办横幅、收发文台账与在线签批抽屉、重点督办进度、三会一课环图与国标模板下载。",
+  },
+  {
+    id: "gov-unified-portal",
+    atlasId: "gov-unified-portal",
+    group: "gov",
+    platforms: ["web", "pc"],
+    title: "政企统一门户工作台",
+    productName: "统办门户",
+    atlasLabel: "政企统一门户",
+    reference: "SSO Unified Portal · MES 3.0",
+    description: "权威深色顶栏、SSO 通用应用直达、6 步办事流程模板、常用单据矩阵、分页待办审批与互动日程。",
+  },
+  {
+    id: "gov-smart-workbench",
+    atlasId: "gov-smart-workbench",
+    group: "gov",
+    platforms: ["web", "pc"],
+    title: "政务 AI 智慧调度工作台",
+    productName: "智政中枢",
+    atlasLabel: "政务智慧工作台",
+    reference: "Smart Gov AI Workbench",
+    description: "深色权威侧栏、大模型检索横幅、5 项治理 KPI、办件趋势与委办对比双图、效能分析与实时签收告警。",
+  },
+  {
+    id: "gov-multi-tab-console",
+    atlasId: "gov-multi-tab-console",
+    group: "gov",
+    platforms: ["web", "pc"],
+    title: "国企多标签综合业务中台",
+    productName: "国资监管台",
+    atlasLabel: "多标签业务中台",
+    reference: "SOE Multi-Tab Console",
+    description: "可检索折叠树形菜单、可关闭多标签工作栏、10 宫格快捷菜单、项目合规状态与督查工单监控。",
+  },
+
+  // ==================== 3. 后台与中台 (10) ====================
   {
     id: "antd",
     atlasId: "antd",

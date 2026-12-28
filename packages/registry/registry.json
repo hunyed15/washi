@@ -391,6 +391,10 @@
     "organic",
     "eink",
     "glass",
+    "gov-party-portal",
+    "gov-unified-portal",
+    "gov-smart-workbench",
+    "gov-multi-tab-console",
     "antd",
     "rbac-admin",
     "billing-center",
@@ -634,6 +638,86 @@
       "productName": "Prism",
       "files": [
         "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-gov-party-portal",
+      "templateId": "gov-party-portal",
+      "group": "gov",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "党政公文与党建督办台",
+      "productName": "政枢 OA",
+      "files": [
+        "apps/docs/src/views/templates/GovTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-gov-unified-portal",
+      "templateId": "gov-unified-portal",
+      "group": "gov",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "政企统一门户工作台",
+      "productName": "统办门户",
+      "files": [
+        "apps/docs/src/views/templates/GovTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-gov-smart-workbench",
+      "templateId": "gov-smart-workbench",
+      "group": "gov",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "政务 AI 智慧调度工作台",
+      "productName": "智政中枢",
+      "files": [
+        "apps/docs/src/views/templates/GovTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-gov-multi-tab-console",
+      "templateId": "gov-multi-tab-console",
+      "group": "gov",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "国企多标签综合业务中台",
+      "productName": "国资监管台",
+      "files": [
+        "apps/docs/src/views/templates/GovTemplates.tsx",
         "apps/docs/src/views/templates/TemplateChrome.tsx",
         "apps/docs/src/views/templates/types.ts",
         "apps/docs/src/data/demo.ts"

@@ -1,5 +1,6 @@
 export type TemplateGroup =
   | "marketing"
+  | "gov"
   | "admin"
   | "saas"
   | "desktop"
@@ -22,6 +23,7 @@ export interface TemplateMeta {
 
 export const TEMPLATE_GROUP_LABELS: Record<TemplateGroup, string> = {
   marketing: "官网与文档",
+  gov: "党政与政务",
   admin: "后台与中台",
   saas: "SaaS 与 CRM",
   desktop: "PC 桌面软件",

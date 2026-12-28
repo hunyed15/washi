@@ -27,7 +27,7 @@ const MCP_TOOLS: McpToolDef[] = [
   {
     name: "washi_list_modules",
     tag: "全景索引",
-    summary: "列出 6 大跨端模组（tokens / core / web / pc / app / mini-app）、Registry 组件条目与 49 套模板统计。",
+    summary: "列出 6 大跨端模组（tokens / core / web / pc / app / mini-app）、Registry 组件条目与 53 套模板统计。",
     params: "无必填参数（{}）",
     sampleCall: `{
   "jsonrpc": "2.0",
@@ -46,7 +46,7 @@ const MCP_TOOLS: McpToolDef[] = [
     { "id": "app", "package": "@washi/app", "platform": "app" },
     { "id": "mini-app", "package": "@washi/mini-app", "platform": "mini-app" }
   ],
-  "templateCount": 49
+  "templateCount": 53
 }`,
   },
   {

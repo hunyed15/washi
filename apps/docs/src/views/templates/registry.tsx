@@ -53,6 +53,12 @@ import {
   TeamImView,
 } from "./BusinessTemplatesP1";
 import {
+  GovMultiTabConsoleView,
+  GovPartyPortalView,
+  GovSmartWorkbenchView,
+  GovUnifiedPortalView,
+} from "./GovTemplates";
+import {
   AureliaEqualizerView,
   AuroraSpatialView,
   BinnacleTerminalView,
@@ -67,8 +73,8 @@ import {
 } from "./ExperimentalTemplates";
 
 /**
- * 49 Templates organized by Business Domain + Target Platforms
- * (39 ui.nite07.com cases + 10 high-ROI commercial Web/PC/App/MiniProgram templates).
+ * 53 Templates organized by Business Domain + Target Platforms
+ * (39 ui.nite07.com cases + 10 commercial Web/PC/App/Mini App + 4 serious Party-Gov & SOE portals).
  */
 export { ATLAS_TEMPLATES } from "./meta";
 
@@ -101,6 +107,16 @@ export function renderTemplateScene(
   } = options ?? {};
 
   switch (id) {
+    /* 4 Serious Party-Government & SOE Portal Templates */
+    case "gov-party-portal":
+      return <GovPartyPortalView />;
+    case "gov-unified-portal":
+      return <GovUnifiedPortalView />;
+    case "gov-smart-workbench":
+      return <GovSmartWorkbenchView />;
+    case "gov-multi-tab-console":
+      return <GovMultiTabConsoleView />;
+
     /* 10 New Business & Mobile Templates */
     case "cloud-portal":
       return <CloudPortalView />;
