@@ -188,9 +188,9 @@ export function GovPartyPortalView() {
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col bg-canvas text-fg">
-      {/* Authoritative Party-Government Top Ribbon */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 bg-danger px-4 text-accent-fg md:px-6">
+    <div className="w-gov-red-canvas flex h-full min-h-0 w-full flex-col text-fg">
+      {/* Authoritative Party-Government Deep Crimson Top Ribbon */}
+      <header className="w-gov-red-bar flex h-14 shrink-0 items-center justify-between gap-3 px-4 md:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-surface/15">
             <Star className="size-4 text-accent-fg" />
@@ -245,9 +245,9 @@ export function GovPartyPortalView() {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
         <div className="mx-auto flex w-full max-w-[1220px] flex-col gap-4">
           {/* Official Red-Header Dispatch Banner */}
-          <div className="w-paper flex flex-col justify-between gap-3 rounded-[12px] border-t-[3px] border-danger bg-surface px-4 py-3.5 sm:flex-row sm:items-center">
+          <div className="w-gov-red-banner flex flex-col justify-between gap-3 rounded-[12px] px-4 py-3.5 sm:flex-row sm:items-center">
             <div className="flex min-w-0 items-start gap-3">
-              <span className="mt-0.5 shrink-0 rounded-[4px] bg-danger px-2 py-0.5 text-[11px] font-semibold tracking-wider text-accent-fg">
+              <span className="w-gov-red-badge mt-0.5 shrink-0 rounded-[4px] px-2 py-0.5 text-[11px] font-semibold tracking-wider">
                 红头督办
               </span>
               <div className="min-w-0">
@@ -646,11 +646,11 @@ export function GovUnifiedPortalView() {
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col bg-canvas text-fg">
-      {/* Deep Authoritative Top Navigation Bar (MES 3.0 / Unified Portal Style) */}
-      <header className="flex h-13 shrink-0 items-center justify-between gap-3 bg-fg px-4 text-surface md:px-6">
+    <div className="w-gov-sky-canvas flex h-full min-h-0 w-full flex-col text-fg">
+      {/* Crisp Sky-Blue Unified Gov Portal Top Navigation Bar (Never Black) */}
+      <header className="w-gov-sky-header flex h-13 shrink-0 items-center justify-between gap-3 px-4 md:px-6">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="flex items-center gap-2 font-semibold tracking-[0.01em]">
+          <div className="flex items-center gap-2 font-semibold tracking-[0.01em] text-fg">
             <span className="flex size-7 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
               <Globe className="size-4" />
             </span>
@@ -672,8 +672,8 @@ export function GovUnifiedPortalView() {
                 className={cn(
                   "cursor-pointer rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium transition-colors",
                   topModule === item.id
-                    ? "bg-accent text-accent-fg"
-                    : "text-surface/75 hover:bg-surface/10 hover:text-surface"
+                    ? "bg-accent text-accent-fg shadow-thumb"
+                    : "text-fg-secondary hover:bg-accent-soft hover:text-accent"
                 )}
               >
                 {item.label}
@@ -683,17 +683,17 @@ export function GovUnifiedPortalView() {
         </div>
 
         <div className="flex items-center gap-3 text-[12px]">
-          <span className="hidden items-center gap-1.5 text-surface/80 sm:inline-flex">
-            <Display className="size-3.5" />
+          <span className="hidden items-center gap-1.5 text-fg-secondary sm:inline-flex">
+            <Display className="size-3.5 text-accent" />
             <span>控制台</span>
           </span>
-          <span className="relative inline-flex size-7 items-center justify-center rounded-[6px] bg-surface/10">
+          <span className="relative inline-flex size-7 items-center justify-center rounded-[6px] border border-border bg-surface text-fg-secondary">
             <Bell className="size-3.5" />
             <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-danger text-[9.5px] font-semibold text-accent-fg">
               3
             </span>
           </span>
-          <span className="hidden font-mono text-[11.5px] text-surface/80 md:inline">2408660008</span>
+          <span className="hidden font-mono text-[11.5px] text-fg-secondary md:inline">2408660008</span>
           <Avatar name="陈明远" size="xs" tone="accent" />
         </div>
       </header>
@@ -982,7 +982,7 @@ export function GovUnifiedPortalView() {
               </div>
 
               {/* Feedback Banner */}
-              <div className="flex flex-col gap-3 rounded-[12px] bg-accent p-4 text-accent-fg">
+              <div className="w-gov-blue-card flex flex-col gap-3 rounded-[12px] p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[14px] font-semibold">平台意见反馈</span>
                   <Sparkles className="size-4 opacity-85" />
@@ -1107,11 +1107,11 @@ export function GovSmartWorkbenchView() {
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full overflow-hidden bg-canvas text-fg">
-      {/* Deep Authoritative Navy-Ink Sidebar (Image 4) */}
-      <aside className="hidden w-[212px] shrink-0 flex-col bg-fg text-surface md:flex">
-        <div className="flex h-13 items-center gap-2.5 border-b border-surface/10 px-4">
-          <span className="flex size-7 items-center justify-center rounded-[7px] bg-accent text-accent-fg">
+    <div className="w-gov-sky-canvas flex h-full min-h-0 w-full overflow-hidden text-fg">
+      {/* Authoritative Royal Gov Blue Sidebar (Image 4, Deep Blue - Never Black) */}
+      <aside className="w-gov-blue-sidebar hidden w-[212px] shrink-0 flex-col md:flex">
+        <div className="flex h-13 items-center gap-2.5 border-b border-surface/15 px-4">
+          <span className="flex size-7 items-center justify-center rounded-[7px] bg-surface/15 text-accent-fg">
             <Sparkles className="size-4" />
           </span>
           <span className="truncate text-[14px] font-semibold">智政中枢 AI</span>
@@ -1135,8 +1135,8 @@ export function GovSmartWorkbenchView() {
               className={cn(
                 "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] px-3 text-left text-[12.5px] transition-colors",
                 nav === item.id
-                  ? "bg-accent font-medium text-accent-fg"
-                  : "text-surface/75 hover:bg-surface/10 hover:text-surface"
+                  ? "bg-surface/20 font-medium text-accent-fg shadow-thumb"
+                  : "text-accent-fg/80 hover:bg-surface/10 hover:text-accent-fg"
               )}
             >
               <span className="flex items-center gap-2.5">
@@ -1152,14 +1152,14 @@ export function GovSmartWorkbenchView() {
           ))}
         </nav>
 
-        <div className="border-t border-surface/10 p-3">
-          <div className="rounded-[10px] bg-surface/10 p-3 text-[11.5px]">
-            <div className="font-medium text-surface">政务 AI 辅助值班</div>
-            <p className="mt-1 text-surface/70">支持公文校核、政策速查与工单自动分拨</p>
+        <div className="border-t border-surface/15 p-3">
+          <div className="rounded-[10px] bg-surface/12 p-3 text-[11.5px]">
+            <div className="font-medium text-accent-fg">政务 AI 辅助值班</div>
+            <p className="mt-1 text-accent-fg/75">支持公文校核、政策速查与工单自动分拨</p>
             <button
               type="button"
               onClick={() => toast.info("已唤起政务智能体对话窗口")}
-              className="mt-2 inline-flex cursor-pointer items-center gap-1 font-medium text-surface hover:underline"
+              className="mt-2 inline-flex cursor-pointer items-center gap-1 font-medium text-accent-fg hover:underline"
             >
               立即咨询 <ArrowRight className="size-3" />
             </button>
@@ -1169,7 +1169,7 @@ export function GovSmartWorkbenchView() {
 
       {/* Main Right Column */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 md:px-6">
+        <header className="w-gov-sky-header flex h-13 shrink-0 items-center justify-between gap-3 px-4 md:px-6">
           <span className="truncate text-[14px] font-semibold text-fg">
             一站式政务智能体与业务运行调度平台
           </span>
@@ -1182,8 +1182,8 @@ export function GovSmartWorkbenchView() {
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
           <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
-            {/* Welcome & Global Search Hero Banner (Image 1 & 4) */}
-            <div className="w-paper flex flex-col justify-between gap-4 rounded-[12px] border-l-[4px] border-accent bg-surface p-5 lg:flex-row lg:items-center">
+            {/* Sky-Blue Welcome & Global Search Hero Banner (Image 1 & 4) */}
+            <div className="w-gov-sky-banner flex flex-col justify-between gap-4 rounded-[12px] p-5 lg:flex-row lg:items-center">
               <div className="flex-1">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-fg">
@@ -1493,9 +1493,9 @@ export function GovMultiTabConsoleView() {
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full overflow-hidden bg-canvas text-fg">
-      {/* Collapsible Tree Sidebar (Image 5) */}
-      <aside className="hidden w-[214px] shrink-0 flex-col border-r border-border bg-surface md:flex">
+    <div className="w-gov-sky-canvas flex h-full min-h-0 w-full overflow-hidden text-fg">
+      {/* Light Sky-Blue Collapsible Tree Sidebar (Image 5) */}
+      <aside className="w-gov-sky-sidebar hidden w-[214px] shrink-0 flex-col md:flex">
         <div className="flex h-12 items-center gap-2 border-b border-border px-3.5">
           <span className="flex size-6.5 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
             <Layers className="size-3.5" />
@@ -1628,9 +1628,9 @@ export function GovMultiTabConsoleView() {
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {activeTab === "home" ? (
             <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
-              {/* Row 1: Welcome Banner + 10-Tile Quick Menu */}
+              {/* Row 1: Sky-Blue Welcome Banner + 10-Tile Quick Menu */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="w-paper flex flex-col justify-between gap-3 rounded-[12px] bg-accent-soft/60 p-4 lg:col-span-5">
+                <div className="w-gov-sky-banner flex flex-col justify-between gap-3 rounded-[12px] p-4 lg:col-span-5">
                   <div>
                     <div className="text-[16px] font-semibold text-fg">下午好，国资监管专员！</div>
                     <p className="mt-0.5 text-[12px] text-fg-secondary">

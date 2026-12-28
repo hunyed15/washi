@@ -315,6 +315,112 @@
   animation: w-wave-pulse 0.85s ease-in-out infinite;
 }
 
+/* ============================================================================
+ * Serious Party-Government & Gov-Enterprise Surface Primitives
+ * Authentic Chinese Gov Sky-Blue, Royal Gov Blue, and Party Crimson (never pitch black)
+ * ========================================================================== */
+
+.w-gov-red-bar {
+  background: linear-gradient(90deg, #8f111c 0%, #b31926 52%, #9a1320 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 224, 178, 0.22);
+}
+
+.w-gov-red-banner {
+  background: linear-gradient(180deg, #fff6f5 0%, #ffffff 100%);
+  border-top: 3px solid #a61b29;
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-gov-red-badge {
+  background-color: #a61b29;
+  color: #ffffff;
+}
+
+.w-gov-red-canvas {
+  background: linear-gradient(180deg, #fbf4f3 0%, var(--w-canvas) 260px);
+}
+
+.w-gov-sky-canvas {
+  background: linear-gradient(180deg, #e7f2ff 0%, #f2f7fe 280px, #f5f8fc 100%);
+}
+
+.w-gov-sky-header {
+  background: linear-gradient(90deg, #edf5ff 0%, #f8fbff 55%, #e8f3ff 100%);
+  border-bottom: 1px solid rgba(22, 119, 255, 0.14);
+}
+
+.w-gov-blue-header {
+  background: linear-gradient(90deg, #1352c4 0%, #1677ff 58%, #268eff 100%);
+  color: #ffffff;
+}
+
+.w-gov-blue-sidebar {
+  background: linear-gradient(180deg, #0e3882 0%, #154ba8 52%, #0d3275 100%);
+  color: #eef5ff;
+}
+
+.w-gov-sky-sidebar {
+  background: linear-gradient(180deg, #f3f8ff 0%, #eaf3ff 100%);
+  border-right: 1px solid rgba(22, 119, 255, 0.12);
+}
+
+.w-gov-sky-banner {
+  background: linear-gradient(108deg, #e7f2ff 0%, #f5faff 54%, #dcecff 100%);
+  border: 1px solid rgba(22, 119, 255, 0.16);
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-gov-blue-card {
+  background: linear-gradient(135deg, #1668e8 0%, #2b89ff 100%);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .w-gov-red-bar {
+  background: linear-gradient(90deg, #631018 0%, #7d1520 55%, #6a111a 100%);
+  border-bottom-color: rgba(255, 210, 170, 0.16);
+}
+
+[data-theme="dark"] .w-gov-red-banner {
+  background: linear-gradient(180deg, rgba(166, 27, 41, 0.18) 0%, var(--w-surface) 100%);
+  border-top-color: #c93442;
+}
+
+[data-theme="dark"] .w-gov-red-canvas {
+  background: linear-gradient(180deg, rgba(125, 21, 32, 0.14) 0%, var(--w-canvas) 240px);
+}
+
+[data-theme="dark"] .w-gov-sky-canvas {
+  background: linear-gradient(180deg, rgba(22, 104, 232, 0.12) 0%, var(--w-canvas) 260px);
+}
+
+[data-theme="dark"] .w-gov-sky-header {
+  background: linear-gradient(90deg, #111c30 0%, #14223b 60%, #101b2e 100%);
+  border-bottom-color: rgba(93, 155, 255, 0.18);
+}
+
+[data-theme="dark"] .w-gov-blue-header {
+  background: linear-gradient(90deg, #0f367a 0%, #154ba8 58%, #1a5bc7 100%);
+}
+
+[data-theme="dark"] .w-gov-blue-sidebar {
+  background: linear-gradient(180deg, #0c244d 0%, #10326b 55%, #0a1f42 100%);
+}
+
+[data-theme="dark"] .w-gov-sky-sidebar {
+  background: linear-gradient(180deg, #101a2c 0%, #0e1726 100%);
+  border-right-color: rgba(93, 155, 255, 0.14);
+}
+
+[data-theme="dark"] .w-gov-sky-banner {
+  background: linear-gradient(108deg, rgba(22, 119, 255, 0.16) 0%, var(--w-surface) 60%, rgba(45, 140, 240, 0.18) 100%);
+  border-color: rgba(93, 155, 255, 0.22);
+}
+
+[data-theme="dark"] .w-gov-blue-card {
+  background: linear-gradient(135deg, #12469c 0%, #1e62cc 100%);
+}
+
 /* Touch target expansion on coarse-pointer devices (44px WCAG 2.5.5) */
 @media (pointer: coarse) {
   .w-touch-target {
