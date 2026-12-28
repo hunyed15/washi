@@ -10,6 +10,9 @@ import {
   CommandMenu,
   DataTable,
   Input,
+  ListFilterBar,
+  Pagination,
+  TreeView,
   WashiProvider,
 } from "@washi/web";
 
@@ -60,6 +63,34 @@ describe("Automated Accessibility Audits (vitest-axe / WCAG 2.1)", () => {
               options: [{ id: "ok", label: "Approve", recommended: true }],
             }}
             onDecide={() => {}}
+          />
+          <ListFilterBar
+            onSearch={() => {}}
+            onReset={() => {}}
+            advancedFilters={<Input label="Owner" placeholder="Owner name" />}
+            actions={<Button variant="primary">Create</Button>}
+          >
+            <Input label="Keyword" placeholder="Search items" />
+          </ListFilterBar>
+          <TreeView
+            checkable
+            defaultExpandedIds={["g1"]}
+            nodes={[
+              {
+                id: "g1",
+                label: "Governance",
+                children: [{ id: "c1", label: "Standards" }],
+              },
+            ]}
+          />
+          <Pagination
+            page={1}
+            totalPages={5}
+            totalItems={100}
+            pageSize={20}
+            onPageSizeChange={() => {}}
+            showQuickJumper
+            onChange={() => {}}
           />
         </main>
       </WashiProvider>

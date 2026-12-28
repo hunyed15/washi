@@ -56,6 +56,7 @@ export {
   type TagListProps,
 } from "../components/Feedback";
 export { DataTable, type DataTableColumn, type DataTableProps } from "../components/DataTable";
+export { ListFilterBar, type ListFilterBarProps } from "../components/ListFilterBar";
 export { CodeBlock, DiffViewer, type CodeBlockProps, type DiffLine, type DiffViewerProps } from "../components/CodeBlock";
 export {
   Descriptions,

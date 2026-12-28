@@ -26,8 +26,11 @@ import {
   KanbanBoard,
   KpiCard,
   LineChartCard,
+  ListFilterBar,
   MultiSelect,
+  Pagination,
   StreamingMarkdown,
+  TreeView,
   WashiProvider,
   cn,
   useWashiChat,
@@ -538,5 +541,94 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
     expect(capturedStyles.every((s) => s.display !== "grid")).toBe(true);
     fireEvent.click(screen.getByText("核销码"));
     expect(onQr).toHaveBeenCalledTimes(1);
+  });
+
+  it("Pagination supports pageSize selector and clamped quick jumper", () => {
+    const onPage = vi.fn();
+    const onSize = vi.fn();
+    render(
+      <Pagination
+        page={2}
+        totalPages={10}
+        totalItems={200}
+        pageSize={20}
+        onPageSizeChange={onSize}
+        showQuickJumper
+        onChange={onPage}
+      />
+    );
+    fireEvent.change(screen.getByLabelText("每页显示条数"), { target: { value: "50" } });
+    expect(onSize).toHaveBeenCalledWith(50);
+
+    const jumper = screen.getByLabelText("跳转页码");
+    fireEvent.change(jumper, { target: { value: "99" } });
+    fireEvent.keyDown(jumper, { key: "Enter" });
+    expect(onPage).toHaveBeenCalledWith(10);
+  });
+
+  it("TreeView supports tri-state cascading checkboxes, lock indicator, and hover actions", () => {
+    const onChecked = vi.fn();
+    const onAction = vi.fn();
+    render(
+      <TreeView
+        checkable
+        defaultExpandedIds={["root"]}
+        onCheckedChange={onChecked}
+        renderActions={(node) => (
+          <button type="button" onClick={() => onAction(node.id)}>
+            编辑{node.id}
+          </button>
+        )}
+        nodes={[
+          {
+            id: "root",
+            label: "系统管理",
+            locked: true,
+            children: [
+              { id: "users", label: "用户管理" },
+              { id: "roles", label: "角色权限" },
+            ],
+          },
+        ]}
+      />
+    );
+    // Check single child -> parent becomes indeterminate (aria-checked="mixed")
+    fireEvent.click(screen.getByLabelText("勾选用户管理"));
+    expect(onChecked).toHaveBeenLastCalledWith(["users"], ["root"]);
+    expect(screen.getByLabelText("勾选系统管理")).toHaveAttribute("aria-checked", "mixed");
+
+    // Check parent -> all children become checked
+    fireEvent.click(screen.getByLabelText("勾选系统管理"));
+    expect(onChecked).toHaveBeenLastCalledWith(["users", "roles", "root"], []);
+    expect(screen.getByLabelText("勾选系统管理")).toHaveAttribute("aria-checked", "true");
+
+    // Hover action works cleanly without error
+    fireEvent.click(screen.getByText("编辑users"));
+    expect(onAction).toHaveBeenCalledWith("users");
+  });
+
+  it("ListFilterBar toggles advanced filters and invokes search/reset callbacks", () => {
+    const onSearch = vi.fn();
+    const onReset = vi.fn();
+    render(
+      <ListFilterBar
+        onSearch={onSearch}
+        onReset={onReset}
+        advancedCount={2}
+        advancedFilters={<span>高级责任人筛选</span>}
+        selectionBar={<span>已选 4 条</span>}
+      >
+        <span>关键词筛选</span>
+      </ListFilterBar>
+    );
+    const toggleBtn = screen.getByRole("button", { name: /高级筛选/ });
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggleBtn);
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "查询" }));
+    fireEvent.click(screen.getByRole("button", { name: "重置" }));
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("已选 4 条")).toBeInTheDocument();
   });
 });

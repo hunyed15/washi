@@ -86,10 +86,11 @@ const modules = [
     package: "@washi/tokens",
     platform: "all",
     description:
-      "Single-source light/dark WCAG AA tokens outputting theme.css, tokens.json, tokens.wxss (WeChat/uni-app), and tokens.rn.ts (React Native)",
+      "Single-source light/dark WCAG AA tokens outputting theme.css, element-plus.css (Vue 3 / Element Plus bridge), tokens.json, tokens.wxss (WeChat/uni-app), and tokens.rn.ts (React Native)",
     files: [
       ...collectFiles("packages/tokens/src"),
       "packages/tokens/dist/theme.css",
+      "packages/tokens/dist/element-plus.css",
       "packages/tokens/dist/tokens.wxss",
       "packages/tokens/dist/tokens.rn.ts",
     ].filter((f) => fs.existsSync(path.join(rootDir, f))),
@@ -207,6 +208,18 @@ const items = [
     registryDependencies: ["washi-provider"],
   },
   {
+    id: "enterprise-b-end",
+    module: "web",
+    files: [
+      "packages/web/src/components/ListFilterBar.tsx",
+      "packages/web/src/components/Navigation.tsx",
+      "packages/web/src/components/EnterpriseWidgets.tsx",
+    ],
+    exports: ["ListFilterBar", "Pagination", "Breadcrumbs", "TreeView", "Descriptions", "Timeline", "FileDropzone", "Stepper", "ChartCard"],
+    dependencies: ["@gravity-ui/icons"],
+    registryDependencies: ["core", "washi-provider"],
+  },
+  {
     id: "context-menu",
     module: "web",
     files: ["packages/web/src/components/ContextMenu.tsx", "packages/web/src/components/FloatingPortal.tsx"],
@@ -304,7 +317,7 @@ const templateItems = parseTemplates();
 const registry = {
   $schema: "https://washi.ui/schema/registry.v2.json",
   name: "washi-ui",
-  version: "2.1.0",
+  version: "2.3.0",
   platforms: ["web", "pc", "app", "mini-app"],
   modules,
   items,

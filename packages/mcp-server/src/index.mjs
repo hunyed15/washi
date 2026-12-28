@@ -48,9 +48,16 @@ const RESOURCES = [
   {
     uri: "washi://tokens/css",
     name: "Washi CSS Tokens (theme.css)",
-    description: "Compiled CSS custom properties for light & dark themes.",
+    description: "Compiled CSS custom properties for light, dark, optical, washi, and gov-blue palettes.",
     mimeType: "text/css",
     file: "packages/tokens/dist/theme.css",
+  },
+  {
+    uri: "washi://tokens/element-plus",
+    name: "Washi Element Plus CSS Bridge (Vue 3)",
+    description: "Zero-JS, zero-Tailwind Washi design bridge for Vue 3 + Element Plus applications.",
+    mimeType: "text/css",
+    file: "packages/tokens/dist/element-plus.css",
   },
 ];
 
@@ -101,13 +108,13 @@ const TOOLS = [
   {
     name: "washi_get_tokens",
     description:
-      "Fetch live Washi design tokens in json, css, wxss (Mini App), rn (React Native), or styles (full washi.css including optical/washi palettes and gov surface utilities).",
+      "Fetch live Washi design tokens in json, css, element-plus (Vue 3 / Element Plus CSS bridge), wxss (Mini App), rn (React Native), or styles (full washi.css including optical/washi palettes and gov surface utilities).",
     inputSchema: {
       type: "object",
       properties: {
         format: {
           type: "string",
-          enum: ["json", "css", "wxss", "rn", "styles"],
+          enum: ["json", "css", "element-plus", "wxss", "rn", "styles"],
           description: "Target token or stylesheet output format",
         },
       },
@@ -246,6 +253,7 @@ function handleToolCall(name, args = {}) {
               palettes: [
                 { id: "optical", attr: 'data-palette="optical"', summary: "Cool-porcelain #F2F5FA + cobalt #2450FF (default)" },
                 { id: "washi", attr: 'data-palette="washi"', summary: "Warm handmade paper #F5F2EB + deep indigo #1F4E9E" },
+                { id: "gov-blue", attr: 'data-palette="gov-blue"', summary: "Cool-porcelain #F2F5FA + Chinese Gov bright blue #1677FF" },
               ],
               modules: registry.modules.map((m) => ({
                 id: m.id,
@@ -377,6 +385,7 @@ function handleToolCall(name, args = {}) {
     const fileMap = {
       json: "packages/tokens/dist/tokens.json",
       css: "packages/tokens/dist/theme.css",
+      "element-plus": "packages/tokens/dist/element-plus.css",
       wxss: "packages/tokens/dist/tokens.wxss",
       rn: "packages/tokens/dist/tokens.rn.ts",
       styles: "packages/web/src/styles/washi.css",
@@ -431,7 +440,7 @@ export function handleJsonRpcMessage(req) {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {}, resources: {} },
-        serverInfo: { name: "washi-mcp-server", version: "0.3.0" },
+        serverInfo: { name: "washi-mcp-server", version: "0.4.0" },
       },
     };
   }

@@ -13,7 +13,8 @@
     "./core": "./src/entries/core.ts",
     "./charts": "./src/entries/charts.ts",
     "./ai": "./src/entries/ai.ts",
-    "./styles.css": "./src/styles/washi.css"
+    "./styles.css": "./src/styles/washi.css",
+    "./ai.css": "./src/styles/ai.css"
   },
   "publishConfig": {
     "main": "./dist/index.js",
@@ -23,7 +24,8 @@
       "./core": { "types": "./dist/entries/core.d.ts", "import": "./dist/entries/core.js" },
       "./charts": { "types": "./dist/entries/charts.d.ts", "import": "./dist/entries/charts.js" },
       "./ai": { "types": "./dist/entries/ai.d.ts", "import": "./dist/entries/ai.js" },
-      "./styles.css": "./src/styles/washi.css"
+      "./styles.css": "./src/styles/washi.css",
+      "./ai.css": "./src/styles/ai.css"
     }
   },
   "scripts": {
@@ -42,23 +44,33 @@
     "@washi/core": "workspace:*",
     "@washi/tokens": "workspace:*",
     "clsx": "^2.1.1",
-    "katex": "^0.16.22",
-    "mermaid": "^11.6.0",
-    "recharts": "^3.0.0",
-    "shiki": "^3.2.2",
     "tailwind-merge": "^3.3.1"
   },
   "peerDependencies": {
     "react": ">=19",
     "react-dom": ">=19",
-    "tailwindcss": ">=4"
+    "tailwindcss": ">=4",
+    "katex": ">=0.16",
+    "mermaid": ">=11",
+    "recharts": ">=3",
+    "shiki": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "katex": { "optional": true },
+    "mermaid": { "optional": true },
+    "recharts": { "optional": true },
+    "shiki": { "optional": true }
   },
   "devDependencies": {
     "@types/katex": "^0.16.7",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "katex": "^0.16.22",
+    "mermaid": "^11.6.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "recharts": "^3.0.0",
+    "shiki": "^3.2.2",
     "tailwindcss": "^4.3.0",
     "typescript": "^5.9.0"
   }

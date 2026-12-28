@@ -1,6 +1,5 @@
 @import "@heroui/styles";
 @import "@washi/tokens/theme.css";
-@import "katex/dist/katex.min.css";
 @source "..";
 @source "../../../pc/src";
 

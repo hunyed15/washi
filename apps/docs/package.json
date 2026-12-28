@@ -20,9 +20,12 @@
     "@washi/pc": "workspace:*",
     "@washi/tokens": "workspace:*",
     "@washi/web": "workspace:*",
+    "katex": "^0.16.22",
+    "mermaid": "^11.6.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "recharts": "^3.0.0"
+    "recharts": "^3.0.0",
+    "shiki": "^3.2.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",

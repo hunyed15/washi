@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Check,
   ChevronDown,
@@ -10,6 +10,8 @@ import {
   FileText,
   Folder,
   FolderOpen,
+  Lock,
+  Minus,
   Xmark,
 } from "@gravity-ui/icons";
 import { cn } from "../utils";
@@ -171,6 +173,10 @@ export interface TreeNodeData {
   label: string;
   badge?: string | number;
   icon?: ReactNode;
+  /** Disable selection/checkbox interaction on this node */
+  disabled?: boolean;
+  /** Show lock indicator (e.g., protected system category or built-in RBAC node) */
+  locked?: boolean;
   children?: TreeNodeData[];
 }
 
@@ -179,7 +185,76 @@ export interface TreeViewProps {
   selectedId?: string;
   onSelect?: (id: string, node: TreeNodeData) => void;
   defaultExpandedIds?: string[];
+  /** Enable tri-state cascading checkboxes (checked / indeterminate / unchecked) */
+  checkable?: boolean;
+  /** Controlled checked node IDs (leaf or branch IDs) */
+  checkedIds?: string[];
+  /** Fired with fully checked node IDs and indeterminate ancestor IDs */
+  onCheckedChange?: (checkedIds: string[], halfCheckedIds: string[]) => void;
+  /** Optional hover/focus action slot rendered at the trailing edge of each row */
+  renderActions?: (node: TreeNodeData) => ReactNode;
   className?: string;
+}
+
+type CheckState = "unchecked" | "checked" | "indeterminate";
+
+function collectEnabledLeaves(node: TreeNodeData, out: string[] = []): string[] {
+  if (node.disabled) return out;
+  if (!node.children?.length) {
+    out.push(node.id);
+    return out;
+  }
+  for (const child of node.children) collectEnabledLeaves(child, out);
+  return out;
+}
+
+function collectEnabledIds(node: TreeNodeData, out: string[] = []): string[] {
+  if (node.disabled) return out;
+  out.push(node.id);
+  if (node.children?.length) {
+    for (const child of node.children) collectEnabledIds(child, out);
+  }
+  return out;
+}
+
+function computeTreeCheckStates(
+  nodes: TreeNodeData[],
+  rawChecked: Set<string>
+): { stateMap: Map<string, CheckState>; checked: string[]; halfChecked: string[] } {
+  const stateMap = new Map<string, CheckState>();
+  const checked: string[] = [];
+  const halfChecked: string[] = [];
+
+  const visit = (node: TreeNodeData): CheckState => {
+    if (!node.children?.length) {
+      const st: CheckState = rawChecked.has(node.id) ? "checked" : "unchecked";
+      stateMap.set(node.id, st);
+      if (st === "checked") checked.push(node.id);
+      return st;
+    }
+    const childStates = node.children.map((c) => visit(c));
+    const enabledChildren = node.children.filter((c) => !c.disabled);
+    const relevantStates = enabledChildren.map((c) => stateMap.get(c.id) ?? "unchecked");
+    let st: CheckState;
+    if (relevantStates.length === 0) {
+      st = rawChecked.has(node.id) ? "checked" : "unchecked";
+    } else if (relevantStates.every((s) => s === "checked")) {
+      st = "checked";
+    } else if (relevantStates.some((s) => s === "checked" || s === "indeterminate")) {
+      st = "indeterminate";
+    } else if (childStates.some((s) => s === "checked" || s === "indeterminate")) {
+      st = "indeterminate";
+    } else {
+      st = "unchecked";
+    }
+    stateMap.set(node.id, st);
+    if (st === "checked") checked.push(node.id);
+    else if (st === "indeterminate") halfChecked.push(node.id);
+    return st;
+  };
+
+  for (const n of nodes) visit(n);
+  return { stateMap, checked, halfChecked };
 }
 
 export function TreeView({
@@ -187,6 +262,10 @@ export function TreeView({
   selectedId,
   onSelect,
   defaultExpandedIds = [],
+  checkable = false,
+  checkedIds,
+  onCheckedChange,
+  renderActions,
   className,
 }: TreeViewProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
@@ -194,14 +273,68 @@ export function TreeView({
     for (const id of defaultExpandedIds) map[id] = true;
     return map;
   });
+  const [internalChecked, setInternalChecked] = useState<string[]>([]);
+
+  const activeCheckedIds = checkedIds ?? internalChecked;
+  const { stateMap } = useMemo(() => {
+    const raw = new Set(activeCheckedIds);
+    // If a branch ID was passed directly in checkedIds, expand it to its enabled descendants
+    const expandInitial = (list: TreeNodeData[]) => {
+      for (const n of list) {
+        if (raw.has(n.id) && n.children?.length) {
+          for (const leaf of collectEnabledLeaves(n)) raw.add(leaf);
+        }
+        if (n.children?.length) expandInitial(n.children);
+      }
+    };
+    expandInitial(nodes);
+    return computeTreeCheckStates(nodes, raw);
+  }, [nodes, activeCheckedIds]);
 
   const toggle = (id: string) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  const toggleCheck = (node: TreeNodeData) => {
+    if (node.disabled) return;
+    const currentState = stateMap.get(node.id) ?? "unchecked";
+    const nextRaw = new Set<string>();
+    // Seed nextRaw from currently checked leaf nodes so parent toggles cascade cleanly
+    const seedLeaves = (list: TreeNodeData[]) => {
+      for (const n of list) {
+        if (!n.children?.length) {
+          if (stateMap.get(n.id) === "checked") nextRaw.add(n.id);
+        } else {
+          seedLeaves(n.children);
+        }
+      }
+    };
+    seedLeaves(nodes);
+
+    const targets = node.children?.length ? collectEnabledLeaves(node) : [node.id];
+    const shouldCheck = currentState !== "checked";
+    for (const id of targets) {
+      if (shouldCheck) nextRaw.add(id);
+      else nextRaw.delete(id);
+    }
+
+    // Also clear/set self when a branch has no enabled leaves
+    if (targets.length === 0) {
+      for (const id of collectEnabledIds(node)) {
+        if (shouldCheck) nextRaw.add(id);
+        else nextRaw.delete(id);
+      }
+    }
+
+    const result = computeTreeCheckStates(nodes, nextRaw);
+    if (checkedIds === undefined) setInternalChecked(result.checked);
+    onCheckedChange?.(result.checked, result.halfChecked);
+  };
 
   const renderNodes = (list: TreeNodeData[], depth: number) =>
     list.map((node) => {
       const hasChildren = Boolean(node.children?.length);
       const isOpen = Boolean(expanded[node.id]);
       const isSelected = selectedId === node.id;
+      const checkState = stateMap.get(node.id) ?? "unchecked";
 
       return (
         <div
@@ -209,52 +342,102 @@ export function TreeView({
           role="treeitem"
           aria-selected={isSelected}
           aria-expanded={hasChildren ? isOpen : undefined}
+          aria-disabled={node.disabled || undefined}
         >
-          <button
-            type="button"
-            onClick={() => {
-              if (hasChildren) toggle(node.id);
-              onSelect?.(node.id, node);
-            }}
-            onKeyDown={(e) => {
-              if (hasChildren && e.key === "ArrowRight" && !isOpen) {
-                e.preventDefault();
-                toggle(node.id);
-              } else if (hasChildren && e.key === "ArrowLeft" && isOpen) {
-                e.preventDefault();
-                toggle(node.id);
-              }
-            }}
-            style={{ paddingLeft: `${depth * 14 + 8}px` }}
+          <div
+            style={{ paddingLeft: `${depth * 14 + 6}px` }}
             className={cn(
-              "flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] pr-2.5 text-left text-[13px] transition-colors",
+              "group flex h-8 w-full items-center gap-1 rounded-[8px] pr-2 text-[13px] transition-colors",
+              node.disabled && "opacity-50",
               isSelected
                 ? "bg-accent-soft font-medium text-accent-soft-fg"
                 : "text-fg-secondary hover:bg-fill hover:text-fg"
             )}
           >
-            <span className="flex min-w-0 items-center gap-1.5">
-              {hasChildren ? (
-                isOpen ? (
-                  <ChevronDown className="size-3.5 shrink-0 text-fg-muted" />
+            {hasChildren ? (
+              <button
+                type="button"
+                aria-label={isOpen ? `收起${node.label}` : `展开${node.label}`}
+                onClick={() => toggle(node.id)}
+                className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill-hover hover:text-fg"
+              >
+                {isOpen ? (
+                  <ChevronDown className="size-3.5" />
                 ) : (
-                  <ChevronRight className="size-3.5 shrink-0 text-fg-muted" />
-                )
-              ) : (
-                <span className="w-3.5 shrink-0" />
-              )}
+                  <ChevronRight className="size-3.5" />
+                )}
+              </button>
+            ) : (
+              <span className="size-5 shrink-0" />
+            )}
+
+            {checkable && (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={
+                  checkState === "indeterminate" ? "mixed" : checkState === "checked"
+                }
+                aria-label={`勾选${node.label}`}
+                disabled={node.disabled}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleCheck(node);
+                }}
+                className={cn(
+                  "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border transition-colors disabled:cursor-not-allowed",
+                  checkState === "unchecked"
+                    ? "border-border-strong bg-surface hover:border-accent"
+                    : "border-accent bg-accent text-accent-fg"
+                )}
+              >
+                {checkState === "checked" && <Check className="size-3" />}
+                {checkState === "indeterminate" && <Minus className="size-3" />}
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={node.disabled}
+              onClick={() => {
+                if (hasChildren && !checkable) toggle(node.id);
+                onSelect?.(node.id, node);
+              }}
+              onKeyDown={(e) => {
+                if (hasChildren && e.key === "ArrowRight" && !isOpen) {
+                  e.preventDefault();
+                  toggle(node.id);
+                } else if (hasChildren && e.key === "ArrowLeft" && isOpen) {
+                  e.preventDefault();
+                  toggle(node.id);
+                }
+              }}
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1 text-left disabled:cursor-not-allowed"
+            >
               <span className="shrink-0 text-fg-muted [&_svg]:size-3.5">
                 {node.icon ?? (hasChildren ? isOpen ? <FolderOpen /> : <Folder /> : <FileText />)}
               </span>
               <span className="truncate">{node.label}</span>
-            </span>
+              {node.locked && (
+                <Lock className="size-3 shrink-0 text-fg-muted" aria-label="系统锁定" />
+              )}
+            </button>
 
             {node.badge !== undefined && (
-              <span className="w-num rounded-[5px] bg-fill px-1.5 py-0.5 text-[10.5px] font-medium text-fg-muted">
+              <span className="w-num shrink-0 rounded-[5px] bg-fill px-1.5 py-0.5 text-[10.5px] font-medium text-fg-muted">
                 {node.badge}
               </span>
             )}
-          </button>
+
+            {renderActions && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100"
+              >
+                {renderActions(node)}
+              </div>
+            )}
+          </div>
 
           {hasChildren && isOpen && node.children && (
             <div role="group" className="flex flex-col gap-0.5">

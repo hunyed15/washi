@@ -85,6 +85,7 @@ import {
   KpiCard,
   Label,
   LineChartCard,
+  ListFilterBar,
   Marquee,
   MessageActions,
   MultiSelect,
@@ -496,32 +497,37 @@ function MobilePrimitivesDemo() {
 
 function TreeChartDemo() {
   const [sel, setSel] = useState("tokens");
+  const [checked, setChecked] = useState<string[]>(["tokens"]);
   const [period, setPeriod] = useState<"7d" | "30d">("7d");
   const data = [
     { d: "Mon", v: 18 }, { d: "Tue", v: 26 }, { d: "Wed", v: 22 },
     { d: "Thu", v: 34 }, { d: "Fri", v: 29 },
   ];
   return (
-    <div className="grid w-full max-w-[640px] grid-cols-1 gap-4 md:grid-cols-12">
+    <div className="grid w-full max-w-[660px] grid-cols-1 gap-4 md:grid-cols-12">
       <div className="w-paper rounded-[12px] p-2 md:col-span-5">
         <TreeView
+          checkable
+          checkedIds={checked}
+          onCheckedChange={(ids) => setChecked(ids)}
           selectedId={sel}
           onSelect={(id) => setSel(id)}
           defaultExpandedIds={["packages", "tokens-dir"]}
           nodes={[
             {
               id: "packages",
-              label: "packages",
+              label: "权限菜单",
+              locked: true,
               children: [
                 {
                   id: "tokens-dir",
-                  label: "tokens",
+                  label: "数据治理",
                   children: [
-                    { id: "tokens", label: "tokens.ts" },
-                    { id: "build", label: "build.ts" },
+                    { id: "tokens", label: "数据标准管理" },
+                    { id: "build", label: "质量稽核任务" },
                   ],
                 },
-                { id: "web", label: "web", badge: 42 },
+                { id: "web", label: "资产目录", badge: 42 },
               ],
             },
           ]}
@@ -873,7 +879,97 @@ function NumberFieldDemo() {
 
 function PaginationDemo() {
   const [page, setPage] = useState(2);
-  return <Pagination page={page} totalPages={8} totalItems={96} onChange={setPage} />;
+  const [pageSize, setPageSize] = useState(20);
+  const totalItems = 286;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  return (
+    <Pagination
+      page={Math.min(page, totalPages)}
+      totalPages={totalPages}
+      totalItems={totalItems}
+      pageSize={pageSize}
+      onPageSizeChange={(next) => {
+        setPageSize(next);
+        setPage(1);
+      }}
+      showQuickJumper
+      onChange={setPage}
+      className="w-full max-w-[680px]"
+    />
+  );
+}
+
+function ListFilterBarDemo() {
+  const [keyword, setKeyword] = useState("");
+  const [owner, setOwner] = useState("");
+  const [selectedCount, setSelectedCount] = useState(3);
+  return (
+    <div className="w-full max-w-[740px]">
+      <ListFilterBar
+        onSearch={() => toast("已按条件刷新列表")}
+        onReset={() => {
+          setKeyword("");
+          setOwner("");
+        }}
+        advancedCount={owner ? 1 : 0}
+        actions={
+          <Button size="sm" variant="primary" onClick={() => toast("打开新建任务弹窗")}>
+            新建任务
+          </Button>
+        }
+        advancedFilters={
+          <>
+            <Input
+              aria-label="责任人"
+              placeholder="责任人姓名"
+              value={owner}
+              onChange={(e) => setOwner(e.target.value)}
+              className="w-44"
+            />
+            <Select
+              aria-label="调度引擎"
+              placeholder="调度引擎"
+              options={[
+                { value: "seatunnel", label: "SeaTunnel" },
+                { value: "spark", label: "Spark SQL" },
+              ]}
+              className="w-40"
+            />
+          </>
+        }
+        selectionBar={
+          selectedCount > 0 ? (
+            <>
+              <span className="w-num">已选择 {selectedCount} 项任务</span>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="secondary" onClick={() => setSelectedCount(0)}>
+                  取消选择
+                </Button>
+              </div>
+            </>
+          ) : undefined
+        }
+      >
+        <SearchField
+          aria-label="任务名称"
+          placeholder="搜索任务名称或编号"
+          value={keyword}
+          onChange={setKeyword}
+          className="w-56"
+        />
+        <Select
+          aria-label="运行状态"
+          placeholder="运行状态"
+          options={[
+            { value: "running", label: "运行中" },
+            { value: "stopped", label: "已暂停" },
+            { value: "failed", label: "异常" },
+          ]}
+          className="w-36"
+        />
+      </ListFilterBar>
+    </div>
+  );
 }
 
 function TagListDemo() {
@@ -2058,7 +2154,7 @@ toast.info("正在生成对账明细", { description: "预计 5 秒内完成" })
     id: "pagination",
     name: "Pagination",
     category: "data",
-    summary: "基于 HeroUI Pagination 的分页控件，自动折叠长页码并使用等宽数字排版。",
+    summary: "基于 HeroUI Pagination 的企业分页控件，支持自动折叠页码、每页条数切换、快速跳页与等宽数字排版。",
     importLine: `import { Pagination } from "@washi/web";`,
     miniPreview: () => (
       <div className="flex items-center gap-1 text-[12px]">
@@ -2070,15 +2166,57 @@ toast.info("正在生成对账明细", { description: "预计 5 秒内完成" })
     sections: [
       {
         id: "basic",
-        title: "列表分页",
+        title: "企业分页（页码 + 每页条数 + 快速跳页）",
         render: () => <PaginationDemo />,
-        code: `<Pagination page={page} totalPages={8} totalItems={96} onChange={setPage} />`,
+        code: `<Pagination
+  page={page}
+  totalPages={totalPages}
+  totalItems={286}
+  pageSize={pageSize}
+  onPageSizeChange={setPageSize}
+  showQuickJumper
+  onChange={setPage}
+/>`,
       },
     ],
     props: [
-      { name: "page / totalPages", type: "number", defaultVal: "—", desc: "当前页码与总页数" },
-      { name: "totalItems", type: "number", defaultVal: "—", desc: "可选总记录条数" },
+      { name: "page / totalPages / totalItems", type: "number", defaultVal: "—", desc: "当前页码、总页数与总记录条数" },
+      { name: "pageSize / onPageSizeChange", type: "number / (n) => void", defaultVal: "[10,20,50,100]", desc: "每页条数切换器" },
+      { name: "showQuickJumper", type: "boolean", defaultVal: "false", desc: "显示跳至第 N 页快速跳转框" },
       { name: "onChange", type: "(page: number) => void", defaultVal: "—", desc: "切换页码回调" },
+    ],
+  },
+  {
+    id: "list-filter-bar",
+    name: "ListFilterBar",
+    category: "data",
+    summary: "中后台与政务列表页标准筛选条：首行筛选 + 可折叠高级筛选 + 右侧主操作栏 + 批量选择提示条。",
+    importLine: `import { ListFilterBar } from "@washi/web";`,
+    miniPreview: () => (
+      <div className="w-56 rounded-[10px] bg-surface p-2.5 text-[11.5px] text-fg-muted shadow-paper">
+        首行 3 筛选 · 高级筛选折叠 · 批量操作条
+      </div>
+    ),
+    sections: [
+      {
+        id: "list-filter-bar-demo",
+        title: "多维筛选 + 折叠高级条件 + 批量操作条",
+        render: () => <ListFilterBarDemo />,
+        code: `<ListFilterBar
+  onSearch={handleSearch}
+  onReset={handleReset}
+  advancedFilters={<Input placeholder="责任人" />}
+  actions={<Button variant="primary">新建任务</Button>}
+>
+  <SearchField placeholder="搜索任务名称" />
+</ListFilterBar>`,
+      },
+    ],
+    props: [
+      { name: "children", type: "ReactNode", defaultVal: "—", desc: "首行常驻筛选控件" },
+      { name: "advancedFilters", type: "ReactNode", defaultVal: "—", desc: "可折叠高级筛选区域" },
+      { name: "actions / selectionBar", type: "ReactNode", defaultVal: "—", desc: "右侧主操作区与批量选中栏" },
+      { name: "flat", type: "boolean", defaultVal: "false", desc: "嵌入式无外层阴影卡片模式" },
     ],
   },
   {

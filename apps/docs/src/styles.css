@@ -2,4 +2,5 @@
 @import "@fontsource-variable/noto-sans-sc";
 @import "@fontsource-variable/geist-mono";
 @import "@washi/web/styles.css";
+@import "@washi/web/ai.css";
 @source "../../../packages/web/src";

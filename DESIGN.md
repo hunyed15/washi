@@ -1,6 +1,6 @@
-# Washi 设计规范（DESIGN.md · v2.2）
+# Washi 设计规范（DESIGN.md · v2.3）
 
-> 浅色主导、明暗同步、双材质色阶（瓷白 / 和纸）、WCAG 2.1 AA 达标的大厂工程级真跨端 UI 设计规范。所有基础令牌单源定义在 `packages/tokens/src/tokens.ts`，一次构建同步导出 Web CSS（HeroUI v3 桥接）、`tokens.json`、微信小程序 `tokens.wxss` 与 React Native `tokens.rn.ts`。
+> 浅色主导、明暗同步、三材质色阶（瓷白 / 和纸 / 政务亮蓝）、WCAG 2.1 AA 达标的大厂工程级真跨端 UI 设计规范。所有基础令牌单源定义在 `packages/tokens/src/tokens.ts`，一次构建同步导出 Web CSS（HeroUI v3 桥接）、Vue 3 / Element Plus 桥接（`element-plus.css`）、`tokens.json`、微信小程序 `tokens.wxss` 与 React Native `tokens.rn.ts`。
 
 ## 1. 设计原则
 
@@ -51,10 +51,30 @@
 
 ## 6. 真跨端多模组架构（路线 B）与 AI 工具链
 
-- `@washi/tokens`：单源令牌，构建输出 `theme.css`、`tokens.json`、`tokens.wxss`、`tokens.rn.ts`。
+- `@washi/tokens`：单源令牌，构建输出 `theme.css`、`element-plus.css`（Vue 3 / Element Plus 零 JS 换肤桥接，内置 `optical` / `washi` / `gov-blue` 与暗色/紧凑密度）、`tokens.json`、`tokens.wxss`、`tokens.rn.ts`。
 - `@washi/core`：零 DOM 纯逻辑层（真 ISO 二维码 `uqr`、流式 Markdown/表格/公式解析、安全 URL 清洗、简/繁/英 i18n、密码强度、实时日期预设、Vercel AI SDK `fromAiSdkMessage` 适配器）。
-- `@washi/web`：Web 主组件库，支持全量导出及 `@washi/web/core`、`@washi/web/charts`、`@washi/web/ai` 独立子路径，内置 `clsx + tailwind-merge`、`WashiProvider`、全量 `"use client"` 与 `ref` 透传。
+- `@washi/web`：Web 主组件库，支持全量导出及 `@washi/web/core`（含 `ListFilterBar`、带每页条数与跳页的 `Pagination`、支持三态勾选与节点操作的 `TreeView`）、`@washi/web/charts`、`@washi/web/ai` 独立子路径与 `./ai.css`；`katex`/`mermaid`/`recharts`/`shiki` 均为可选 peer 依赖，信创与内网项目可零负担按需使用。
 - `@washi/pc`：Tauri / Electron 桌面工作台（`data-tauri-drag-region` 标题栏、图标栏、工作区标签、指针拖拽 `SplitPane`、状态栏）。
 - `@washi/app`：零 DOM 移动原生模组（`WashiAppProvider` 可直接注入 `react-native` 的 `View/Text/Pressable/ScrollView`，零 `@washi/web` 依赖）。
 - `@washi/mini-app`：零 DOM Mini App 模组（`WashiMiniProvider` 可直接注入 `@tarojs/components`，附纯 WXSS `mini-app.wxss`）。
-- 双轨分发与 AI 工具链：`pnpm registry && pnpm washi:add <id> --to <dir>`（自动依赖解析 + import 路径重写 + 54 套无冗余全端模板单装）与 `@washi/mcp-server` v0.3.0（`pnpm mcp`，6 个实时工具 + 4 个 MCP 资源 + 代码静态审计）。
+- 双轨分发与 AI 工具链：`pnpm registry && pnpm washi:add <id> --to <dir>`（自动依赖解析 + import 路径重写 + 54 套无冗余全端模板单装）与 `@washi/mcp-server` v0.4.0（`pnpm mcp`，6 个实时工具 + 5 个 MCP 资源 + 代码静态审计）。
+
+## 7. Vue 3 / Element Plus 跨栈桥接与专业引擎外挂规范
+
+### 7.1 存量 Vue 3 + Element Plus 项目接入（路线 A 推荐）
+对于已完成大量业务逻辑的 Vue 3 + Element Plus 项目（如数据治理中台、政务系统），**无需推倒重写 React**，直接消费单源令牌与官方桥接样式：
+```ts
+import "element-plus/dist/index.css";
+import "@washi/tokens/theme.css";
+import "@washi/tokens/element-plus.css";
+// 可选：纯 TS 业务工具（日期预设、密码强度、安全 URL、i18n）
+import { getDatePresetRange, evaluatePasswordStrength } from "@washi/core";
+```
+在 `<html>` 上切换 `data-palette="gov-blue"`（政务亮蓝 `#1677FF`）/ `data-palette="optical"`（瓷白钴蓝 `#2450FF`）/ `data-palette="washi"`（和纸暖白 `#1F4E9E`）、`data-theme="dark"` 与 `data-density="compact"` 即可同步全站换肤。
+
+### 7.2 专业业务引擎外挂规范（只换壳、不强替代）
+Washi 保持轻盈克制，**不内置**图形拓扑编排、代码 IDE 或 Excel 级电子表格；遇到以下专业引擎时必须保留原引擎，仅在容器与主题变量层对齐 Washi：
+- **流程画布 / 字段级血缘（AntV X6 / Dagre / React Flow）**：保留画布内核；外框使用 `.w-paper`（14px 圆角微环影），节点背景读 `--w-surface`、边线读 `--w-border-strong`、高亮选中读 `--w-accent`，右侧属性面板复用 Washi `Drawer` 或 `.el-drawer`。
+- **在线 SQL / 脚本 IDE（CodeMirror 6 / Monaco）**：保留编辑器内核（Washi `CodeBlock` 仅用于只读 DDL / HOCON / SQL 展示）；编辑器字体绑定 `--w-font-mono`，容器采用 `8px`–`12px` 圆角与 `--w-shadow-field`，暗色主题跟随 `data-theme="dark"` 切换。
+- **重型可视化图表（ECharts / 地图）**：主色序依次读取 `--w-chart-1`（冷静岩灰）→ `--w-accent`（强调蓝）→ `--w-success` / `--w-warning` / `--w-danger`，坐标轴与网格线读 `--w-fg-muted` 与 `--w-separator`，Tooltip 对齐 `--w-overlay` 与 `--w-shadow-overlay`。
+- **超重型行内可编辑表格 / 复杂表单校验**：在 Vue 3 中保留 `el-table` / `el-form` 并叠加 `element-plus.css`（支持 `.w-gov-table` 浅蓝表头）；在 React 中使用 `react-hook-form` + `zod` 配合 Washi 表单控件，不强行改造只读台账 `DataTable`。

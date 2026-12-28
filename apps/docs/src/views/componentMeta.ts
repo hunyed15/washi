@@ -143,7 +143,13 @@ export const COMPONENT_META: ComponentMetaItem[] = [
     "id": "pagination",
     "name": "Pagination",
     "category": "data",
-    "summary": "基于 HeroUI Pagination 的分页控件，自动折叠长页码并使用等宽数字排版。"
+    "summary": "基于 HeroUI Pagination 的企业分页控件，支持自动折叠页码、每页条数切换、快速跳页与等宽数字排版。"
+  },
+  {
+    "id": "list-filter-bar",
+    "name": "ListFilterBar",
+    "category": "data",
+    "summary": "中后台与政务列表页标准筛选条：首行筛选 + 可折叠高级筛选 + 右侧主操作栏 + 批量选择提示条。"
   },
   {
     "id": "command-menu",
@@ -251,7 +257,7 @@ export const COMPONENT_META: ComponentMetaItem[] = [
     "id": "tree-chart",
     "name": "TreeView & ChartCard",
     "category": "data",
-    "summary": "可折叠树形目录与带周期切换的统一图表外壳。"
+    "summary": "支持三态勾选（checked/indeterminate）、锁定标识与节点悬停操作的树形目录，及周期切换图表外壳。"
   },
   {
     "id": "ai-streaming-artifact",

@@ -150,15 +150,35 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     expect(auditParsed.findings.map((f: { rule: string }) => f.rule)).toContain("route-b-native-isolation");
     expect(auditParsed.findings.map((f: { rule: string }) => f.rule)).toContain("unslop-no-transition-all");
 
-    // Verify MCP resources/list and resources/read
+    // Verify Element Plus Vue 3 bridge token format & resource
+    const elPlusTokens = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 17,
+      method: "tools/call",
+      params: { name: "washi_get_tokens", arguments: { format: "element-plus" } },
+    });
+    expect(elPlusTokens?.result?.content?.[0]?.text).toContain("--el-color-primary: var(--w-accent)");
+    expect(elPlusTokens?.result?.content?.[0]?.text).toContain(".el-table.w-gov-table");
+
     const resList = handleJsonRpcMessage({ jsonrpc: "2.0", id: 15, method: "resources/list" });
-    expect(resList?.result?.resources?.map((r: { uri: string }) => r.uri)).toContain("washi://skill");
+    const uris = resList?.result?.resources?.map((r: { uri: string }) => r.uri) ?? [];
+    expect(uris).toContain("washi://skill");
+    expect(uris).toContain("washi://tokens/element-plus");
+
     const resRead = handleJsonRpcMessage({
       jsonrpc: "2.0",
       id: 16,
       method: "resources/read",
       params: { uri: "washi://skill" },
     });
-    expect(resRead?.result?.contents?.[0]?.text).toContain("Washi UI Skill (v2.2)");
+    expect(resRead?.result?.contents?.[0]?.text).toContain("Washi UI Skill (v2.3)");
+
+    const elResRead = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 18,
+      method: "resources/read",
+      params: { uri: "washi://tokens/element-plus" },
+    });
+    expect(elResRead?.result?.contents?.[0]?.text).toContain("--el-bg-color-page: var(--w-canvas)");
   });
 });

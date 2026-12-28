@@ -1,7 +1,7 @@
 {
   "$schema": "https://washi.ui/schema/registry.v2.json",
   "name": "washi-ui",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "platforms": [
     "web",
     "pc",
@@ -13,10 +13,11 @@
       "id": "tokens",
       "package": "@washi/tokens",
       "platform": "all",
-      "description": "Single-source light/dark WCAG AA tokens outputting theme.css, tokens.json, tokens.wxss (WeChat/uni-app), and tokens.rn.ts (React Native)",
+      "description": "Single-source light/dark WCAG AA tokens outputting theme.css, element-plus.css (Vue 3 / Element Plus bridge), tokens.json, tokens.wxss (WeChat/uni-app), and tokens.rn.ts (React Native)",
       "files": [
         "packages/tokens/src/tokens.ts",
         "packages/tokens/dist/theme.css",
+        "packages/tokens/dist/element-plus.css",
         "packages/tokens/dist/tokens.wxss",
         "packages/tokens/dist/tokens.rn.ts"
       ],
@@ -62,6 +63,7 @@
         "packages/web/src/components/FormAdvanced.tsx",
         "packages/web/src/components/Input.tsx",
         "packages/web/src/components/KpiCard.tsx",
+        "packages/web/src/components/ListFilterBar.tsx",
         "packages/web/src/components/MobilePrimitives.tsx",
         "packages/web/src/components/Navigation.tsx",
         "packages/web/src/components/NumberField.tsx",
@@ -98,6 +100,7 @@
         "packages/web/src/entries/charts.ts",
         "packages/web/src/entries/core.ts",
         "packages/web/src/index.ts",
+        "packages/web/src/styles/ai.css",
         "packages/web/src/styles/washi.css",
         "packages/web/src/utils.ts"
       ],
@@ -258,6 +261,33 @@
         "recharts"
       ],
       "registryDependencies": [
+        "washi-provider"
+      ]
+    },
+    {
+      "id": "enterprise-b-end",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/ListFilterBar.tsx",
+        "packages/web/src/components/Navigation.tsx",
+        "packages/web/src/components/EnterpriseWidgets.tsx"
+      ],
+      "exports": [
+        "ListFilterBar",
+        "Pagination",
+        "Breadcrumbs",
+        "TreeView",
+        "Descriptions",
+        "Timeline",
+        "FileDropzone",
+        "Stepper",
+        "ChartCard"
+      ],
+      "dependencies": [
+        "@gravity-ui/icons"
+      ],
+      "registryDependencies": [
+        "core",
         "washi-provider"
       ]
     },

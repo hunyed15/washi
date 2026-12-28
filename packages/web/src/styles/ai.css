@@ -1,0 +1,2 @@
+/* Optional AI / Math stylesheet — import alongside @washi/web/styles.css when using StreamingMarkdown KaTeX math blocks */
+@import "katex/dist/katex.min.css";

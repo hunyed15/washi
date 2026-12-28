@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/tokens.ts",
     "./theme.css": "./dist/theme.css",
+    "./element-plus.css": "./dist/element-plus.css",
     "./tokens.json": "./dist/tokens.json",
     "./wxss": "./dist/tokens.wxss",
     "./rn": "./dist/tokens.rn.ts"
