@@ -141,7 +141,7 @@ page {
     "name": "washi_audit_code",
     "arguments": {
       "platform": "mini-app",
-      "code": "import { Button } from '@washi/web';\\n<div className='bg-blue-500 transition-all' />"
+      "code": "import { Button } from '@washi/web';\\n<div className='bg-blue-500 transition-all' />" // washi-ignore
     }
   }
 }`,
