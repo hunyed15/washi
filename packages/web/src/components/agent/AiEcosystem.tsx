@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
-  Sparkles,
+  Terminal,
   ThumbsDown,
   ThumbsUp,
 } from "@gravity-ui/icons";
@@ -43,10 +43,10 @@ export function WelcomePrompts({
     <div className={cn("w-paper flex flex-col gap-4 rounded-[14px] p-5", className)}>
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-accent-fg">
-          <Sparkles className="size-4" />
+          <Terminal className="size-4" />
         </span>
         <div>
-          <h3 className="text-[16px] font-medium tracking-[-0.015em] text-fg">{title}</h3>
+          <h3 className="text-[16px] font-semibold text-fg">{title}</h3>
           <p className="mt-0.5 text-[12.5px] text-fg-muted">{subtitle}</p>
         </div>
       </div>
@@ -57,7 +57,7 @@ export function WelcomePrompts({
             key={item.id}
             type="button"
             onClick={() => onSelect(item)}
-            className="flex cursor-pointer flex-col items-start gap-1.5 rounded-[10px] border border-separator bg-surface-muted/40 p-3 text-left transition-all hover:border-accent/40 hover:bg-surface hover:shadow-raised"
+            className="flex cursor-pointer flex-col items-start gap-1.5 rounded-[10px] border border-separator bg-surface-muted/40 p-3 text-left transition-[background-color,border-color,box-shadow] duration-[var(--w-dur-fast)] hover:border-accent/40 hover:bg-surface hover:shadow-raised"
           >
             <div className="flex w-full items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[13px] font-medium text-fg">

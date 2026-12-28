@@ -177,7 +177,7 @@ export function WorkspaceInspector({
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-muted">
                 <div
-                  className="h-full rounded-full bg-accent transition-all duration-[var(--w-dur-base)]"
+                  className="h-full rounded-full bg-accent transition-[width] duration-[var(--w-dur-base)]"
                   style={{ width: `${state.contextPercent}%` }}
                 />
               </div>

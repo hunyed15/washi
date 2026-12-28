@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Sparkles } from "@gravity-ui/icons";
+import { Check, ChevronLeft, ChevronRight, Layers } from "@gravity-ui/icons";
 import { cn } from "../../utils";
 import { Button } from "../Button";
 import { Chip } from "../Chip";
@@ -78,7 +78,7 @@ export function QuestionnaireCard({
     <div className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-[12.5px] font-medium text-fg-secondary">
-          <Sparkles className="size-3.5 text-accent" />
+          <Layers className="size-3.5 text-accent" />
           <span>{title}</span>
         </div>
         <Chip tone="accent" size="xs" className="w-num">
@@ -97,7 +97,7 @@ export function QuestionnaireCard({
               type="button"
               onClick={() => toggleOption(opt.id)}
               className={cn(
-                "flex w-full cursor-pointer items-start justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-left transition-all",
+                "flex w-full cursor-pointer items-start justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
                 picked
                   ? "bg-accent-soft/75 shadow-[0_0_0_1.5px_var(--w-accent)]"
                   : "bg-surface-muted/65 hover:bg-surface-muted"

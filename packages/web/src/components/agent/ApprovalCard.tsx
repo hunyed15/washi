@@ -131,7 +131,7 @@ export function ApprovalCard({
                 aria-checked={active}
                 onClick={() => setSelected(opt.id)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-all duration-[var(--w-dur-fast)]",
+                  "flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
                   active
                     ? "bg-surface shadow-[0_0_0_1.5px_var(--w-fg)]"
                     : "bg-fill hover:bg-fill-hover"

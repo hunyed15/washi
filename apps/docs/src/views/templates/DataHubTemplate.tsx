@@ -19,7 +19,6 @@ import {
   Server,
   ShieldCheck,
   Sliders,
-  Sparkles,
   Thunderbolt,
 } from "@gravity-ui/icons";
 import {
@@ -396,7 +395,7 @@ export function GovDataHubView() {
                   { label: "累计数据资产", val: "1,268", unit: "TB", delta: "较上年 ↑ 6.8%", icon: <Layers className="size-4.5" />, tone: "accent" as const },
                   { label: "已治理标准表", val: "836", unit: "张", delta: "较上年 ↑ 9.4%", icon: <Check className="size-4.5" />, tone: "success" as const },
                   { label: "质量异常任务", val: "5", unit: "项", delta: "较上月 ↑ 1 项", icon: <Bell className="size-4.5" />, tone: "danger" as const },
-                  { label: "API 共享达成率", val: "87.2", unit: "%", delta: "较上月 ↑ 2.9%", icon: <Sparkles className="size-4.5" />, tone: "accent" as const },
+                  { label: "API 共享达成率", val: "87.2", unit: "%", delta: "较上月 ↑ 2.9%", icon: <Globe className="size-4.5" />, tone: "accent" as const },
                 ].map((kpi) => (
                   <div key={kpi.label} className="w-paper flex items-center justify-between gap-2 rounded-[12px] p-4">
                     <div className="min-w-0">
@@ -492,10 +491,10 @@ export function GovDataHubView() {
                           onClick={() => setSelectedRegion(r)}
                           style={{ left: `${r.x}%`, top: `${r.y}%` }}
                           className={cn(
-                            "absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap transition-transform hover:scale-105",
+                            "absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
                             active
                               ? "z-10 bg-accent text-accent-fg shadow-raised"
-                              : "bg-surface/95 text-fg shadow-field"
+                              : "bg-surface/95 text-fg shadow-field hover:shadow-raised"
                           )}
                         >
                           {r.name.slice(0, 2)} {r.count}个

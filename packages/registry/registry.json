@@ -383,13 +383,11 @@
     "cloud-portal",
     "api-docs",
     "auth-portal",
-    "bento",
     "aurora",
     "editorial",
     "swiss",
     "flat2",
     "organic",
-    "eink",
     "glass",
     "gov-data-hub",
     "gov-party-portal",
@@ -402,11 +400,13 @@
     "billing-center",
     "carbon",
     "data-dense",
+    "ecommerce-admin",
+    "healthcare-clinic",
     "dark-dev",
-    "chakra",
     "shoelace",
     "mantine",
     "terminal",
+    "project-tracker",
     "crm-pipeline",
     "heroui",
     "ai-native",
@@ -415,15 +415,14 @@
     "mail-client",
     "team-im",
     "vscode",
-    "jetbrains",
     "obsidian",
     "macos-light",
     "fluent2",
-    "radix-themes",
     "adwaita",
     "media-player",
     "cmdk",
-    "liquid-glass",
+    "mini-gov-service",
+    "app-ai-companion",
     "mini-retail",
     "app-workspace",
     "ios",
@@ -496,25 +495,6 @@
       ]
     },
     {
-      "id": "template-bento",
-      "templateId": "bento",
-      "group": "marketing",
-      "platforms": [
-        "web"
-      ],
-      "title": "AI 便当格主页",
-      "productName": "Cove",
-      "files": [
-        "apps/docs/src/views/templates/BrandTemplates.tsx",
-        "apps/docs/src/views/templates/TemplateChrome.tsx",
-        "apps/docs/src/views/templates/types.ts",
-        "apps/docs/src/data/demo.ts"
-      ],
-      "registryDependencies": [
-        "web"
-      ]
-    },
-    {
       "id": "template-aurora",
       "templateId": "aurora",
       "group": "marketing",
@@ -538,9 +518,10 @@
       "templateId": "editorial",
       "group": "marketing",
       "platforms": [
-        "web"
+        "web",
+        "app"
       ],
-      "title": "数字季刊排版",
+      "title": "数字季刊与长文精读",
       "productName": "The Long Margin",
       "files": [
         "apps/docs/src/views/templates/BrandTemplates.tsx",
@@ -599,26 +580,6 @@
       ],
       "title": "品牌零售独立站",
       "productName": "Loam",
-      "files": [
-        "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
-        "apps/docs/src/views/templates/TemplateChrome.tsx",
-        "apps/docs/src/views/templates/types.ts",
-        "apps/docs/src/data/demo.ts"
-      ],
-      "registryDependencies": [
-        "web"
-      ]
-    },
-    {
-      "id": "template-eink",
-      "templateId": "eink",
-      "group": "marketing",
-      "platforms": [
-        "web",
-        "app"
-      ],
-      "title": "长文精读与边注",
-      "productName": "The Quiet Folio",
       "files": [
         "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
         "apps/docs/src/views/templates/TemplateChrome.tsx",
@@ -864,6 +825,46 @@
       ]
     },
     {
+      "id": "template-ecommerce-admin",
+      "templateId": "ecommerce-admin",
+      "group": "admin",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "电商商家订单与履约后台",
+      "productName": "云仓优品",
+      "files": [
+        "apps/docs/src/views/templates/ScenarioTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-healthcare-clinic",
+      "templateId": "healthcare-clinic",
+      "group": "admin",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "智慧门诊医生工作站",
+      "productName": "杏林诊室",
+      "files": [
+        "apps/docs/src/views/templates/ScenarioTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
       "id": "template-dark-dev",
       "templateId": "dark-dev",
       "group": "admin",
@@ -874,25 +875,6 @@
       "productName": "Relay",
       "files": [
         "apps/docs/src/views/templates/AppTemplatesA.tsx",
-        "apps/docs/src/views/templates/TemplateChrome.tsx",
-        "apps/docs/src/views/templates/types.ts",
-        "apps/docs/src/data/demo.ts"
-      ],
-      "registryDependencies": [
-        "web"
-      ]
-    },
-    {
-      "id": "template-chakra",
-      "templateId": "chakra",
-      "group": "admin",
-      "platforms": [
-        "web"
-      ],
-      "title": "通用记录管理台",
-      "productName": "Tallymark",
-      "files": [
-        "apps/docs/src/views/templates/AppTemplatesB.tsx",
         "apps/docs/src/views/templates/TemplateChrome.tsx",
         "apps/docs/src/views/templates/types.ts",
         "apps/docs/src/data/demo.ts"
@@ -952,6 +934,26 @@
       "productName": "binnacle",
       "files": [
         "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-project-tracker",
+      "templateId": "project-tracker",
+      "group": "saas",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "研发迭代与任务追踪台",
+      "productName": "里程碑",
+      "files": [
+        "apps/docs/src/views/templates/ScenarioTemplates.tsx",
         "apps/docs/src/views/templates/TemplateChrome.tsx",
         "apps/docs/src/views/templates/types.ts",
         "apps/docs/src/data/demo.ts"
@@ -1119,25 +1121,6 @@
       ]
     },
     {
-      "id": "template-jetbrains",
-      "templateId": "jetbrains",
-      "group": "desktop",
-      "platforms": [
-        "pc"
-      ],
-      "title": "新一代桌面 IDE",
-      "productName": "Sable",
-      "files": [
-        "apps/docs/src/views/templates/AppTemplatesB.tsx",
-        "apps/docs/src/views/templates/TemplateChrome.tsx",
-        "apps/docs/src/views/templates/types.ts",
-        "apps/docs/src/data/demo.ts"
-      ],
-      "registryDependencies": [
-        "web"
-      ]
-    },
-    {
       "id": "template-obsidian",
       "templateId": "obsidian",
       "group": "desktop",
@@ -1181,32 +1164,13 @@
       "templateId": "fluent2",
       "group": "desktop",
       "platforms": [
-        "pc"
-      ],
-      "title": "桌面系统设置",
-      "productName": "Lumen OS",
-      "files": [
-        "apps/docs/src/views/templates/AppTemplatesA.tsx",
-        "apps/docs/src/views/templates/TemplateChrome.tsx",
-        "apps/docs/src/views/templates/types.ts",
-        "apps/docs/src/data/demo.ts"
-      ],
-      "registryDependencies": [
-        "web"
-      ]
-    },
-    {
-      "id": "template-radix-themes",
-      "templateId": "radix-themes",
-      "group": "desktop",
-      "platforms": [
         "pc",
         "web"
       ],
-      "title": "独立偏好设置窗口",
-      "productName": "Trellis",
+      "title": "桌面系统与偏好设置",
+      "productName": "Lumen OS",
       "files": [
-        "apps/docs/src/views/templates/AppTemplatesB.tsx",
+        "apps/docs/src/views/templates/AppTemplatesA.tsx",
         "apps/docs/src/views/templates/TemplateChrome.tsx",
         "apps/docs/src/views/templates/types.ts",
         "apps/docs/src/data/demo.ts"
@@ -1274,16 +1238,37 @@
       ]
     },
     {
-      "id": "template-liquid-glass",
-      "templateId": "liquid-glass",
-      "group": "desktop",
+      "id": "template-mini-gov-service",
+      "templateId": "mini-gov-service",
+      "group": "mobile",
       "platforms": [
-        "pc"
+        "mini",
+        "app"
       ],
-      "title": "空间媒体控制台",
-      "productName": "Prism Spatial",
+      "title": "政务服务掌上通办小程序",
+      "productName": "随申掌办",
       "files": [
-        "apps/docs/src/views/templates/BrandTemplates.tsx",
+        "apps/docs/src/views/templates/ScenarioTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/types.ts",
+        "apps/docs/src/data/demo.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-app-ai-companion",
+      "templateId": "app-ai-companion",
+      "group": "mobile",
+      "platforms": [
+        "app",
+        "mini"
+      ],
+      "title": "移动原生 AI 协作助手",
+      "productName": "和纸助手",
+      "files": [
+        "apps/docs/src/views/templates/ScenarioTemplates.tsx",
         "apps/docs/src/views/templates/TemplateChrome.tsx",
         "apps/docs/src/views/templates/types.ts",
         "apps/docs/src/data/demo.ts"

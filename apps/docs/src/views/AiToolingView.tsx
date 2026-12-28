@@ -7,7 +7,6 @@ import {
   Copy,
   Layers,
   ShieldCheck,
-  Sparkles,
   Terminal,
 } from "@gravity-ui/icons";
 import { Button, Segment, cn, toast } from "@washi/web";
@@ -27,7 +26,7 @@ const MCP_TOOLS: McpToolDef[] = [
   {
     name: "washi_list_modules",
     tag: "全景索引",
-    summary: "列出 6 大跨端模组（tokens / core / web / pc / app / mini-app）、Registry 组件条目与 55 套模板统计。",
+    summary: "列出 6 大跨端模组（tokens / core / web / pc / app / mini-app）、Registry 组件条目与 54 套模板统计。",
     params: "无必填参数（{}）",
     sampleCall: `{
   "jsonrpc": "2.0",
@@ -46,7 +45,7 @@ const MCP_TOOLS: McpToolDef[] = [
     { "id": "app", "package": "@washi/app", "platform": "app" },
     { "id": "mini-app", "package": "@washi/mini-app", "platform": "mini-app" }
   ],
-  "templateCount": 55
+  "templateCount": 54
 }`,
   },
   {
@@ -269,11 +268,10 @@ export function AiToolingView({ onOpenComponents, onOpenFoundations }: AiTooling
         <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-6 px-5 py-10 md:px-8 md:py-12">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-[660px]">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-separator bg-canvas px-3 py-1 text-[11.5px] font-medium text-fg-secondary">
-                <Sparkles className="size-3.5 text-accent" />
-                <span>AI Agent Native · MCP + Skill + Registry CLI</span>
+              <div className="mb-2 font-mono text-[12px] text-fg-muted">
+                @washi/mcp-server · skills/washi-ui/SKILL.md · Registry CLI
               </div>
-              <h1 className="text-[28px] font-medium leading-[1.18] tracking-[-0.028em] text-fg sm:text-[36px]">
+              <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.022em] text-fg sm:text-[34px]">
                 MCP 与 Agent Skill 接入中心
               </h1>
               <p className="mt-3 text-[14.5px] leading-[23px] text-fg-secondary">
@@ -302,16 +300,11 @@ export function AiToolingView({ onOpenComponents, onOpenFoundations }: AiTooling
         {/* ==================== 1. Washi MCP Server ==================== */}
         <section aria-label="Washi MCP Server" className="flex flex-col gap-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
-                Model Context Protocol · @washi/mcp-server
-              </div>
-              <h2 className="mt-1 text-[21px] font-medium tracking-[-0.02em] text-fg">
-                零依赖本地 MCP Server：让 AI 读真实源码，而不是猜 API
-              </h2>
-            </div>
+            <h2 className="text-[20px] font-semibold tracking-[-0.018em] text-fg">
+              零依赖本地 MCP Server：让 AI 读真实源码，而不是猜 API
+            </h2>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-[6px] bg-fill px-2.5 py-1 font-mono text-[11.5px] text-fg-secondary">
-              stdio · JSON-RPC 2.0 · v0.2.0
+              @washi/mcp-server · stdio · JSON-RPC 2.0
             </span>
           </div>
 
@@ -328,7 +321,7 @@ export function AiToolingView({ onOpenComponents, onOpenFoundations }: AiTooling
                       type="button"
                       onClick={() => setSelectedTool(tool.name)}
                       className={cn(
-                        "w-paper flex w-full cursor-pointer flex-col gap-1.5 rounded-[12px] p-3.5 text-left transition-all",
+                        "w-paper flex w-full cursor-pointer flex-col gap-1.5 rounded-[12px] p-3.5 text-left transition-[box-shadow,border-color] duration-[var(--w-dur-fast)]",
                         active ? "ring-2 ring-accent/40" : "hover:shadow-raised"
                       )}
                     >
@@ -425,14 +418,9 @@ export function AiToolingView({ onOpenComponents, onOpenFoundations }: AiTooling
         {/* ==================== 2. Washi Agent Skill ==================== */}
         <section aria-label="Washi Agent Skill" className="flex flex-col gap-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
-                Agent Skill · skills/washi-ui/SKILL.md
-              </div>
-              <h2 className="mt-1 text-[21px] font-medium tracking-[-0.02em] text-fg">
-                内置设计护栏 Skill：让 AI 每次写页面都保持统一质感
-              </h2>
-            </div>
+            <h2 className="text-[20px] font-semibold tracking-[-0.018em] text-fg">
+              内置设计护栏 Skill：让 AI 每次写页面都保持统一质感
+            </h2>
             <div className="flex flex-wrap items-center gap-2">
               <a
                 href="https://github.com/hunyed15/washi/blob/main/skills/washi-ui/SKILL.md"
@@ -551,14 +539,9 @@ export function AiToolingView({ onOpenComponents, onOpenFoundations }: AiTooling
         {/* ==================== 3. Registry CLI Copy-to-Project ==================== */}
         <section aria-label="Registry CLI" className="w-paper flex flex-col gap-5 rounded-[14px] p-5 sm:p-6">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
-                Registry CLI · washi:add
-              </div>
-              <h2 className="mt-1 text-[19px] font-medium tracking-[-0.02em] text-fg">
-                按需拷贝可编译源码，自动解析依赖并重写导入路径
-              </h2>
-            </div>
+            <h2 className="text-[19px] font-semibold tracking-[-0.018em] text-fg">
+              按需拷贝可编译源码，自动解析依赖并重写导入路径
+            </h2>
             <div className="flex items-center gap-2">
               {onOpenComponents && (
                 <Button variant="secondary" size="sm" onPress={() => onOpenComponents("ai-ecosystem")}>

@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   Sliders,
   Smartphone,
-  Sparkles,
   Terminal,
 } from "@gravity-ui/icons";
 import {
@@ -167,7 +166,7 @@ function MiniSpark({ data, color }: { data: number[]; color: string }) {
 }
 
 const MCP_QUICK_TOOLS = [
-  { name: "washi_list_modules", desc: "6 大跨端模组与 55 套模板索引" },
+  { name: "washi_list_modules", desc: "6 大跨端模组与 54 套模板索引" },
   { name: "washi_search_components", desc: "按关键词与终端类型实时检索" },
   { name: "washi_get_source", desc: "读取最新 TS / CSS / WXSS 源码" },
   { name: "washi_get_tokens", desc: "导出 json / css / wxss / rn 令牌" },
@@ -235,40 +234,38 @@ export function ShowcaseHomeView({
         <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10 px-5 pt-12 pb-11 md:px-8 md:pt-16 md:pb-12">
           <section className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-separator bg-canvas px-3 py-1 text-[11.5px] font-medium text-fg-secondary">
-                <span className="size-1.5 rounded-full bg-accent" />
-                <span>Washi（和纸）UI · v2.1</span>
-                <span className="text-border-strong">/</span>
-                <span className="font-mono text-[11px] text-fg-muted">Web · PC · App · Mini App</span>
+              <div className="mb-3 flex flex-wrap items-center gap-2 font-mono text-[12px] text-fg-muted">
+                <span className="font-medium text-fg-secondary">Washi（和纸）UI · v2.1</span>
+                <span>·</span>
+                <span>Web · Tauri PC · Mobile App · Mini App</span>
               </div>
 
-              <h1 className="text-[36px] font-medium leading-[1.12] tracking-[-0.032em] text-fg sm:text-[48px]">
+              <h1 className="text-[36px] font-semibold leading-[1.16] tracking-[-0.024em] text-fg sm:text-[46px]">
                 一纸贯通四端，
-                <span className="block text-fg-muted">为工程与 AI 而生的界面系统。</span>
+                <span className="block text-fg-muted">为工程与 AI 而生的界面系统</span>
               </h1>
 
-              <p className="mt-4 max-w-[580px] text-[15px] leading-[24px] text-fg-secondary">
-                Washi 以克制的纸面层次、严格的语义令牌与物理隔离的跨端架构，为 Web 应用、Tauri 桌面软件、移动原生与 Mini App 提供统一设计语言，并内建面向 AI 协作的流式组件与规范护栏。
+              <p className="mt-4 max-w-[560px] text-[15px] leading-[24px] text-fg-secondary">
+                以克制的纸面层次、单源语义令牌与零 DOM 跨端隔离，为 Web 应用、Tauri 桌面客户端、移动原生与 Mini App 提供一致的组件源码、54 套无冗余业务模板与 MCP 实时规范护栏。
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Button variant="ink" size="md" onPress={() => onOpenComponents()}>
                   <span>浏览组件库</span>
                   <ArrowRight className="size-4" />
                 </Button>
                 <Button variant="secondary" size="md" onPress={onOpenTemplates}>
-                  <span>探索 55 套场景模板</span>
+                  <span>探索 54 套场景模板</span>
                 </Button>
                 {onOpenAiTooling && (
-                  <Button variant="secondary" size="md" onPress={onOpenAiTooling}>
-                    <Sparkles className="size-3.5 text-accent" />
+                  <button
+                    type="button"
+                    onClick={onOpenAiTooling}
+                    className="inline-flex cursor-pointer items-center gap-1 px-1.5 text-[13.5px] font-medium text-fg-secondary transition-colors hover:text-accent"
+                  >
                     <span>MCP &amp; Skill 接入</span>
-                  </Button>
-                )}
-                {onOpenFoundations && (
-                  <Button variant="ghost" size="md" onPress={onOpenFoundations}>
-                    <span>设计规范</span>
-                  </Button>
+                    <ArrowRight className="size-3.5" />
+                  </button>
                 )}
               </div>
             </div>
@@ -338,7 +335,7 @@ export function ShowcaseHomeView({
                     <div className="text-[11px] text-fg-muted">组件族</div>
                   </div>
                   <div className="px-1">
-                    <div className="w-num text-[17px] font-medium text-fg">55</div>
+                    <div className="w-num text-[17px] font-medium text-fg">54</div>
                     <div className="text-[11px] text-fg-muted">全端模板</div>
                   </div>
                   <div className="px-1">
@@ -360,33 +357,29 @@ export function ShowcaseHomeView({
         {/* ==================== 2. Design Philosophy (和纸设计理念) ==================== */}
         <section aria-label="设计理念" className="flex flex-col gap-5">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
-                Design Philosophy
-              </div>
-              <h2 className="mt-1 text-[22px] font-medium tracking-[-0.02em] text-fg">
-                安静、精密、克制秩序的和纸美学
-              </h2>
-            </div>
-            <p className="max-w-[420px] text-[13px] leading-[20px] text-fg-secondary">
-              好的工具界面不抢占注意力。Washi 将视觉噪音降到最低，把清晰度留给业务数据与关键决策。
+            <h2 className="text-[22px] font-semibold tracking-[-0.018em] text-fg">
+              安静、精密、克制秩序的和纸美学
+            </h2>
+            <p className="max-w-[420px] text-[13px] leading-[21px] text-fg-secondary">
+              界面组件退居幕后，把清晰度与注意力留给真实业务数据与关键决策。
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {DESIGN_PRINCIPLES.map((item) => (
-              <div key={item.index} className="w-paper flex flex-col justify-between gap-4 rounded-[14px] p-5">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="w-num font-mono text-[11.5px] font-medium text-accent">
-                      {item.index}
-                    </span>
-                    <span className="font-mono text-[10.5px] text-fg-muted">{item.en}</span>
-                  </div>
-                  <h3 className="mt-3 text-[15px] font-medium text-fg">{item.title}</h3>
-                  <p className="mt-2 text-[12.5px] leading-[20px] text-fg-secondary">{item.desc}</p>
+          <div className="w-paper grid grid-cols-1 divide-y divide-separator overflow-hidden rounded-[14px] md:grid-cols-2 md:divide-y-0">
+            {DESIGN_PRINCIPLES.map((item, idx) => (
+              <div
+                key={item.index}
+                className={cn(
+                  "flex flex-col gap-2 p-6",
+                  idx % 2 === 1 && "md:border-l md:border-separator",
+                  idx >= 2 && "md:border-t md:border-separator"
+                )}
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-[15.5px] font-semibold text-fg">{item.title}</h3>
+                  <span className="font-mono text-[11.5px] text-fg-muted">{item.en}</span>
                 </div>
-                <div className="h-[2px] w-8 rounded-full bg-fill" />
+                <p className="text-[13.5px] leading-[22px] text-fg-secondary">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -395,14 +388,9 @@ export function ShowcaseHomeView({
         {/* ==================== 3. True Multi-Platform Architecture (一源四端真跨端) ==================== */}
         <section aria-label="多端工程优势" className="flex flex-col gap-5">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <div className="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
-                True Multi-Platform
-              </div>
-              <h2 className="mt-1 text-[22px] font-medium tracking-[-0.02em] text-fg">
-                零 DOM 隔离架构，一套体系驱动四个终端
-              </h2>
-            </div>
+            <h2 className="text-[22px] font-semibold tracking-[-0.018em] text-fg">
+              零 DOM 隔离架构，一套体系驱动四个终端
+            </h2>
 
             <Segment
               size="sm"
@@ -627,14 +615,9 @@ export function ShowcaseHomeView({
         {/* ==================== 4. Live Component Gallery (精选组件现场体验) ==================== */}
         <section aria-label="组件精选展示" className="flex flex-col gap-5">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
-                Live Components
-              </div>
-              <h2 className="mt-1 text-[22px] font-medium tracking-[-0.02em] text-fg">
-                开箱即用的高频业务原语
-              </h2>
-            </div>
+            <h2 className="text-[22px] font-semibold tracking-[-0.018em] text-fg">
+              开箱即用的高频业务原语
+            </h2>
             <Button variant="ghost" size="sm" onPress={() => onOpenComponents()}>
               <span>查看全部 50 组组件</span>
               <ArrowRight className="size-3.5" />
@@ -798,21 +781,16 @@ export function ShowcaseHomeView({
 
         {/* ==================== 5. AI-Native & Engineering Workflow (AI 协作与工程优势) ==================== */}
         <section aria-label="AI 与工程优势" className="flex flex-col gap-5">
-          <div>
-            <div className="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
-              AI-Native Engineering
-            </div>
-            <h2 className="mt-1 text-[22px] font-medium tracking-[-0.02em] text-fg">
-              让设计与代码在 AI 协作中永不跑偏
-            </h2>
-          </div>
+          <h2 className="text-[22px] font-semibold tracking-[-0.018em] text-fg">
+            让设计与代码在 AI 协作中永不跑偏
+          </h2>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="w-paper flex flex-col gap-3 rounded-[14px] p-5">
               <span className="flex size-9 items-center justify-center rounded-[9px] bg-accent-soft text-accent">
-                <Sparkles className="size-4" />
+                <Terminal className="size-4" />
               </span>
-              <h3 className="text-[15px] font-medium text-fg">原生 AI 交互与流式状态机</h3>
+              <h3 className="text-[15px] font-semibold text-fg">原生 AI 交互与流式状态机</h3>
               <p className="text-[13px] leading-[20px] text-fg-secondary">
                 提供 useWashiChat 流式引擎、思考链、工具调用、人工确认卡、KaTeX 公式与 Mermaid 流程图，让智能体的每一步执行都清晰可见。
               </p>
@@ -831,14 +809,14 @@ export function ShowcaseHomeView({
               </span>
               <h3 className="text-[15px] font-medium text-fg">双轨分发：按需包 + 源码直拷</h3>
               <p className="text-[13px] leading-[20px] text-fg-secondary">
-                支持 core / charts / ai 子路径按需引入，也可通过 washi:add 一键拷贝可编译源码与 55 套完整业务模板并自动重写导入路径。
+                支持 core / charts / ai 子路径按需引入，也可通过 washi:add 一键拷贝可编译源码与 54 套完整业务模板并自动重写导入路径。
               </p>
               <button
                 type="button"
                 onClick={onOpenTemplates}
                 className="mt-auto inline-flex w-fit cursor-pointer items-center gap-1 text-[12.5px] font-medium text-accent hover:underline"
               >
-                浏览 55 套业务模板 <ArrowRight className="size-3.5" />
+                浏览 54 套业务模板 <ArrowRight className="size-3.5" />
               </button>
             </div>
 

@@ -21,7 +21,6 @@ import {
   Plus,
   ShieldCheck,
   Sliders,
-  Sparkles,
   Star,
   Thunderbolt,
   Xmark,
@@ -247,7 +246,7 @@ export function GovPartyPortalView() {
           {/* Official Red-Header Dispatch Banner */}
           <div className="w-gov-red-banner flex flex-col justify-between gap-3 rounded-[12px] px-4 py-3.5 sm:flex-row sm:items-center">
             <div className="flex min-w-0 items-start gap-3">
-              <span className="w-gov-red-badge mt-0.5 shrink-0 rounded-[4px] px-2 py-0.5 text-[11px] font-semibold tracking-wider">
+              <span className="w-gov-red-badge mt-0.5 shrink-0 rounded-[4px] px-2 py-0.5 text-[11px] font-semibold">
                 红头督办
               </span>
               <div className="min-w-0">
@@ -985,7 +984,7 @@ export function GovUnifiedPortalView() {
               <div className="w-gov-blue-card flex flex-col gap-3 rounded-[12px] p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[14px] font-semibold">平台意见反馈</span>
-                  <Sparkles className="size-4 opacity-85" />
+                  <Comment className="size-4 opacity-85" />
                 </div>
                 <p className="text-[12px] leading-[18px] opacity-90">
                   如遇审批流卡顿、权限申请或公文格式问题，可直接提交工单由信息中心专人响应。
@@ -1112,15 +1111,15 @@ export function GovSmartWorkbenchView() {
       <aside className="w-gov-blue-sidebar hidden w-[212px] shrink-0 flex-col md:flex">
         <div className="flex h-13 items-center gap-2.5 border-b border-surface/15 px-4">
           <span className="flex size-7 items-center justify-center rounded-[7px] bg-surface/15 text-accent-fg">
-            <Sparkles className="size-4" />
+            <Layers className="size-4" />
           </span>
-          <span className="truncate text-[14px] font-semibold">智政中枢 AI</span>
+          <span className="truncate text-[14px] font-semibold">智政中枢</span>
         </div>
 
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-3">
           {[
             { id: "workbench", label: "工作台总览", icon: <House className="size-3.5" /> },
-            { id: "agents", label: "政务智能体", icon: <Sparkles className="size-3.5" />, badge: "312" },
+            { id: "agents", label: "政务智能体", icon: <Layers className="size-3.5" />, badge: "312" },
             { id: "kb", label: "政策知识库", icon: <BookOpen className="size-3.5" /> },
             { id: "hotline", label: "12345 热线", icon: <Comment className="size-3.5" />, badge: "8" },
             { id: "records", label: "调用与审计", icon: <FileText className="size-3.5" /> },
@@ -1242,7 +1241,7 @@ export function GovSmartWorkbenchView() {
             {/* 5 Icon KPI Cards (Image 1) */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
               {[
-                { label: "活跃智能体", val: "312", unit: "个", delta: "较昨日 ↑ 8.6%", icon: <Sparkles className="size-4" />, tone: "accent" as const },
+                { label: "活跃智能体", val: "312", unit: "个", delta: "较昨日 ↑ 8.6%", icon: <Layers className="size-4" />, tone: "accent" as const },
                 { label: "今日办件调用", val: "156.8", unit: "万次", delta: "较昨日 ↑ 6.4%", icon: <Thunderbolt className="size-4" />, tone: "success" as const },
                 { label: "知识库核验率", val: "99.7", unit: "%", delta: "零幻觉拦截", icon: <ShieldCheck className="size-4" />, tone: "success" as const },
                 { label: "平均响应延迟", val: "1.14", unit: "秒", delta: "较昨日 ↓ 8.6%", icon: <Clock className="size-4" />, tone: "accent" as const },
@@ -1632,7 +1631,7 @@ export function GovMultiTabConsoleView() {
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="w-gov-sky-banner flex flex-col justify-between gap-3 rounded-[12px] p-4 lg:col-span-5">
                   <div>
-                    <div className="text-[16px] font-semibold text-fg">下午好，国资监管专员！</div>
+                    <div className="text-[16px] font-semibold text-fg">国资监管运行总览</div>
                     <p className="mt-0.5 text-[12px] text-fg-secondary">
                       今日下属 18 家市属国企数据上报正常，请及时处置待办审批。
                     </p>

@@ -341,7 +341,7 @@ export function BarList({
               <div className="relative flex h-8 min-w-0 flex-1 items-center overflow-hidden rounded-[7px] bg-fill/55 px-2.5">
                 <div
                   style={{ width: `${pct}%` }}
-                  className="pointer-events-none absolute inset-y-0 left-0 rounded-[7px] bg-accent-soft transition-all"
+                  className="pointer-events-none absolute inset-y-0 left-0 rounded-[7px] bg-accent-soft transition-[width] duration-[var(--w-dur-base)]"
                 />
                 {item.href ? (
                   <a

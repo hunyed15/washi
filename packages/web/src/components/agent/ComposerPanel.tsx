@@ -564,7 +564,7 @@ export function ComposerPanel({
                         type="button"
                         onClick={() => onEffortChange(lvl)}
                         className={cn(
-                          "h-7 cursor-pointer rounded-[6px] text-[12px] font-medium transition-all",
+                          "h-7 cursor-pointer rounded-[6px] text-[12px] font-medium transition-[background-color,color,box-shadow] duration-[var(--w-dur-fast)]",
                           effort === lvl
                             ? "bg-surface text-fg shadow-thumb"
                             : "text-fg-secondary hover:text-fg"
@@ -595,7 +595,7 @@ export function ComposerPanel({
                 aria-label={isStreaming ? "加入发送队列" : "发送消息"}
                 title={isStreaming ? "加入发送队列" : "发送消息"}
                 className={cn(
-                  "flex size-8 items-center justify-center rounded-[8px] transition-all duration-[var(--w-dur-fast)]",
+                  "flex size-8 items-center justify-center rounded-[8px] transition-[background-color,color,transform] duration-[var(--w-dur-fast)]",
                   hasText
                     ? "cursor-pointer bg-accent text-accent-fg hover:bg-accent-hover active:scale-95"
                     : "cursor-not-allowed bg-fill text-fg-muted"

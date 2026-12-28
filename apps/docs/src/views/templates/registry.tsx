@@ -55,6 +55,13 @@ import {
 import { GovDataHubView } from "./DataHubTemplate";
 import { QDataStudioView } from "./QDataTemplate";
 import {
+  AppAiCompanionView,
+  EcommerceAdminView,
+  HealthcareClinicView,
+  MiniGovServiceView,
+  ProjectTrackerView,
+} from "./ScenarioTemplates";
+import {
   GovMultiTabConsoleView,
   GovPartyPortalView,
   GovSmartWorkbenchView,
@@ -75,8 +82,7 @@ import {
 } from "./ExperimentalTemplates";
 
 /**
- * 55 Templates organized by Business Domain + Target Platforms
- * (39 ui.nite07.com cases + 10 commercial + 5 Party-Gov & Data Mid-Platform + 1 qData DataOps Studio).
+ * 54 Curated Zero-Duplicate Templates organized by Business Domain + Target Platforms.
  */
 export { ATLAS_TEMPLATES } from "./meta";
 
@@ -114,6 +120,16 @@ export function renderTemplateScene(
       return <GovDataHubView />;
     case "qdata-studio":
       return <QDataStudioView />;
+    case "ecommerce-admin":
+      return <EcommerceAdminView />;
+    case "healthcare-clinic":
+      return <HealthcareClinicView />;
+    case "project-tracker":
+      return <ProjectTrackerView />;
+    case "mini-gov-service":
+      return <MiniGovServiceView />;
+    case "app-ai-companion":
+      return <AppAiCompanionView />;
     case "gov-party-portal":
       return <GovPartyPortalView />;
     case "gov-unified-portal":

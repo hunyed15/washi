@@ -429,7 +429,7 @@ export function ImageZoom({ src, alt, caption, fallback, className }: ImageZoomP
           <img
             src={src}
             alt={alt}
-            className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className="h-44 w-full object-cover transition-opacity duration-[var(--w-dur-fast)] group-hover:opacity-92"
           />
         ) : (
           <div className="flex h-44 w-full items-center justify-center bg-surface-muted p-4">

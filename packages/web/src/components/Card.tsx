@@ -54,7 +54,7 @@ function CardTitle({
   return (
     <HeroCard.Title
       {...props}
-      className={cn("text-[14px] font-medium leading-[20px] tracking-[-0.008em] text-fg", className)}
+      className={cn("text-[14px] font-semibold leading-[20px] text-fg", className)}
     >
       {children}
     </HeroCard.Title>

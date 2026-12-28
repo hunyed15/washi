@@ -117,7 +117,7 @@ export function EnterpriseShell({
                 return (
                   <div key={grp || "default"}>
                     {grp && (
-                      <div className="px-2 pb-1 text-[10.5px] font-semibold tracking-[0.04em] text-fg-muted uppercase">
+                      <div className="px-2 pb-1 text-[11px] font-medium text-fg-muted">
                         {grp}
                       </div>
                     )}

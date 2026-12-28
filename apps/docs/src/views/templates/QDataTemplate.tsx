@@ -23,7 +23,6 @@ import {
   Server,
   ShieldCheck,
   Sliders,
-  Sparkles,
   Thunderbolt,
   Xmark,
 } from "@gravity-ui/icons";
@@ -989,7 +988,7 @@ export function QDataStudioView() {
                   </span>
                   <ArrowRight className="size-3.5 text-fg-muted" />
                   <span className="inline-flex items-center gap-1.5 rounded-[7px] bg-accent-soft px-2.5 py-1.5 text-accent-soft-fg">
-                    <Sparkles className="size-3.5" /> 清洗与脱敏
+                    <Sliders className="size-3.5" /> 清洗与脱敏
                   </span>
                   <ArrowRight className="size-3.5 text-fg-muted" />
                   <span className="inline-flex items-center gap-1.5 rounded-[7px] bg-surface px-2.5 py-1.5 shadow-field">

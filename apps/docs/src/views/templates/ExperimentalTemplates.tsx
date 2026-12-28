@@ -119,7 +119,7 @@ export function PippinLearningView() {
           <h2 className="text-[28px] font-bold tracking-[-0.02em] text-fg">Small steps. Big giggles.</h2>
           <p className="text-[13.5px] text-fg-secondary">用清晰可爱的每日任务激励儿童建立自主作息，家长端实时同步星星进度。</p>
           <div className="mt-2 grid grid-cols-2 gap-3">
-            <MetricTile label="Current Streak" value="7 Days" delta="Best!" tone="success" />
+            <MetricTile label="连续打卡" value="7 天" delta="历史新高" tone="success" />
             <MetricTile label="Earned Stars" value="120 ★" delta="+35 today" tone="warning" />
           </div>
         </div>

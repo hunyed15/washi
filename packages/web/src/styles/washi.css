@@ -60,11 +60,18 @@
     font-family: var(--w-font-sans);
     font-size: var(--w-text-sm);
     line-height: var(--w-text-sm-lh);
+    line-break: strict;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     caret-color: var(--w-accent);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   ::selection {
@@ -260,7 +267,7 @@
 }
 
 .w-iris-orb--active {
-  animation: w-iris-breathe 2.2s var(--w-ease-in-out) infinite;
+  box-shadow: 0 0 0 2px var(--w-accent-soft);
 }
 
 .w-collapse {
