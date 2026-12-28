@@ -34,7 +34,7 @@ import { ActivityRail, ShortcutBadge, SplitPane, StatusBar, WindowTitlebar } fro
 import { MobileShell, ResultView, SwipeCell } from "@washi/app";
 import { CapsuleNavbar, NoticeBar, PickupCodeCard, SkuActionBar } from "@washi/mini-app";
 import { useState, type ReactNode } from "react";
-import { Area, AreaChart, ResponsiveContainer } from "recharts";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
 export interface ShowcaseHomeViewProps {
   onOpenComponents: (componentId?: string) => void;
@@ -182,6 +182,16 @@ const MCP_SNIPPET = `{
   }
 }`;
 
+const HERO_CHART_DATA = [
+  { day: "周一", calls: 182, ai: 118 },
+  { day: "周二", calls: 204, ai: 142 },
+  { day: "周三", calls: 196, ai: 158 },
+  { day: "周四", calls: 234, ai: 184 },
+  { day: "周五", calls: 268, ai: 212 },
+  { day: "周六", calls: 249, ai: 198 },
+  { day: "周日", calls: 286, ai: 238 },
+];
+
 export function ShowcaseHomeView({
   onOpenComponents,
   onOpenTemplates,
@@ -189,13 +199,15 @@ export function ShowcaseHomeView({
   onOpenAiTooling,
 }: ShowcaseHomeViewProps) {
   const [activePlatform, setActivePlatform] = useState<"web" | "pc" | "app" | "mini">("web");
+  const [heroStageTab, setHeroStageTab] = useState<"telemetry" | "approval" | "devices">("telemetry");
+  const [heroApproved, setHeroApproved] = useState(false);
   const [quickMode, setQuickMode] = useState<"cli" | "mcp" | "skill">("cli");
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [copiedMcp, setCopiedMcp] = useState(false);
 
   const installCmd =
     quickMode === "mcp"
-      ? "pnpm mcp  # stdio MCP Server (5 tools)"
+      ? "pnpm mcp"
       : quickMode === "skill"
         ? "cp -R skills/washi-ui .agents/skills/washi-ui"
         : activePlatform === "web"
@@ -207,8 +219,7 @@ export function ShowcaseHomeView({
               : "pnpm washi:add mini-app --to src/washi";
 
   const copyCommand = () => {
-    const textToCopy = quickMode === "mcp" ? "pnpm mcp" : installCmd;
-    navigator.clipboard?.writeText(textToCopy).catch(() => {});
+    navigator.clipboard?.writeText(installCmd).catch(() => {});
     setCopiedCmd(true);
     toast.success(
       quickMode === "mcp"
@@ -229,62 +240,41 @@ export function ShowcaseHomeView({
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-canvas">
-      {/* ==================== 1. Official Brand Hero ==================== */}
-      <div className="border-b border-separator bg-surface">
-        <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10 px-5 pt-12 pb-11 md:px-8 md:pt-16 md:pb-12">
-          <section className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="mb-3 flex flex-wrap items-center gap-2 font-mono text-[12px] text-fg-muted">
-                <span className="font-medium text-fg-secondary">Washi（和纸）UI · v2.1</span>
+      {/* ==================== 1. Optical Tactile Brand Hero (Plan A) ==================== */}
+      <div className="w-hero-canvas border-b border-separator">
+        <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10 px-5 pt-10 pb-12 md:px-8 md:pt-14 md:pb-14">
+          <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Left 5 cols: Crisp Brand Narrative + Tactile Cobalt CTA + Compact 1-Line Command */}
+            <div className="flex flex-col gap-5 lg:col-span-5">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-fg-muted">
+                <span className="font-medium text-accent">Washi v2.2</span>
                 <span>·</span>
-                <span>Web · Tauri PC · Mobile App · Mini App</span>
+                <span>Web · Tauri PC · App · Mini App</span>
               </div>
 
-              <h1 className="text-[36px] font-semibold leading-[1.16] tracking-[-0.024em] text-fg sm:text-[46px]">
+              <h1 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.024em] text-fg sm:text-[44px]">
                 一纸贯通四端，
-                <span className="block text-fg-muted">为工程与 AI 而生的界面系统</span>
+                <span className="block text-fg-secondary">精密触感的工程界面系统</span>
               </h1>
 
-              <p className="mt-4 max-w-[560px] text-[15px] leading-[24px] text-fg-secondary">
-                以克制的纸面层次、单源语义令牌与零 DOM 跨端隔离，为 Web 应用、Tauri 桌面客户端、移动原生与 Mini App 提供一致的组件源码、54 套无冗余业务模板与 MCP 实时规范护栏。
+              <p className="max-w-[460px] text-[14.5px] leading-[24px] text-fg-secondary">
+                以光学瓷白层叠托盘、单源四端令牌与零 DOM 物理隔离架构，将 50+ 组件族、54 套实战模板与本地 MCP / Skill 护栏统一交付给工程团队与 AI 编程助手。
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button variant="ink" size="md" onPress={() => onOpenComponents()}>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Button variant="primary" size="md" onPress={() => onOpenComponents()}>
                   <span>浏览组件库</span>
                   <ArrowRight className="size-4" />
                 </Button>
                 <Button variant="secondary" size="md" onPress={onOpenTemplates}>
-                  <span>探索 54 套场景模板</span>
+                  <span>探索 54 套模板</span>
                 </Button>
-                {onOpenAiTooling && (
-                  <button
-                    type="button"
-                    onClick={onOpenAiTooling}
-                    className="inline-flex cursor-pointer items-center gap-1 px-1.5 text-[13.5px] font-medium text-fg-secondary transition-colors hover:text-accent"
-                  >
-                    <span>MCP &amp; Skill 接入</span>
-                    <ArrowRight className="size-3.5" />
-                  </button>
-                )}
               </div>
-            </div>
 
-            {/* Right Quick-Install & Proof Card */}
-            <div className="lg:col-span-5">
-              <div className="w-paper flex flex-col gap-3.5 rounded-[14px] p-4.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-fg">
-                    <Terminal className="size-3.5 text-accent" />
-                    <span>
-                      {quickMode === "cli"
-                        ? "双轨接入 · 源码直拷"
-                        : quickMode === "mcp"
-                          ? "Washi MCP · 5 个实时工具"
-                          : "Agent Skill · 视觉护栏"}
-                    </span>
-                  </span>
-                  <div className="inline-flex items-center rounded-[7px] bg-canvas p-0.5 text-[11px]">
+              {/* Compact 1-Line Quick Command Strip (Quiet, Never Steals Hero Focus) */}
+              <div className="w-paper mt-1 flex flex-col gap-2 rounded-[12px] p-2.5">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <div className="inline-flex items-center gap-1 rounded-[7px] bg-canvas p-0.5 text-[11px]">
                     {(
                       [
                         { id: "cli", label: "CLI" },
@@ -307,9 +297,19 @@ export function ShowcaseHomeView({
                       </button>
                     ))}
                   </div>
+                  {onOpenAiTooling && (
+                    <button
+                      type="button"
+                      onClick={onOpenAiTooling}
+                      className="inline-flex cursor-pointer items-center gap-1 text-[11.5px] font-medium text-accent hover:underline"
+                    >
+                      <span>接入中心</span>
+                      <ArrowRight className="size-3" />
+                    </button>
+                  )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 rounded-[9px] border border-separator bg-canvas px-3 py-2.5 font-mono text-[12px] text-fg">
+                <div className="flex items-center justify-between gap-2 rounded-[8px] bg-canvas px-3 py-2 font-mono text-[12px] text-fg">
                   <span className="truncate">
                     <span className="mr-1.5 text-fg-muted select-none">$</span>
                     {installCmd}
@@ -320,32 +320,246 @@ export function ShowcaseHomeView({
                     onClick={copyCommand}
                     className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[6px] bg-surface px-2 py-1 font-sans text-[11px] font-medium text-fg-secondary shadow-field transition-colors hover:text-fg"
                   >
-                    {copiedCmd ? (
-                      <Check className="size-3 text-success-fg" />
-                    ) : (
-                      <Copy className="size-3" />
-                    )}
+                    {copiedCmd ? <Check className="size-3 text-success-fg" /> : <Copy className="size-3" />}
                     <span>{copiedCmd ? "已复制" : "复制"}</span>
                   </button>
                 </div>
+              </div>
+            </div>
 
-                <div className="grid grid-cols-4 divide-x divide-separator border-t border-separator pt-3 text-center">
-                  <div className="px-1">
-                    <div className="w-num text-[17px] font-medium text-fg">50+</div>
-                    <div className="text-[11px] text-fg-muted">组件族</div>
+            {/* Right 7 cols: THE BRIGHT FOCAL MOMENT — Sculpted Optical Live Stage */}
+            <div className="lg:col-span-7">
+              <div className="w-optical-tray">
+                <div className="w-optical-tray-inner flex flex-col gap-3.5 p-4 sm:p-5">
+                  {/* Stage Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-6 items-center justify-center rounded-[7px] bg-accent text-accent-fg shadow-thumb">
+                        <Layers className="size-3.5" />
+                      </span>
+                      <span className="text-[13px] font-semibold text-fg">Washi 实时材质舞台</span>
+                    </div>
+
+                    <Segment
+                      size="xs"
+                      ariaLabel="切换首屏交互演示"
+                      value={heroStageTab}
+                      onChange={setHeroStageTab}
+                      options={[
+                        { value: "telemetry", label: "光学图表" },
+                        { value: "approval", label: "AI 审批流" },
+                        { value: "devices", label: "四端同构" },
+                      ]}
+                    />
                   </div>
-                  <div className="px-1">
-                    <div className="w-num text-[17px] font-medium text-fg">54</div>
-                    <div className="text-[11px] text-fg-muted">全端模板</div>
-                  </div>
-                  <div className="px-1">
-                    <div className="w-num text-[17px] font-medium text-fg">AA</div>
-                    <div className="text-[11px] text-fg-muted">对比达标</div>
-                  </div>
-                  <div className="px-1">
-                    <div className="w-num text-[17px] font-medium text-fg">3 语</div>
-                    <div className="text-[11px] text-fg-muted">简/繁/EN</div>
-                  </div>
+
+                  {heroStageTab === "telemetry" && (
+                    <div className="flex flex-col gap-3">
+                      {/* Primary Raised Optical Chart Card */}
+                      <div className="w-paper rounded-[13px] p-4 shadow-raised">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <div className="text-[12px] text-fg-muted">全端组件与智能体周调用量</div>
+                            <div className="mt-0.5 flex items-baseline gap-2">
+                              <span className="w-num text-[24px] font-semibold tracking-[-0.02em] text-fg">
+                                248,640
+                              </span>
+                              <span className="rounded-[6px] bg-success-soft px-1.5 py-0.5 font-mono text-[11px] font-medium text-success-fg">
+                                +14.2% 较上周
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 text-[11.5px] text-fg-secondary">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="size-2 rounded-full bg-accent" />
+                              全端渲染
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="size-2 rounded-full bg-success" />
+                              AI 流式协同
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 h-[148px] w-full">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={HERO_CHART_DATA} margin={{ top: 6, right: 6, left: 6, bottom: 0 }}>
+                              <defs>
+                                <linearGradient id="washiHeroBlue" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="var(--w-accent)" stopOpacity={0.24} />
+                                  <stop offset="100%" stopColor="var(--w-accent)" stopOpacity={0.01} />
+                                </linearGradient>
+                                <linearGradient id="washiHeroGreen" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="var(--w-success)" stopOpacity={0.2} />
+                                  <stop offset="100%" stopColor="var(--w-success)" stopOpacity={0.01} />
+                                </linearGradient>
+                              </defs>
+                              <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
+                              <Tooltip
+                                contentStyle={{
+                                  backgroundColor: "var(--w-overlay)",
+                                  border: "1px solid var(--w-border)",
+                                  borderRadius: "8px",
+                                  fontSize: "12px",
+                                }}
+                              />
+                              <Area
+                                type="monotone"
+                                dataKey="calls"
+                                name="全端渲染 (k)"
+                                stroke="var(--w-accent)"
+                                strokeWidth={2}
+                                fill="url(#washiHeroBlue)"
+                                isAnimationActive={false}
+                              />
+                              <Area
+                                type="monotone"
+                                dataKey="ai"
+                                name="AI 协同 (k)"
+                                stroke="var(--w-success)"
+                                strokeWidth={2}
+                                fill="url(#washiHeroGreen)"
+                                isAnimationActive={false}
+                              />
+                            </AreaChart>
+                          </ResponsiveContainer>
+                        </div>
+                      </div>
+
+                      {/* Bottom Layered Pair: Interactive Approval Mini-Card + 4-Platform Spec Card */}
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                        <div className="w-paper flex flex-col justify-between gap-2.5 rounded-[12px] p-3.5 sm:col-span-7">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[12.5px] font-semibold text-fg">生产发布审批 · 网关灰度</span>
+                            <span
+                              className={cn(
+                                "rounded-[5px] px-1.5 py-0.5 text-[10.5px] font-medium",
+                                heroApproved
+                                  ? "bg-success-soft text-success-fg"
+                                  : "bg-accent-soft text-accent-soft-fg"
+                              )}
+                            >
+                              {heroApproved ? "已放行" : "待确认"}
+                            </span>
+                          </div>
+                          <p className="text-[11.5px] leading-[17px] text-fg-secondary">
+                            将华东推理集群权重由 20% 提升至 60%，已通过 WCAG AA 与压测门禁。
+                          </p>
+                          <div className="flex items-center gap-2 pt-0.5">
+                            <Button
+                              variant="primary"
+                              size="xs"
+                              onPress={() => {
+                                setHeroApproved((v) => !v);
+                                toast.success(heroApproved ? "已撤销灰度放行" : "已批准灰度发布");
+                              }}
+                            >
+                              <Check className="size-3" />
+                              <span>{heroApproved ? "撤销放行" : "批准发布"}</span>
+                            </Button>
+                            <Button variant="secondary" size="xs" onPress={() => onOpenComponents("ai-ecosystem")}>
+                              查看 AI 套件
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="w-paper flex flex-col justify-between gap-2 rounded-[12px] p-3.5 sm:col-span-5">
+                          <div className="text-[12px] font-semibold text-fg">体系交付指标</div>
+                          <div className="grid grid-cols-2 gap-2 text-[11.5px]">
+                            <div className="rounded-[8px] bg-canvas px-2.5 py-1.5">
+                              <div className="w-num text-[15px] font-semibold text-fg">50+</div>
+                              <div className="text-[10.5px] text-fg-muted">组件族</div>
+                            </div>
+                            <div className="rounded-[8px] bg-canvas px-2.5 py-1.5">
+                              <div className="w-num text-[15px] font-semibold text-accent">54</div>
+                              <div className="text-[10.5px] text-fg-muted">实战模板</div>
+                            </div>
+                            <div className="rounded-[8px] bg-canvas px-2.5 py-1.5">
+                              <div className="w-num text-[15px] font-semibold text-success-fg">AA</div>
+                              <div className="text-[10.5px] text-fg-muted">对比达标</div>
+                            </div>
+                            <div className="rounded-[8px] bg-canvas px-2.5 py-1.5">
+                              <div className="w-num text-[15px] font-semibold text-fg">4 端</div>
+                              <div className="text-[10.5px] text-fg-muted">零漂移</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {heroStageTab === "approval" && (
+                    <div className="flex flex-col gap-3">
+                      <div className="w-paper flex flex-col gap-3 rounded-[13px] p-4 shadow-raised">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[13.5px] font-semibold text-fg">智能体推理与人工确认闭环</span>
+                          <span className="rounded-[5px] bg-accent-soft px-2 py-0.5 font-mono text-[11px] text-accent-soft-fg">
+                            useWashiChat
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-2 text-[12.5px]">
+                          <div className="flex items-center justify-between rounded-[9px] bg-canvas px-3 py-2">
+                            <span className="text-fg-secondary">1. 调用 MCP washi_get_tokens(wxss)</span>
+                            <span className="font-mono text-[11px] text-success-fg">18ms</span>
+                          </div>
+                          <div className="flex items-center justify-between rounded-[9px] bg-canvas px-3 py-2">
+                            <span className="text-fg-secondary">2. 校验 Route B 零 DOM 隔离边界</span>
+                            <span className="font-mono text-[11px] text-success-fg">0 drift</span>
+                          </div>
+                          <div className="flex items-center justify-between rounded-[9px] border border-accent/30 bg-accent-soft/50 px-3 py-2">
+                            <span className="font-medium text-fg">3. 等待人工确认：写入 4 端同步令牌</span>
+                            <Button
+                              variant="primary"
+                              size="xs"
+                              onPress={() => toast.success("已批准并同步四端令牌")}
+                            >
+                              确认执行
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between rounded-[11px] bg-surface px-4 py-3 text-[12px] shadow-paper">
+                        <span className="text-fg-secondary">支持流式 Markdown、KaTeX 公式、Mermaid 架构图与审批状态机</span>
+                        <Button variant="secondary" size="xs" onPress={() => onOpenComponents("ai-ecosystem")}>
+                          体验全部
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {heroStageTab === "devices" && (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                      <div className="w-paper flex flex-col overflow-hidden rounded-[12px] shadow-raised sm:col-span-7">
+                        <WindowTitlebar title="Washi Studio" subtitle="Tauri PC" />
+                        <div className="flex flex-1 flex-col gap-2 bg-canvas p-3 text-[12px]">
+                          <div className="rounded-[8px] bg-surface p-2.5 shadow-paper">
+                            <div className="font-medium text-fg">@washi/pc · 桌面工作台</div>
+                            <div className="mt-1 font-mono text-[11px] text-fg-muted">
+                              WindowTitlebar + SplitPane + ContextMenu
+                            </div>
+                          </div>
+                          <div className="rounded-[8px] bg-surface p-2.5 shadow-paper">
+                            <div className="font-medium text-fg">@washi/web · 按需树摇子路径</div>
+                            <div className="mt-1 font-mono text-[11px] text-accent">
+                              core / charts / ai · Next.js RSC
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="w-paper flex flex-col overflow-hidden rounded-[16px] bg-canvas shadow-raised sm:col-span-5">
+                        <CapsuleNavbar title="随申掌办" subtitle="Mini App" />
+                        <div className="flex flex-col gap-2 p-2.5">
+                          <div className="w-gov-blue-card rounded-[10px] p-3 text-[11.5px]">
+                            <div className="opacity-85">跨端同源令牌</div>
+                            <div className="mt-0.5 font-semibold">RN + Taro 零 DOM</div>
+                          </div>
+                          <Button variant="secondary" size="xs" onPress={onOpenTemplates}>
+                            浏览 54 套全端模板
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -354,32 +568,63 @@ export function ShowcaseHomeView({
       </div>
 
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-14 px-5 py-12 md:px-8">
-        {/* ==================== 2. Design Philosophy (和纸设计理念) ==================== */}
+        {/* ==================== 2. Tactile Craft Pillars (可视化材质标本卡) ==================== */}
         <section aria-label="设计理念" className="flex flex-col gap-5">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <h2 className="text-[22px] font-semibold tracking-[-0.018em] text-fg">
-              安静、精密、克制秩序的和纸美学
+              触感层次与工程秩序并重
             </h2>
             <p className="max-w-[420px] text-[13px] leading-[21px] text-fg-secondary">
-              界面组件退居幕后，把清晰度与注意力留给真实业务数据与关键决策。
+              不做扁平冰冷的线框，也不堆砌刺眼霓虹——用真实材质景深把注意力聚焦到数据与操作本身。
             </p>
           </div>
 
-          <div className="w-paper grid grid-cols-1 divide-y divide-separator overflow-hidden rounded-[14px] md:grid-cols-2 md:divide-y-0">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {DESIGN_PRINCIPLES.map((item, idx) => (
-              <div
-                key={item.index}
-                className={cn(
-                  "flex flex-col gap-2 p-6",
-                  idx % 2 === 1 && "md:border-l md:border-separator",
-                  idx >= 2 && "md:border-t md:border-separator"
-                )}
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-[15.5px] font-semibold text-fg">{item.title}</h3>
-                  <span className="font-mono text-[11.5px] text-fg-muted">{item.en}</span>
+              <div key={item.index} className="w-paper flex flex-col justify-between gap-3 rounded-[16px] p-3">
+                {/* Tactile Material Specimen Stage */}
+                <div className="w-optical-tray-inner flex h-24 items-center justify-center p-3">
+                  {idx === 0 && (
+                    <div className="relative flex items-center justify-center">
+                      <span className="h-11 w-24 -translate-x-2 translate-y-1.5 rounded-[10px] bg-surface opacity-75 shadow-paper" />
+                      <span className="absolute h-11 w-24 translate-x-1.5 -translate-y-1 rounded-[10px] bg-surface shadow-raised" />
+                    </div>
+                  )}
+                  {idx === 1 && (
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-[8px] border border-border-strong bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-fg shadow-field">
+                        8px
+                      </span>
+                      <span className="rounded-[14px] bg-surface px-3 py-2 font-mono text-[11px] font-medium text-accent shadow-raised">
+                        14px
+                      </span>
+                    </div>
+                  )}
+                  {idx === 2 && (
+                    <div className="flex items-center gap-2">
+                      <span className="w-btn-primary rounded-[8px] px-3 py-1.5 text-[11.5px] font-medium">
+                        钴蓝主行动
+                      </span>
+                      <span className="rounded-[6px] bg-success-soft px-2 py-1 font-mono text-[11px] font-semibold text-success-fg">
+                        AA 6.1:1
+                      </span>
+                    </div>
+                  )}
+                  {idx === 3 && (
+                    <div className="flex flex-wrap justify-center gap-1.5 font-mono text-[10.5px]">
+                      {["CSS", "JSON", "WXSS", "RN"].map((fmt) => (
+                        <span key={fmt} className="rounded-[6px] bg-surface px-2 py-1 font-medium text-fg-secondary shadow-field">
+                          {fmt}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <p className="text-[13.5px] leading-[22px] text-fg-secondary">{item.desc}</p>
+
+                <div className="px-1.5 pb-1">
+                  <h3 className="text-[14.5px] font-semibold text-fg">{item.title}</h3>
+                  <p className="mt-1.5 text-[12.5px] leading-[19.5px] text-fg-secondary">{item.desc}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -909,7 +1154,7 @@ export function ShowcaseHomeView({
                   支持一键复制完整 <span className="font-mono text-fg-secondary">SKILL.md</span> 与 <span className="font-mono text-fg-secondary">llms.txt</span>
                 </span>
                 {onOpenAiTooling && (
-                  <Button variant="ink" size="sm" onPress={onOpenAiTooling}>
+                  <Button variant="primary" size="sm" onPress={onOpenAiTooling}>
                     <span>查看完整 MCP &amp; Skill 文档</span>
                     <ArrowRight className="size-3.5" />
                   </Button>
@@ -932,7 +1177,7 @@ export function ShowcaseHomeView({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <Button variant="ink" size="md" onPress={() => onOpenComponents("button")}>
+              <Button variant="primary" size="md" onPress={() => onOpenComponents("button")}>
                 <span>开始使用</span>
                 <ArrowRight className="size-4" />
               </Button>

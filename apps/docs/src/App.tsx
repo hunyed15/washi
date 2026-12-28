@@ -345,7 +345,7 @@ export function App() {
 
             <span className="hidden pl-1 sm:inline-flex">
               <Button
-                variant="ink"
+                variant="primary"
                 size="sm"
                 onPress={() => openComponents(selectedComp ?? "button")}
               >

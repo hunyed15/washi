@@ -132,18 +132,23 @@ export function EcommerceAdminView() {
           </div>
         </div>
 
-        {/* 4 Quiet Stat Cards (unslop: numbers + label + reference delta) */}
+        {/* 4 Tactile Tinted Stat Cards */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            { label: "今日成交额", val: "¥236,480", delta: "+12.4% 较昨日" },
-            { label: "待发货订单", val: `${pendingShip} 笔`, delta: "均在 4h 履约内" },
-            { label: "售后退款率", val: "1.18%", delta: "-0.3% 较上周" },
-            { label: "华东仓动销率", val: "94.6%", delta: "+2.1% 较上月" },
+            { label: "今日成交额", val: "¥236,480", delta: "+12.4% 较昨日", cls: "w-gov-kpi-blue", iconCls: "bg-accent-soft text-accent", icon: <ChartColumn className="size-4" /> },
+            { label: "待发货订单", val: `${pendingShip} 笔`, delta: "均在 4h 履约内", cls: "w-gov-kpi-amber", iconCls: "bg-warning-soft text-warning-fg", icon: <ShoppingBag className="size-4" /> },
+            { label: "售后退款率", val: "1.18%", delta: "-0.3% 较上周", cls: "w-gov-kpi-green", iconCls: "bg-success-soft text-success-fg", icon: <Check className="size-4" /> },
+            { label: "华东仓动销率", val: "94.6%", delta: "+2.1% 较上月", cls: "w-gov-kpi-blue", iconCls: "bg-accent-soft text-accent", icon: <Layers className="size-4" /> },
           ].map((k) => (
-            <div key={k.label} className="w-paper flex flex-col gap-1 rounded-[12px] p-4">
-              <span className="text-[12px] text-fg-secondary">{k.label}</span>
-              <span className="w-num text-[22px] font-semibold text-fg">{k.val}</span>
-              <span className="text-[11.5px] text-fg-muted">{k.delta}</span>
+            <div key={k.label} className={cn("flex items-center justify-between gap-2 rounded-[14px] p-4", k.cls)}>
+              <div className="flex flex-col gap-1">
+                <span className="text-[12px] text-fg-secondary">{k.label}</span>
+                <span className="w-num text-[22px] font-semibold text-fg">{k.val}</span>
+                <span className="text-[11.5px] text-fg-muted">{k.delta}</span>
+              </div>
+              <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", k.iconCls)}>
+                {k.icon}
+              </span>
             </div>
           ))}
         </div>
@@ -317,7 +322,7 @@ export function HealthcareClinicView() {
   return (
     <div className="flex h-full min-h-0 w-full flex-col bg-canvas text-fg">
       {/* Top Clinical Bar */}
-      <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 md:px-6">
+      <header className="w-gov-sky-header flex h-13 shrink-0 items-center justify-between gap-3 px-4 md:px-6">
         <div className="flex items-center gap-2.5">
           <span className="flex size-7 items-center justify-center rounded-[7px] bg-accent text-accent-fg">
             <Heart className="size-4" />
@@ -586,7 +591,7 @@ export function ProjectTrackerView() {
     <EnterpriseShell
       brand={
         <span className="flex items-center gap-2">
-          <BrandTile letter="M" tone="ink" />
+          <BrandTile letter="M" tone="accent" />
           <span>里程碑 · 研发协同</span>
         </span>
       }
@@ -602,7 +607,7 @@ export function ProjectTrackerView() {
     >
       <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 p-4 md:p-6">
         {/* Sprint Progress Header */}
-        <div className="w-paper flex flex-col justify-between gap-4 rounded-[14px] p-4 sm:flex-row sm:items-center">
+        <div className="w-gov-sky-banner flex flex-col justify-between gap-4 rounded-[14px] p-4 sm:flex-row sm:items-center">
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h1 className="text-[18px] font-semibold text-fg">Sprint 24 · 多端设计体系交付</h1>
@@ -629,7 +634,7 @@ export function ProjectTrackerView() {
                 { value: "board", label: "看板" },
               ]}
             />
-            <Button variant="ink" size="sm" onPress={() => setDialogOpen(true)}>
+            <Button variant="primary" size="sm" onPress={() => setDialogOpen(true)}>
               <Plus className="size-3.5" />
               <span>新建任务</span>
             </Button>
