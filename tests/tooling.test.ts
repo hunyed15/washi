@@ -109,5 +109,56 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     const guideText = guides?.result?.content?.[0]?.text ?? "";
     expect(guideText).toContain("useWashiChat");
     expect(guideText).toContain("zh-TW");
+    expect(guideText).toContain('data-palette="washi"');
+
+    // Verify template source lookup by templateId
+    const tplSrc = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 12,
+      method: "tools/call",
+      params: { name: "washi_get_source", arguments: { idOrPath: "gov-data-hub" } },
+    });
+    expect(tplSrc?.result?.content?.[0]?.text).toContain("GovDataHubView");
+
+    // Verify group-filtered search
+    const govSearch = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 13,
+      method: "tools/call",
+      params: { name: "washi_search_components", arguments: { group: "gov" } },
+    });
+    const govParsed = JSON.parse(govSearch?.result?.content?.[0]?.text ?? "{}");
+    expect(govParsed.templates.length).toBeGreaterThanOrEqual(5);
+
+    // Verify live static code audit tool catches token drift, unslop, and Route B violations
+    const auditRes = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 14,
+      method: "tools/call",
+      params: {
+        name: "washi_audit_code",
+        arguments: {
+          platform: "mini-app",
+          code: `import { Button } from "@washi/web";\nexport const X = () => <div className="bg-blue-500 transition-all" style={{ color: "#123456" }}>下午好，管理员！</div>;`,
+        },
+      },
+    });
+    const auditParsed = JSON.parse(auditRes?.result?.content?.[0]?.text ?? "{}");
+    expect(auditParsed.passed).toBe(false);
+    expect(auditParsed.errorCount).toBeGreaterThanOrEqual(3);
+    expect(auditParsed.warningCount).toBeGreaterThanOrEqual(2);
+    expect(auditParsed.findings.map((f: { rule: string }) => f.rule)).toContain("route-b-native-isolation");
+    expect(auditParsed.findings.map((f: { rule: string }) => f.rule)).toContain("unslop-no-transition-all");
+
+    // Verify MCP resources/list and resources/read
+    const resList = handleJsonRpcMessage({ jsonrpc: "2.0", id: 15, method: "resources/list" });
+    expect(resList?.result?.resources?.map((r: { uri: string }) => r.uri)).toContain("washi://skill");
+    const resRead = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 16,
+      method: "resources/read",
+      params: { uri: "washi://skill" },
+    });
+    expect(resRead?.result?.contents?.[0]?.text).toContain("Washi UI Skill (v2.2)");
   });
 });

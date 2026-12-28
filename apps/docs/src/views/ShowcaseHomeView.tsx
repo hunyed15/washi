@@ -166,11 +166,12 @@ function MiniSpark({ data, color }: { data: number[]; color: string }) {
 }
 
 const MCP_QUICK_TOOLS = [
-  { name: "washi_list_modules", desc: "6 大跨端模组与 54 套模板索引" },
-  { name: "washi_search_components", desc: "按关键词与终端类型实时检索" },
-  { name: "washi_get_source", desc: "读取最新 TS / CSS / WXSS 源码" },
-  { name: "washi_get_tokens", desc: "导出 json / css / wxss / rn 令牌" },
-  { name: "washi_get_guidelines", desc: "返回 DESIGN.md + SKILL.md 护栏" },
+  { name: "washi_list_modules", desc: "6 大跨端模组、双材质色阶与 54 套模板索引" },
+  { name: "washi_search_components", desc: "按关键词、终端与业务域实时检索" },
+  { name: "washi_get_source", desc: "读取组件、模组或 54 套模板最新源码" },
+  { name: "washi_get_tokens", desc: "导出 json / css / wxss / rn / styles" },
+  { name: "washi_get_guidelines", desc: "返回 v2.2 DESIGN.md + SKILL.md 护栏" },
+  { name: "washi_audit_code", desc: "实时静态审计令牌漂移、unslop 与 Route B" },
 ];
 
 const MCP_SNIPPET = `{
@@ -1114,7 +1115,7 @@ export function ShowcaseHomeView({
                 零依赖 stdio MCP Server 与 Agent Skill 开箱即用
               </h3>
               <p className="text-[13px] leading-[20px] text-fg-secondary">
-                兼容 Antigravity、Cursor、Claude Code 与 VS Code。MCP 暴露 5 个实时工具直接读取仓库源码与四端令牌，Skill 配合 <code className="rounded bg-fill px-1 font-mono text-[11.5px]">pnpm check:washi</code> 门禁锁死视觉与跨端边界。
+                兼容 Antigravity、Cursor、Claude Code 与 VS Code。MCP v0.3 暴露 6 个实时工具与 4 项标准资源，支持读取 54 套模板源码并在生成阶段通过 <code className="rounded bg-fill px-1 font-mono text-[11.5px]">washi_audit_code</code> 自动拦截视觉漂移。
               </p>
 
               <div className="grid grid-cols-1 gap-1.5 pt-1 sm:grid-cols-2">

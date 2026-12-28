@@ -1,25 +1,35 @@
 ---
 name: washi-ui
-description: Enforce Washi v2.1 design language, WCAG 2.1 AA Whisper Ring tokens, Route B true multi-platform isolation (Web, Tauri PC, RN App, Taro/WXSS Mini App), subpath exports, Registry CLI, and Washi MCP Server.
+description: Enforce Washi v2.2 design language (Optical Porcelain & Washi Warm Paper dual palettes), WCAG 2.1 AA tokens, unslop + CJK typography rules, Route B true multi-platform isolation (Web, Tauri PC, RN App, Taro/WXSS Mini App), 54 curated templates, Registry CLI, and Washi MCP Server.
 ---
 
-# Washi UI Skill (v2.1)
+# Washi UI Skill (v2.2)
 
-Whenever you create or modify UI in a project using Washi, follow `DESIGN.md` and `packages/tokens/src/tokens.ts`. If the Washi MCP Server (`pnpm mcp`) is connected, prefer calling `washi_search_components`, `washi_get_source`, and `washi_get_tokens` to read live APIs instead of guessing.
+Whenever you create or modify UI in a project using Washi, follow `DESIGN.md` and `packages/tokens/src/tokens.ts`. When `@washi/mcp-server` (`pnpm mcp`) is connected, prefer calling:
+1. `washi_search_components` (supports `platform` + `group` filters) to locate existing components or templates;
+2. `washi_get_source` (supports modules, exports, and template IDs like `gov-data-hub` / `qdata-studio`) to read real APIs instead of guessing;
+3. `washi_get_tokens` (`json` / `css` / `wxss` / `rn` / `styles`) for exact tokens;
+4. `washi_audit_code` to self-audit generated TS/TSX snippets before finalizing.
 
-## 1. Visual, Unslop & Engineering Rules
+## 1. Visual, Dual-Palette, Unslop & CJK Rules
 
-1. **Balanced Enterprise + Whisper Ring Craft**: Canvas `#F6F6F8` (light) / `#0B0C11` (dark); surfaces `#FFFFFF` / `#11131A` with `5.2%` hairline ring shadow (`--w-shadow-paper`). For Party-Gov / Gov-Cloud surfaces, use `.w-gov-red-*`, `.w-gov-sky-*`, and `.w-gov-blue-*` (never pitch-black bars).
-2. **WCAG 2.1 AA Contrast Verified**: `fgMuted` (`#5D6270` light / `#8B92A6` dark) and `accent` (`#2450FF` light / `#3B63F6` dark) maintain `≥ 4.5:1` contrast.
-3. **Balanced Geometry & Nested Radius**: Controls use `8px` corners (`--radius: 0.5rem`), cards/overlays use `14px`. Use `cn()` (`clsx` + `tailwind-merge`) so consumer overrides merge deterministically.
-4. **Optical Icons (`@gravity-ui/icons`)** on Web/PC only. Never introduce `lucide-react`, never use emoji as UI icons, and avoid generic `<Sparkles>` decoration on non-AI controls. Never import DOM icon packs inside `@washi/core`, `@washi/app`, or `@washi/mini-app`.
-5. **CJK-First Typography (`Inter Variable` + `Noto Sans SC Variable` + `Geist Mono`)**: Never fall back to `Microsoft YaHei`. Headings use `600` weight with `text-wrap: balance`; body uses `line-break: strict` and `0` letter-spacing (never negative tracking on `≤14px` text, never italic on CJK). Apply `.w-num` (`tabular-nums`) to numbers, metrics, and timestamps.
-6. **Anti-Slop Guardrails** *(adapted from `unslop` by Damir Sokolovsky `@heydamir`, CC BY 4.0)*:
+1. **Dual Official Material Palettes (Zero Cold-Gray Template Look)**:
+   - **Optical Porcelain (`data-palette="optical"`, default)**: Cool-porcelain canvas `#F2F5FA` (dark `#090C12`), pure white surface `#FFFFFF` (dark `#101520`), deep navy-ink text `#0E1525`, anodized cobalt accent `#2450FF` (dark `#3B63F6`).
+   - **Washi Warm Paper (`data-palette="washi"`)**: Handmade paper canvas `#F5F2EB` (dark `#141311`), warm ivory surface `#FFFDF9` (dark `#1C1A17`), sumi-ink text `#1E1B18` (dark `#EFE9DE`), deep Japanese indigo accent `#1F4E9E` (dark `#5584D6`), seal vermilion `#B83227`.
+   - **Party-Government / Gov-Cloud Surfaces**: Never use pitch-black bars for Chinese government/SOE portals. Use `.w-gov-red-bar` / `.w-gov-red-banner` (solemn party crimson `#8F111C → #B31926`), `.w-gov-sky-canvas` / `.w-gov-sky-header` / `.w-gov-azure-topbar` (sky/azure gov blue), `.w-gov-blue-sidebar` (royal gov blue `#0E3882`), or `.w-qdata-sidebar` (DataOps midnight blue `#0B1D3A`).
+2. **Whisper-Tactile Craft (Light Touch, Never Heavy 3D)**:
+   - Use `.w-btn-primary` / `.w-btn-secondary` (delicate `1px` top catchlight + light 2px grounding shadow, no neon halos) and `.w-optical-tray` / `.w-optical-tray-inner` nested bezel frames (`16px` outer / `12px` inner) for hero/component showcases.
+3. **WCAG 2.1 AA Contrast Verified**: `fgMuted` (`#525C70` optical / `#6E675D` washi) and primary accents maintain `≥ 4.5:1` contrast in both light and dark modes.
+4. **Balanced Geometry**: Controls use `8px` corners (`--radius: 0.5rem`), cards/overlays use `14px`. Always merge `className` with `cn()` (`clsx` + `tailwind-merge`).
+5. **Optical Icons (`@gravity-ui/icons`)** on Web/PC only. Never introduce `lucide-react`, never use emoji as UI icons, and avoid `<Sparkles>` decoration on non-AI controls. Never import DOM icon packs inside `@washi/core`, `@washi/app`, or `@washi/mini-app`.
+6. **CJK-First Typography (`Inter Variable` + `Noto Sans SC Variable` + `Geist Mono`)**: Never fall back to `Microsoft YaHei`. Headings use `600` weight with `text-wrap: balance`; body uses `line-break: strict` and `0` letter-spacing (never negative tracking on `≤15px` text, never italic on CJK). Apply `.w-num` (`tabular-nums`) to numbers, metrics, and timestamps.
+7. **Anti-Slop Guardrails** *(adapted from `unslop` by Damir Sokolovsky `@heydamir`, CC BY 4.0)*:
    - Never add uppercase tracked eyebrow kickers (`DESIGN PHILOSOPHY`, `NAVIGATION`) or floating pill badges above headings.
    - Never use greeting headlines (`欢迎回来`, `下午好！`) or exclamation marks in operational dashboards.
-   - Never use `transition-all`, `hover:scale` on cards, or looping glow/pulse animations on non-live elements. Always name explicit CSS transition properties.
-   - Heroes allow at most 1 primary + 1 secondary CTA button; let content structure dictate layout rather than uniform 3-card or numbered `01/02/03` templates.
-7. **Semantic Tokens Only & Route B Isolation**: Zero hex literals or raw Tailwind palette classes in `.ts`/`.tsx`. `@washi/core`, `@washi/app`, and `@washi/mini-app` MUST NEVER import `@washi/web`, `@heroui/react`, or `react-dom`.
+   - Never use `transition-all`, `hover:scale` on cards, or looping glow/pulse animations on non-live elements. Name explicit CSS transitions (`transition-colors`, `transition-[width]`).
+   - Avoid the "Template Look" trap: keep chrome quiet, give each key screen **one clear bright focal moment** (a rich live chart, interactive workflow stage, or domain visual) rather than flat monochrome text boxes.
+   - Heroes allow at most 1 primary + 1 secondary CTA button.
+8. **Semantic Tokens Only & Route B Isolation**: Zero hex literals or raw Tailwind palette classes in `.ts`/`.tsx`. `@washi/core`, `@washi/app`, and `@washi/mini-app` MUST NEVER import `@washi/web`, `@heroui/react`, or `react-dom`.
 
 ## 2. True Multi-Platform Module Matrix (Route B)
 
@@ -34,16 +44,16 @@ Whenever you create or modify UI in a project using Washi, follow `DESIGN.md` an
 
 ## 3. Distribution & AI Agent Workflow
 
-- **Copy-to-project Registry CLI** (auto-resolves dependencies & rewrites `@washi/*` imports):
+- **Copy-to-project Registry CLI** (54 curated zero-duplicate templates + 6 modules; auto-resolves dependencies & rewrites `@washi/*` imports):
   ```bash
   pnpm registry
   pnpm washi:add <module|item|template-id> --to <target-dir> [--alias @/components/washi]
   ```
-- **Live MCP Server**: `pnpm mcp` (`packages/mcp-server/src/index.mjs`).
+- **Live MCP Server (`@washi/mcp-server` v0.3.0)**: `pnpm mcp` (`packages/mcp-server/src/index.mjs`) — 6 tools (`washi_list_modules`, `washi_search_components`, `washi_get_source`, `washi_get_tokens`, `washi_get_guidelines`, `washi_audit_code`) + 4 MCP resources (`washi://design-spec`, `washi://skill`, `washi://llms`, `washi://tokens/css`).
 
 ## 4. Mandatory Verification
 
 1. `pnpm tokens && pnpm registry`
 2. `pnpm check:washi` (0 drift issues + Route B isolation check)
 3. `pnpm test && pnpm typecheck && pnpm build`
-4. Verify light mode, dark mode, and `390px` mobile width with `0px` horizontal overflow.
+4. Visually verify light mode, dark mode, both palettes (`optical` / `washi`), and `390px` mobile width with `0px` horizontal overflow.

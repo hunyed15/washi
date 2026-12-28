@@ -1,21 +1,26 @@
-# Washi UI (v2.1)
+# Washi UI (v2.2)
 
-> Light-first, dark-synced, WCAG 2.1 AA compliant, Route B true multi-platform UI & AI Agent component system for Web, Tauri PC, Mobile App (React Native), and Mini App (Taro / WXSS).
+> Light-first, dark-synced, dual-palette (`optical` Cool Porcelain / `washi` Warm Paper & Indigo), WCAG 2.1 AA compliant, Route B true multi-platform UI & AI Agent component system for Web, Tauri PC, Mobile App (React Native), and Mini App (Taro / WXSS).
 
 ## Key Files & Tooling
 - Design System Spec: `DESIGN.md`
-- Agent Skill: `skills/washi-ui/SKILL.md`
+- Agent Skill (with `unslop` + CJK guardrails): `skills/washi-ui/SKILL.md`
 - Design Tokens (single source of truth): `packages/tokens/src/tokens.ts`
 - Generated Token Artifacts: `packages/tokens/dist/{theme.css,tokens.json,tokens.wxss,tokens.rn.ts}`
+- Dual Palette & Party-Gov Surface Stylesheet: `packages/web/src/styles/washi.css`
 - Zero-DOM Core Logic & AI SDK Adapter (`@washi/core`): `packages/core/src/index.ts`
 - Web & AI Components (`@washi/web`): `packages/web/src/index.ts` (subpaths: `@washi/web/core`, `@washi/web/charts`, `@washi/web/ai`)
 - Desktop Workbench (`@washi/pc`): `packages/pc/src/index.ts`
 - Native-Compatible Mobile App (`@washi/app`, zero DOM / zero `@washi/web`): `packages/app/src/index.ts`
 - Native-Compatible Mini App (`@washi/mini-app`, Taro primitive adapter + WXSS): `packages/mini-app/src/index.ts`, `packages/mini-app/src/mini-app.wxss`
-- Registry & Copy-to-Project CLI: `packages/registry/registry.json`, `scripts/washi-add.mjs` (`pnpm washi:add <id> --to <dir>`)
-- Washi MCP Server: `packages/mcp-server/src/index.mjs` (`pnpm mcp`)
+- Registry & Copy-to-Project CLI (54 curated zero-duplicate templates): `packages/registry/registry.json`, `scripts/washi-add.mjs` (`pnpm washi:add <id> --to <dir>`)
+- Washi MCP Server v0.3.0 (6 tools + 4 resources): `packages/mcp-server/src/index.mjs` (`pnpm mcp`)
 - Guardrail Linter (enforces tokens + Route B isolation): `scripts/check-washi.mjs` (`pnpm check:washi`)
-- Test Suite (Vitest + Testing Library): `pnpm test`
+- Test Suite (Vitest + Testing Library + vitest-axe): `pnpm test`
+
+## MCP Tools & Resources (`pnpm mcp`)
+- Tools: `washi_list_modules`, `washi_search_components` (supports `platform` & `group`), `washi_get_source` (supports modules, items, exports, and all 54 template IDs), `washi_get_tokens` (`json`/`css`/`wxss`/`rn`/`styles`), `washi_get_guidelines`, `washi_audit_code`
+- Resources: `washi://design-spec`, `washi://skill`, `washi://llms`, `washi://tokens/css`
 
 ## Package Exports Summary
 - `@washi/core`: `parseMarkdownBlocks`, `parseSseChunk`, `sanitizeHref`, `evaluatePasswordStrength`, `getDatePresetRange`, `sortAndFilterRows`, `formatDurationTimer`, `computeQuotaPercent`, `generateQrMatrix` (ISO-18004 via `uqr`), `getWashiMessages` (`zh-CN` / `zh-TW` / `en-US`), `fromAiSdkMessage`

@@ -51,55 +51,49 @@ const MCP_TOOLS: McpToolDef[] = [
   {
     name: "washi_search_components",
     tag: "多端检索",
-    summary: "按关键词与目标端（all / web / pc / app / mini-app）实时检索组件、导出符号与对应业务模板。",
-    params: "query?: string, platform?: 'all' | 'web' | 'pc' | 'app' | 'mini-app'",
+    summary: "按关键词、目标端（web / pc / app / mini-app）与业务域（gov / admin / saas / mobile…）实时检索组件与 54 套模板。",
+    params: "query?: string, platform?: string, group?: 'all' | 'gov' | 'admin' | 'saas' | 'marketing' | 'desktop' | 'mobile' | 'style'",
     sampleCall: `{
   "jsonrpc": "2.0",
   "id": 2,
   "method": "tools/call",
   "params": {
     "name": "washi_search_components",
-    "arguments": { "query": "table", "platform": "web" }
+    "arguments": { "query": "数据中台", "group": "gov" }
   }
 }`,
     sampleResponse: `{
-  "modules": [{ "id": "web", "package": "@washi/web" }],
-  "items": [
-    {
-      "id": "data-table",
-      "module": "web",
-      "exports": ["DataTable", "ContextMenu", "FloatingPortal"]
-    }
-  ],
+  "modules": [],
+  "items": [],
   "templates": [
-    { "id": "ops-console", "title": "云运维数据控制台", "platforms": ["web", "pc"] }
+    { "id": "template-gov-data-hub", "title": "政务数据中台与云资源平台", "platforms": ["web", "pc"] }
   ]
 }`,
   },
   {
     name: "washi_get_source",
     tag: "实时源码",
-    summary: "按 Registry ID、导出组件名或 packages/* 路径直接读取最新 TypeScript / CSS / WXSS 源码，避免 AI 臆测 API。",
-    params: "idOrPath: string（必填，如 'mini-app' / 'pc-workbench' / 'packages/web/src/...'）",
+    summary: "按模组 ID、组件导出名、模板 ID（如 'gov-data-hub' / 'qdata-studio'）或源码路径读取最新代码，避免 AI 臆测 API。",
+    params: "idOrPath: string（必填，支持模组 / 导出名 / 54 套模板 ID）",
     sampleCall: `{
   "jsonrpc": "2.0",
   "id": 3,
   "method": "tools/call",
   "params": {
     "name": "washi_get_source",
-    "arguments": { "idOrPath": "mini-app" }
+    "arguments": { "idOrPath": "gov-data-hub" }
   }
 }`,
-    sampleResponse: `// === packages/mini-app/src/index.ts ===
-export { WashiMiniProvider, useWashiMini } from "./provider";
-export { CapsuleNavbar, NoticeBar, GridMenu } from "./navigation";
-export { PickupCodeCard, SkuActionBar, CascaderPicker } from "./commerce";`,
+    sampleResponse: `// === apps/docs/src/views/templates/DataHubTemplate.tsx ===
+export function GovDataHubView() {
+  const [activeView, setActiveView] = useState<"overview" | "resources">("overview");
+  ...`,
   },
   {
     name: "washi_get_tokens",
     tag: "四端令牌",
-    summary: "拉取单源生成的实时设计令牌，支持 json / css / wxss（小程序）/ rn（React Native）四种目标产物。",
-    params: "format?: 'json' | 'css' | 'wxss' | 'rn'",
+    summary: "拉取单源生成的实时设计令牌与样式表，支持 json / css / wxss / rn / styles（含瓷白与和纸双材质色阶）。",
+    params: "format?: 'json' | 'css' | 'wxss' | 'rn' | 'styles'",
     sampleCall: `{
   "jsonrpc": "2.0",
   "id": 4,
@@ -114,13 +108,13 @@ page {
   --w-radius-control: 8px;
   --w-radius-card: 14px;
   --w-space-unit: 4px;
-  --w-shadow-paper: 0 0 0 1px rgba(15, 17, 21, 0.052);
+  --w-shadow-paper: 0 0 0 1px rgba(14, 21, 37, 0.055);
 }`,
   },
   {
     name: "washi_get_guidelines",
     tag: "规范护栏",
-    summary: "一次性返回权威 DESIGN.md 与 skills/washi-ui/SKILL.md，让任意支持 MCP 的智能体自动对齐视觉与工程红线。",
+    summary: "一次性返回权威 v2.2 DESIGN.md 与 SKILL.md（含双材质色阶、unslop 与 CJK 排版规范），让智能体自动对齐红线。",
     params: "无必填参数（{}）",
     sampleCall: `{
   "jsonrpc": "2.0",
@@ -128,11 +122,40 @@ page {
   "method": "tools/call",
   "params": { "name": "washi_get_guidelines", "arguments": {} }
 }`,
-    sampleResponse: `# Washi Design System (DESIGN.md)
-- Balanced Enterprise + Whisper Ring Craft
-- WCAG 2.1 AA Contrast Verified (>= 4.5:1)
-- Route B True Multi-Platform Isolation (Zero DOM in core/app/mini-app)
+    sampleResponse: `# Washi 设计规范（DESIGN.md · v2.2）
+- 双材质色阶：optical（瓷白） / washi（和纸暖白 + 靛蓝）
+- WCAG 2.1 AA 对比度达标 + unslop + CJK 600 标题字重
+- Route B 真跨端零 DOM 隔离
 ...`,
+  },
+  {
+    name: "washi_audit_code",
+    tag: "静态审计",
+    summary: "实时对 AI 生成的 TS/TSX 代码执行令牌漂移、unslop 反 AI 味规则与 Route B 零 DOM 隔离检查，返回精确行号报告。",
+    params: "code: string（必填）, platform?: 'web' | 'pc' | 'app' | 'mini-app' | 'core'",
+    sampleCall: `{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "tools/call",
+  "params": {
+    "name": "washi_audit_code",
+    "arguments": {
+      "platform": "mini-app",
+      "code": "import { Button } from '@washi/web';\\n<div className='bg-blue-500 transition-all' />"
+    }
+  }
+}`,
+    sampleResponse: `{
+  "passed": false,
+  "platform": "mini-app",
+  "errorCount": 2,
+  "warningCount": 1,
+  "findings": [
+    { "line": 1, "rule": "route-b-native-isolation", "severity": "error" },
+    { "line": 2, "rule": "no-raw-tailwind-palette", "severity": "error" },
+    { "line": 2, "rule": "unslop-no-transition-all", "severity": "warning" }
+  ]
+}`,
   },
 ];
 
@@ -281,10 +304,10 @@ export function AiToolingView({ onOpenComponents, onOpenFoundations }: AiTooling
 
             <div className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4">
               {[
-                { val: "5 个", label: "MCP 工具" },
+                { val: "6 个", label: "MCP 工具" },
+                { val: "4 项", label: "MCP 资源" },
+                { val: "5 种", label: "令牌导出" },
                 { val: "0 依赖", label: "stdio 服务" },
-                { val: "4 种", label: "令牌格式" },
-                { val: "6 条", label: "Skill 护栏" },
               ].map((stat) => (
                 <div key={stat.label} className="w-paper min-w-[100px] rounded-[12px] px-3.5 py-2.5 text-center">
                   <div className="w-num text-[17px] font-medium text-fg">{stat.val}</div>
@@ -304,14 +327,14 @@ export function AiToolingView({ onOpenComponents, onOpenFoundations }: AiTooling
               零依赖本地 MCP Server：让 AI 读真实源码，而不是猜 API
             </h2>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-[6px] bg-fill px-2.5 py-1 font-mono text-[11.5px] text-fg-secondary">
-              @washi/mcp-server · stdio · JSON-RPC 2.0
+              @washi/mcp-server v0.3.0 · stdio · 6 tools + 4 resources
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Left: Tool Explorer List */}
             <div className="flex flex-col gap-2.5 lg:col-span-5">
-              <div className="text-[12px] font-medium text-fg-muted">5 个内置 MCP 工具（点击查看调用示例）</div>
+              <div className="text-[12px] font-medium text-fg-muted">6 个内置 MCP 工具（点击查看调用示例）</div>
               <div className="flex flex-col gap-2">
                 {MCP_TOOLS.map((tool) => {
                   const active = tool.name === activeTool.name;
