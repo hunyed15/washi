@@ -124,7 +124,7 @@ export function WindowTitlebar({
               type="button"
               aria-label="最大化窗口"
               onClick={onMaximize}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] text-[10px] hover:bg-fill"
+              className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] text-[11px] hover:bg-fill"
             >
               □
             </button>
@@ -194,7 +194,7 @@ export function ActivityRail({
             >
               {item.icon}
               {item.badge !== undefined && Number(item.badge) > 0 && (
-                <span className="w-num absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9.5px] font-medium text-accent-fg">
+                <span className="w-num absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-[15px] font-medium text-accent-fg">
                   {item.badge}
                 </span>
               )}

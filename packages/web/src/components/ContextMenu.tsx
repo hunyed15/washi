@@ -158,7 +158,7 @@ export function ContextMenu({ sections, onAction, children, className }: Context
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.shortcut && (
-                        <kbd className="shrink-0 rounded-[4px] bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-muted">
+                        <kbd className="shrink-0 rounded-[4px] bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
                           {item.shortcut}
                         </kbd>
                       )}

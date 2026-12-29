@@ -65,7 +65,7 @@ export function WelcomePrompts({
                 <span>{item.title}</span>
               </div>
               {item.tag && (
-                <span className="rounded-[5px] bg-fill px-1.5 py-0.5 text-[10.5px] text-fg-muted">
+                <span className="rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted">
                   {item.tag}
                 </span>
               )}

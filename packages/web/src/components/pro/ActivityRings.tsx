@@ -63,7 +63,7 @@ export function ActivityRings({ title, score, subtitle, rings, className }: Acti
           <span className="w-num text-[18px] font-medium leading-none tracking-[-0.03em] text-fg">
             {score}
           </span>
-          {subtitle && <span className="mt-1 text-[10px] text-fg-muted">{subtitle}</span>}
+          {subtitle && <span className="mt-1 text-[11px] text-fg-muted">{subtitle}</span>}
         </div>
       </div>
 

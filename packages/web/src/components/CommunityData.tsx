@@ -222,7 +222,7 @@ export function DonutChartCard({
                   {centerValue}
                 </span>
               )}
-              {centerLabel && <span className="text-[10.5px] text-fg-muted">{centerLabel}</span>}
+              {centerLabel && <span className="text-[11px] text-fg-muted">{centerLabel}</span>}
             </div>
           )}
         </div>

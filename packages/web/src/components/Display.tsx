@@ -55,7 +55,7 @@ export function Avatar({ name, src, size = "md", tone = "neutral", status, class
         color={heroColorMap[tone]}
         variant="soft"
         className={cn(
-          size === "xs" && "size-6 text-[10.5px]",
+          size === "xs" && "size-6 text-[11px]",
           size === "sm" && "size-8 text-[12px]"
         )}
       >

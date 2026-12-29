@@ -52,7 +52,7 @@ export function CapsuleNavbar({
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ fontSize: 14, fontWeight: 500, color: colors.fg }}>{title}</Text>
-          {subtitle && <Text style={{ fontSize: 10.5, color: colors.fgMuted }}>{subtitle}</Text>}
+          {subtitle && <Text style={{ fontSize: 11, color: colors.fgMuted }}>{subtitle}</Text>}
         </View>
       </View>
 
@@ -250,7 +250,7 @@ export function GridMenu({ items, columns = 4 }: GridMenuProps) {
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 9.5, fontWeight: 600, color: colors.accentFg }}>
+              <Text style={{ fontSize: 11, fontWeight: 600, color: colors.accentFg }}>
                 {item.badge}
               </Text>
             </View>
@@ -447,7 +447,7 @@ export function SkuActionBar({
                 paddingRight: 4,
               }}
             >
-              <Text style={{ fontSize: 9.5, fontWeight: 600, color: colors.accentFg }}>
+              <Text style={{ fontSize: 11, fontWeight: 600, color: colors.accentFg }}>
                 {cartCount}
               </Text>
             </View>
@@ -682,7 +682,7 @@ export function MiniTabBar({ items, activeId, onChange }: MiniTabBarProps) {
             <View style={{ color: active ? colors.accent : colors.fgMuted }}>{item.icon}</View>
             <Text
               style={{
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: active ? 500 : 400,
                 color: active ? colors.accent : colors.fgMuted,
               }}
@@ -705,7 +705,7 @@ export function MiniTabBar({ items, activeId, onChange }: MiniTabBarProps) {
                   paddingRight: 4,
                 }}
               >
-                <Text style={{ fontSize: 9.5, fontWeight: 600, color: colors.accentFg }}>
+                <Text style={{ fontSize: 11, fontWeight: 600, color: colors.accentFg }}>
                   {item.badge}
                 </Text>
               </View>

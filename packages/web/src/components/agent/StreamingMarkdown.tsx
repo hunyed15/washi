@@ -95,7 +95,7 @@ function MermaidDiagramBlock({ code }: { code: string }) {
           <CodeFork className="size-3.5 text-accent" />
           Mermaid 流程图
         </span>
-        <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[10.5px] text-fg-muted">
+        <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
           {svg ? "svg" : "diagram"}
         </span>
       </div>
@@ -227,7 +227,7 @@ export function StreamingMarkdown({
                 onCitationClick?.(src, num);
               }
             }}
-            className="w-num mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-[4px] bg-accent-soft px-1 align-baseline font-mono text-[10.5px] font-medium text-accent-soft-fg transition-colors hover:bg-accent hover:text-accent-fg"
+            className="w-num mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-[4px] bg-accent-soft px-1 align-baseline font-mono text-[11px] font-medium text-accent-soft-fg transition-colors hover:bg-accent hover:text-accent-fg"
           >
             {num}
           </button>

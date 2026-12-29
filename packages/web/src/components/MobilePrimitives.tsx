@@ -46,7 +46,7 @@ export function BottomTabBar({
             <span className="[&_svg]:size-4">{item.icon}</span>
             <span>{item.label}</span>
             {item.badge !== undefined && Number(item.badge) > 0 && (
-              <span className="w-num absolute top-0.5 right-1/4 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9.5px] font-medium text-accent-fg">
+              <span className="w-num absolute top-0.5 right-1/4 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-[15px] font-medium text-accent-fg">
                 {item.badge}
               </span>
             )}

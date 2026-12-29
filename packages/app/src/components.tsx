@@ -85,7 +85,7 @@ export function MobileShell({
               {title}
             </Text>
             {subtitle && (
-              <Text numberOfLines={1} style={{ fontSize: 10.5, color: colors.fgMuted }}>
+              <Text numberOfLines={1} style={{ fontSize: 11, color: colors.fgMuted }}>
                 {subtitle}
               </Text>
             )}
@@ -559,7 +559,7 @@ export function BottomTabBar({ items, activeId, onChange }: BottomTabBarProps) {
                   paddingRight: 4,
                 }}
               >
-                <Text style={{ fontSize: 9.5, fontWeight: 600, color: colors.accentFg }}>
+                <Text style={{ fontSize: 11, fontWeight: 600, color: colors.accentFg }}>
                   {item.badge}
                 </Text>
               </View>

@@ -100,7 +100,7 @@ export function CommandMenu({
           aria-label={placeholder}
           className="w-full bg-transparent text-[13px] text-fg placeholder:text-fg-muted focus:outline-none"
         />
-        <kbd className="rounded-[4px] border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10.5px] text-fg-muted">
+        <kbd className="rounded-[4px] border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
           ESC
         </kbd>
       </div>
@@ -156,7 +156,7 @@ export function CommandMenu({
                         {item.shortcut.map((k, ki) => (
                           <kbd
                             key={`${k}-${ki}`}
-                            className="inline-flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-surface px-1 font-mono text-[10.5px] text-fg-muted shadow-paper"
+                            className="inline-flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-surface px-1 font-mono text-[11px] text-fg-muted shadow-paper"
                           >
                             {k}
                           </kbd>

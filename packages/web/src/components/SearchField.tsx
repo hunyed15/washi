@@ -75,7 +75,7 @@ export function SearchField({
           className="text-[13.5px] py-1"
         />
         {shortcut && !value && (
-          <Kbd className="mr-1 hidden rounded-[5px] bg-fill px-1.5 py-0.5 text-[10px] text-fg-muted sm:inline-flex">
+          <Kbd className="mr-1 hidden rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted sm:inline-flex">
             {shortcut}
           </Kbd>
         )}

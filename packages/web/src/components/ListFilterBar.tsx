@@ -82,7 +82,7 @@ export function ListFilterBar({
                 >
                   <span>{expanded ? "收起筛选" : "高级筛选"}</span>
                   {advancedCount !== undefined && advancedCount > 0 && (
-                    <span className="w-num rounded-full bg-accent px-1.5 py-0.5 text-[10.5px] leading-none text-accent-fg">
+                    <span className="w-num rounded-full bg-accent px-1.5 py-0.5 text-[11px] leading-none text-accent-fg">
                       {advancedCount}
                     </span>
                   )}

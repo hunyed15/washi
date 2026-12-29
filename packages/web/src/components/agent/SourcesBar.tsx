@@ -34,7 +34,7 @@ export function SourcesBar({ sources, className }: SourcesBarProps) {
             <span
               key={s.id}
               className={cn(
-                "flex size-5 items-center justify-center rounded-full text-[10px] font-medium ring-2 ring-canvas",
+                "flex size-5 items-center justify-center rounded-full text-[11px] font-medium ring-2 ring-canvas",
                 badgeTone[s.tone ?? "neutral"]
               )}
             >

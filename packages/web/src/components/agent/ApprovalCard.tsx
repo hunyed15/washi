@@ -160,7 +160,7 @@ export function ApprovalCard({
                     )}
                   </div>
                 </div>
-                <kbd className="w-num hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-surface px-1.5 font-mono text-[10.5px] text-fg-muted shadow-paper sm:inline-flex">
+                <kbd className="w-num hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-surface px-1.5 font-mono text-[11px] text-fg-muted shadow-paper sm:inline-flex">
                   {idx + 1}
                 </kbd>
               </button>

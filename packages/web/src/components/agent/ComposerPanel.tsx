@@ -539,7 +539,7 @@ export function ComposerPanel({
                           <div className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
                             <span className="truncate">{m.name}</span>
                             {m.badge && (
-                              <span className="rounded-[6px] bg-fill px-1.5 py-0.5 text-[10.5px] text-fg-secondary">
+                              <span className="rounded-[6px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-secondary">
                                 {m.badge}
                               </span>
                             )}

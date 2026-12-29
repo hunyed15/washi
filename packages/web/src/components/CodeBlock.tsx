@@ -197,7 +197,7 @@ export function CodeBlock({
         <div className="flex items-center gap-2 text-[12px]">
           <Code className="size-3.5 text-fg-muted" />
           {filename && <span className="font-mono font-medium text-fg">{filename}</span>}
-          <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[10.5px] text-fg-muted">
+          <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
             {language}
           </span>
         </div>

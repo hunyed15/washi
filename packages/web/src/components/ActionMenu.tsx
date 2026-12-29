@@ -82,7 +82,7 @@ export function ActionMenu({
                     )}
                   </div>
                   {item.shortcut && (
-                    <Kbd className="ml-auto rounded-[5px] bg-fill px-1.5 py-0.5 text-[10.5px] text-fg-muted">
+                    <Kbd className="ml-auto rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted">
                       {item.shortcut}
                     </Kbd>
                   )}
