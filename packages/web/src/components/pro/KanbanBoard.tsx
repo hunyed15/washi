@@ -93,7 +93,7 @@ function SortableTaskCard({
         onClick={() => onTaskClick?.(task.id, columnId)}
         className="w-full cursor-pointer text-left"
       >
-        <div className="text-[13px] font-medium leading-[19px] text-fg group-hover:text-accent">
+        <div className="text-[13px] font-medium leading-[19px] text-fg group-hover:text-accent-soft-fg">
           {task.title}
         </div>
         {task.description && (

@@ -4,7 +4,6 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRotateLeft,
   Check,
-  ChevronDown,
   ChevronRight,
   CircleExclamation,
   CloudArrowUpIn,
@@ -373,11 +372,12 @@ export function TreeView({
                 onClick={() => toggle(node.id)}
                 className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill-hover hover:text-fg"
               >
-                {isOpen ? (
-                  <ChevronDown className="size-3.5" />
-                ) : (
-                  <ChevronRight className="size-3.5" />
-                )}
+                <ChevronRight
+                  className={cn(
+                    "size-3.5 transition-transform duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)] motion-reduce:transition-none",
+                    isOpen && "rotate-90"
+                  )}
+                />
               </button>
             ) : (
               <span className="size-5 shrink-0" />
@@ -403,8 +403,8 @@ export function TreeView({
                     : "border-accent bg-accent text-accent-fg"
                 )}
               >
-                {checkState === "checked" && <Check className="size-3" />}
-                {checkState === "indeterminate" && <Minus className="size-3" />}
+                {checkState === "checked" && <Check className="w-check-pop size-3" />}
+                {checkState === "indeterminate" && <Minus className="w-check-pop size-3" />}
               </button>
             )}
 
@@ -465,8 +465,8 @@ export function TreeView({
       <div aria-busy="true" aria-label="加载目录中" className={cn("flex flex-col gap-1.5 py-1", className)}>
         {[0, 14, 28, 28, 14].map((indent, i) => (
           <div key={i} style={{ paddingLeft: `${indent + 8}px` }} className="flex h-7 items-center gap-2 pr-3">
-            <span className="size-3.5 shrink-0 rounded bg-fill" />
-            <span className={cn("h-3 rounded bg-fill", i % 2 === 0 ? "w-28" : "w-20")} />
+            <span className="w-skeleton size-3.5 shrink-0 rounded" />
+            <span className={cn("w-skeleton h-3 rounded", i % 2 === 0 ? "w-28" : "w-20")} />
           </div>
         ))}
       </div>
@@ -745,7 +745,7 @@ export function ChartCard<T extends string = string>({
           {metric && (
             <div className="mt-2 flex items-center gap-2">
               {loading ? (
-                <span className="inline-block h-6 w-24 rounded-[6px] bg-fill" aria-busy="true" />
+                <span className="w-skeleton inline-block h-6 w-24 rounded-[6px]" aria-busy="true" />
               ) : (
                 <>
                   <span className="w-num text-[24px] leading-none font-medium tracking-[-0.024em] text-fg">
@@ -776,7 +776,7 @@ export function ChartCard<T extends string = string>({
               <span
                 key={i}
                 style={{ height: `${pct}%` }}
-                className="flex-1 rounded-t-[5px] bg-fill"
+                className="w-skeleton flex-1 rounded-t-[5px]"
               />
             ))}
           </div>

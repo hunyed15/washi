@@ -383,12 +383,12 @@ export function DataTable<T>({
                   <tr key={`sk-${sIdx}`} className="bg-surface" aria-busy="true">
                     {renderSubRow && (
                       <td className={cn("w-9 px-2 py-3", sIdx > 0 && "border-t border-separator")}>
-                        <span className="block size-4 rounded bg-fill" />
+                        <span className="w-skeleton block size-4 rounded" />
                       </td>
                     )}
                     {selectable && (
                       <td className={cn("w-10 px-3.5 py-3", sIdx > 0 && "border-t border-separator")}>
-                        <span className="block size-4 rounded bg-fill" />
+                        <span className="w-skeleton block size-4 rounded" />
                       </td>
                     )}
                     {visibleLeafCols.map((col, cIdx) => (
@@ -398,7 +398,7 @@ export function DataTable<T>({
                       >
                         <span
                           className={cn(
-                            "block h-3.5 rounded-[5px] bg-fill",
+                            "w-skeleton block h-3.5 rounded-[5px]",
                             cIdx === 0 ? "w-3/4" : cIdx % 2 === 0 ? "w-1/2" : "w-2/3"
                           )}
                         />
@@ -557,7 +557,7 @@ export function DataTable<T>({
                                 setQuery("");
                                 setPageIndex(0);
                               }}
-                              className="cursor-pointer rounded-[7px] px-2.5 py-1 text-[12px] font-medium text-accent transition-colors hover:bg-accent-soft"
+                              className="cursor-pointer rounded-[7px] px-2.5 py-1 text-[12px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
                             >
                               清空搜索条件
                             </button>

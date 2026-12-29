@@ -336,7 +336,7 @@ export function ComposerPanel({
                   idx === menuIndex ? "bg-fill" : "hover:bg-fill"
                 )}
               >
-                <span className="font-mono font-medium text-accent">{c.command}</span>
+                <span className="font-mono font-medium text-accent-soft-fg">{c.command}</span>
                 <span className="truncate text-[11px] text-fg-muted">{c.description}</span>
               </button>
             ))

@@ -66,7 +66,7 @@ export function Button({
       size={heroSize}
       isIconOnly={onlyIcon}
       className={cn(
-        "w-touch-target rounded-[8px] font-medium active:translate-y-[0.5px]",
+        "w-touch-target rounded-[8px] font-medium transition-[background-color,box-shadow,border-color,color,transform] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)] active:translate-y-[0.5px] motion-reduce:active:translate-y-0",
         variant === "primary" && "w-btn-primary",
         variant === "ink" && "w-btn-ink",
         variant === "secondary" && "w-btn-secondary",

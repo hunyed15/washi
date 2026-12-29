@@ -41,6 +41,7 @@ export function FloatingPortal({
     bottom?: number;
     left: number;
     width?: number;
+    side: "top" | "bottom";
   } | null>(null);
 
   const compute = () => {
@@ -67,12 +68,14 @@ export function FloatingPortal({
         bottom: Math.max(8, vh - rect.top + offset),
         left,
         width: matchWidth ? rect.width : undefined,
+        side: "top",
       });
     } else {
       setCoords({
         top: Math.max(8, rect.bottom + offset),
         left,
         width: matchWidth ? rect.width : undefined,
+        side: "bottom",
       });
     }
   };
@@ -120,6 +123,7 @@ export function FloatingPortal({
       role={role}
       aria-label={ariaLabel}
       aria-multiselectable={ariaMulti}
+      data-side={coords?.side ?? "bottom"}
       style={{
         position: "fixed",
         zIndex: 60,
@@ -129,7 +133,7 @@ export function FloatingPortal({
         width: coords?.width,
         minWidth: !matchWidth ? minWidth : undefined,
       }}
-      className={cn("w-overlay rounded-[12px]", className)}
+      className={cn("w-overlay w-popover-enter rounded-[12px]", className)}
     >
       {children}
     </div>,

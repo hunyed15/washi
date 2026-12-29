@@ -101,6 +101,10 @@
     outline: 2px solid var(--w-focus);
     outline-offset: 2px;
   }
+
+  a {
+    text-underline-offset: 3px;
+  }
 }
 
 .w-num {
@@ -112,6 +116,90 @@
   background-color: var(--w-surface);
   border: 1px solid var(--w-border);
   box-shadow: var(--w-shadow-paper);
+}
+
+[data-theme="dark"] .w-specimen-sheet {
+  border-color: var(--w-border);
+  box-shadow: var(--w-shadow-paper);
+}
+
+/* Tactile micro-motion primitives (Impeccable animate.md: exponential ease-out, zero bounce) */
+@keyframes w-popover-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes w-popover-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes w-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes w-skeleton-sweep {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.w-popover-enter {
+  transform-origin: top center;
+  animation: w-popover-in-down 160ms var(--w-ease-out) both;
+}
+
+.w-popover-enter[data-side="top"] {
+  transform-origin: bottom center;
+  animation: w-popover-in-up 160ms var(--w-ease-out) both;
+}
+
+.w-check-pop {
+  animation: w-check-pop 140ms var(--w-ease-out) both;
+}
+
+/* Truthful low-contrast skeleton surface (calm sweep, never harsh flash) */
+.w-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--fill) 25%,
+    color-mix(in srgb, var(--fill) 55%, var(--w-surface)) 50%,
+    var(--fill) 75%
+  );
+  background-size: 220% 100%;
+  animation: w-skeleton-sweep 1.5s linear infinite;
+}
+
+/* Child-only optical arrow nudge: parent button stays rock-steady while trailing icon glides 2px */
+.w-nudge-arrow {
+  transition: transform var(--w-dur-fast) var(--w-ease-out);
+}
+
+button:hover > .w-nudge-arrow,
+a:hover > .w-nudge-arrow {
+  transform: translateX(2px);
 }
 
 .w-segment [data-slot="tabs-list-container"],
@@ -451,11 +539,15 @@
 .w-collapse {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--w-dur-base) var(--w-ease-out);
+  opacity: 0;
+  transition:
+    grid-template-rows var(--w-dur-base) var(--w-ease-out),
+    opacity var(--w-dur-fast) var(--w-ease-out);
 }
 
 .w-collapse[data-open="true"] {
   grid-template-rows: 1fr;
+  opacity: 1;
 }
 
 .w-collapse > div {
@@ -693,8 +785,25 @@
   .w-shimmer-text,
   .w-iris-orb--active,
   .w-marquee-track,
-  .w-wave-bar {
+  .w-wave-bar,
+  .w-popover-enter,
+  .w-popover-enter[data-side="top"],
+  .w-check-pop,
+  .w-skeleton {
     animation: none;
+  }
+
+  .w-skeleton {
+    background: var(--fill);
+  }
+
+  .w-nudge-arrow {
+    transition: none;
+  }
+
+  button:hover > .w-nudge-arrow,
+  a:hover > .w-nudge-arrow {
+    transform: none;
   }
 
   .w-shimmer-text {

@@ -632,7 +632,7 @@ export function AnnouncementBar({
         <button
           type="button"
           onClick={onAction}
-          className="cursor-pointer font-medium text-accent hover:underline"
+          className="cursor-pointer font-medium text-accent-soft-fg hover:underline"
         >
           {actionLabel} →
         </button>

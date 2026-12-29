@@ -133,8 +133,8 @@ export const color: { light: Theme; dark: Theme } = {
     warning: "#F59342",
     warningSoft: "rgba(245, 147, 66, 0.14)",
     warningFg: "#FAC08B",
-    danger: "#F06470",
-    dangerSoft: "rgba(240, 100, 112, 0.15)",
+    danger: "#D92D3E",
+    dangerSoft: "rgba(217, 45, 62, 0.16)",
     dangerFg: "#FCA5AD",
     focus: "#407AFF",
     bubble: p.ink[800],
@@ -195,20 +195,22 @@ export const shadow = {
     thumb: "0 0 0 1px rgba(17, 18, 20, 0.06), 0 1px 2px 0 rgba(17, 18, 20, 0.06)",
   },
   dark: {
-    paper: "0 0 0 1px rgba(255, 255, 255, 0.085), 0 1px 2px 0 rgba(0, 0, 0, 0.4)",
-    field: "0 0 0 1px rgba(255, 255, 255, 0.12)",
-    raised: "0 0 0 1px rgba(255, 255, 255, 0.11), 0 8px 22px -4px rgba(0, 0, 0, 0.48)",
-    studio: "0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 26px -6px rgba(0, 0, 0, 0.52)",
-    glass: "0 0 0 1px rgba(255, 255, 255, 0.1), 0 6px 20px -4px rgba(0, 0, 0, 0.48)",
-    overlay: "0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 40px -8px rgba(0, 0, 0, 0.65)",
-    thumb: "0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 2px 0 rgba(0, 0, 0, 0.4)",
+    /** Anodized dark-mode rim-light: crisp 1px top catchlight + subtle border + deep grounding */
+    paper: "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.45)",
+    field: "inset 0 1px 2px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.11)",
+    raised: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 26px -6px rgba(0, 0, 0, 0.56)",
+    studio: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 14px 32px -8px rgba(0, 0, 0, 0.6)",
+    glass: "inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.09), 0 6px 20px -4px rgba(0, 0, 0, 0.5)",
+    overlay: "inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 20px 44px -10px rgba(0, 0, 0, 0.72)",
+    thumb: "inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.45)",
   },
 };
 
 export const motion = {
-  duration: { instant: 80, fast: 150, base: 240, slow: 360, stream: 1600 },
+  duration: { instant: 100, fast: 150, base: 220, slow: 320, stream: 1600 },
   ease: {
-    out: "cubic-bezier(0.32, 0.72, 0, 1)",
+    /** Exponential ease-out for confident, crisp arrivals (Impeccable timing discipline) */
+    out: "cubic-bezier(0.16, 1, 0.3, 1)",
     inOut: "cubic-bezier(0.65, 0, 0.35, 1)",
     spring: { stiffness: 420, damping: 34, mass: 0.9 },
   },

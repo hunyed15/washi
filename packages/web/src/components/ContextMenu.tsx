@@ -107,7 +107,7 @@ export function ContextMenu({ sections, onAction, children, className }: Context
             role="menu"
             aria-label="上下文菜单"
             style={{ position: "fixed", top: pos.y, left: pos.x, zIndex: 70 }}
-            className="w-overlay w-56 rounded-[12px] p-1.5"
+            className="w-overlay w-popover-enter w-56 rounded-[12px] p-1.5"
           >
             {sections.map((sec, sIdx) => (
               <div

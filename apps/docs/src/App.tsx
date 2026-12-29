@@ -114,6 +114,8 @@ export function App() {
 
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
+      const qt = new URLSearchParams(window.location.search).get("theme");
+      if (qt === "light" || qt === "dark") return qt;
       return (localStorage.getItem("washi-theme") as ThemeMode) || "light";
     } catch {
       return "light";
@@ -121,6 +123,8 @@ export function App() {
   });
   const [density, setDensity] = useState<DensityMode>(() => {
     try {
+      const qd = new URLSearchParams(window.location.search).get("density");
+      if (qd === "comfortable" || qd === "compact") return qd;
       return (localStorage.getItem("washi-density") as DensityMode) || "comfortable";
     } catch {
       return "comfortable";

@@ -53,7 +53,7 @@ function themeBlock(mode: "light" | "dark") {
     border: c.border,
     separator: c.separator,
     focus: c.focus,
-    link: c.accent,
+    link: c.accentSoftFg,
     fill:
       mode === "light"
         ? "color-mix(in oklab, var(--foreground) 4.5%, transparent)"
@@ -456,15 +456,20 @@ body {
   color: var(--w-fg);
 }
 
-/* Buttons: 8px geometry + Whisper-Tactile 1px top catchlight */
+/* Buttons: 8px geometry + Whisper-Tactile 1px top catchlight (exponential ease-out) */
 .el-button {
   border-radius: var(--w-radius-sm, 8px);
   font-weight: 500;
   transition:
-    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 100ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.el-button:active:not(.is-disabled) {
+  transform: translateY(0.5px);
 }
 
 .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {

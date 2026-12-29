@@ -207,7 +207,7 @@ export function StreamingMarkdown({
             href={safeUrl}
             target={safeUrl.startsWith("http") ? "_blank" : undefined}
             rel={safeUrl.startsWith("http") ? "noopener noreferrer" : undefined}
-            className="font-medium text-accent underline underline-offset-2 hover:text-accent-hover"
+            className="font-medium text-accent-soft-fg underline underline-offset-2 hover:text-accent"
           >
             {linkMatch[1]}
           </a>

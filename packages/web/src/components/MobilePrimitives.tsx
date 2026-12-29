@@ -40,7 +40,7 @@ export function BottomTabBar({
             onClick={() => onChange(item.id)}
             className={cn(
               "w-touch-target relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[8px] py-1 text-[11px] transition-colors",
-              active ? "font-medium text-accent" : "text-fg-muted hover:text-fg"
+              active ? "font-medium text-accent-soft-fg" : "text-fg-muted hover:text-fg"
             )}
           >
             <span className="[&_svg]:size-4">{item.icon}</span>

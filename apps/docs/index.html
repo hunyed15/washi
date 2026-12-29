@@ -11,9 +11,12 @@
     />
     <script>
       try {
-        const t = localStorage.getItem("washi-theme");
+        const params = new URLSearchParams(location.search);
+        const qt = params.get("theme");
+        const t = qt || localStorage.getItem("washi-theme");
         if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-        const d = localStorage.getItem("washi-density");
+        const qd = params.get("density");
+        const d = qd || localStorage.getItem("washi-density");
         if (d === "comfortable" || d === "compact") document.documentElement.dataset.density = d;
       } catch {}
     </script>

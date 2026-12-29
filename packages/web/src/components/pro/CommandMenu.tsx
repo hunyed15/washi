@@ -170,7 +170,18 @@ export function CommandMenu({
           </div>
         ))}
         {grouped.length === 0 && (
-          <div className="py-6 text-center text-[12.5px] text-fg-muted">没有匹配的命令</div>
+          <div className="flex flex-col items-center gap-1.5 py-6 text-center text-[12.5px] text-fg-muted">
+            <span>{query.trim() ? `未找到匹配「${query.trim()}」的命令` : "没有匹配的命令"}</span>
+            {query.trim() && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
+              >
+                清空搜索词
+              </button>
+            )}
+          </div>
         )}
       </div>
 

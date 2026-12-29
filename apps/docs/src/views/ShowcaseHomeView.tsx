@@ -242,7 +242,7 @@ export function ShowcaseHomeView({
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Button variant="primary" size="md" onPress={() => onOpenComponents()}>
                 <span>浏览 50 组组件</span>
-                <ArrowRight className="size-4" />
+                <ArrowRight className="w-nudge-arrow size-4" />
               </Button>
               <Button variant="secondary" size="md" onPress={onOpenTemplates}>
                 <span>查看 54 套模板</span>
@@ -303,10 +303,10 @@ export function ShowcaseHomeView({
             <button
               type="button"
               onClick={() => onOpenComponents("button")}
-              className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium text-accent hover:underline"
+              className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium text-accent-soft-fg hover:underline"
             >
               <span>全部基础控件</span>
-              <ArrowRight className="size-3.5" />
+              <ArrowRight className="w-nudge-arrow size-3.5" />
             </button>
           </div>
 
@@ -384,7 +384,7 @@ export function ShowcaseHomeView({
                 <button
                   type="button"
                   onClick={() => onOpenComponents("tree-chart")}
-                  className="cursor-pointer text-[12px] font-medium text-accent hover:underline"
+                  className="cursor-pointer text-[12px] font-medium text-accent-soft-fg hover:underline"
                 >
                   文档
                 </button>
@@ -508,7 +508,7 @@ export function ShowcaseHomeView({
             <div className="flex flex-col gap-4 lg:col-span-5">
               {activePlatform === "pc" && (
                 <>
-                  <span className="font-mono text-[12px] text-accent">@washi/pc</span>
+                  <span className="font-mono text-[12px] text-accent-soft-fg">@washi/pc</span>
                   <h3 className="text-[16px] font-semibold text-fg">Tauri / Electron 桌面工作台</h3>
                   <p className="text-[13.5px] leading-[22px] text-fg-secondary">
                     无边框拖拽标题栏、左侧活动栏、指针可调分栏、右键上下文菜单与紧凑密度。拖拽右侧分隔线可直接体验。
@@ -517,7 +517,7 @@ export function ShowcaseHomeView({
               )}
               {activePlatform === "app" && (
                 <>
-                  <span className="font-mono text-[12px] text-accent">@washi/app</span>
+                  <span className="font-mono text-[12px] text-accent-soft-fg">@washi/app</span>
                   <h3 className="text-[16px] font-semibold text-fg">零 DOM 移动原生原语层</h3>
                   <p className="text-[13.5px] leading-[22px] text-fg-secondary">
                     通过 WashiAppProvider 注入 React Native 原语，CI 门禁隔离 react-dom 与 Web 样式，触屏最小热区 44px。
@@ -526,7 +526,7 @@ export function ShowcaseHomeView({
               )}
               {activePlatform === "mini" && (
                 <>
-                  <span className="font-mono text-[12px] text-accent">@washi/mini-app</span>
+                  <span className="font-mono text-[12px] text-accent-soft-fg">@washi/mini-app</span>
                   <h3 className="text-[16px] font-semibold text-fg">Taro 4 与纯 WXSS 小程序套件</h3>
                   <p className="text-[13.5px] leading-[22px] text-fg-secondary">
                     同步导出 tokens.wxss 与 mini-app.wxss，内置胶囊导航、公告条、ISO 二维码核销卡与 SKU 结算条。
@@ -548,7 +548,7 @@ export function ShowcaseHomeView({
                   }
                 >
                   <span>查看模组文档</span>
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight className="w-nudge-arrow size-3.5" />
                 </Button>
                 <Button variant="ghost" size="sm" onPress={onOpenTemplates}>
                   <span>对应模板</span>
@@ -581,7 +581,7 @@ export function ShowcaseHomeView({
                         <div className="flex flex-col gap-1.5 text-[12px] text-fg-secondary">
                           <div className="font-medium text-fg">packages/</div>
                           <div className="pl-2 font-mono text-[11.5px]">tokens / core</div>
-                          <div className="pl-2 font-mono text-[11.5px] text-accent">web / pc</div>
+                          <div className="pl-2 font-mono text-[11.5px] text-accent-soft-fg">web / pc</div>
                           <div className="pl-2 font-mono text-[11.5px]">app / mini-app</div>
                         </div>
                       }
@@ -658,10 +658,10 @@ export function ShowcaseHomeView({
                 <button
                   type="button"
                   onClick={onOpenAiTooling}
-                  className="inline-flex cursor-pointer items-center gap-1 text-[12.5px] font-medium text-accent hover:underline"
+                  className="inline-flex cursor-pointer items-center gap-1 text-[12.5px] font-medium text-accent-soft-fg hover:underline"
                 >
                   <span>接入文档</span>
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight className="w-nudge-arrow size-3.5" />
                 </button>
               )}
             </div>
