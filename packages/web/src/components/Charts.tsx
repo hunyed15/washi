@@ -18,6 +18,7 @@ import {
 import { cn } from "../utils";
 import { ChartCard } from "./EnterpriseWidgets";
 import type { SegmentOption } from "./Segment";
+import { useWashi } from "./WashiProvider";
 
 const CHART_PALETTE = [
   "var(--w-chart-1)",
@@ -55,11 +56,26 @@ export interface BaseChartCardProps<TPeriod extends string = string> {
   indexKey: string;
   series: ChartSeriesSpec[];
   height?: number;
+  /** Optional custom formatter for Y-axis ticks & tooltip values */
+  valueFormatter?: (value: number) => string;
+  /** Empty state message shown when data array is empty */
+  emptyText?: string;
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
   footer?: ReactNode;
   className?: string;
+}
+
+function ChartEmpty({ height, text }: { height: number; text: string }) {
+  return (
+    <div
+      style={{ height }}
+      className="flex w-full items-center justify-center rounded-[10px] border border-dashed border-separator text-[12.5px] text-fg-muted"
+    >
+      {text}
+    </div>
+  );
 }
 
 function SeriesLegend({ series }: { series: ChartSeriesSpec[] }) {
@@ -89,17 +105,23 @@ export function AreaChartCard<TPeriod extends string = string>({
   indexKey,
   series,
   height = 200,
+  valueFormatter,
+  emptyText,
   stacked = false,
   ...cardProps
 }: AreaChartCardProps<TPeriod>) {
+  const { messages } = useWashi();
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   return (
     <ChartCard {...cardProps}>
       <SeriesLegend series={series} />
+      {data.length === 0 ? (
+        <ChartEmpty height={height} text={emptyText ?? messages.emptyData} />
+      ) : (
       <div style={{ height }} className="w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
+          <AreaChart data={data} margin={{ top: 6, right: 8, left: 4, bottom: 0 }}>
             <defs>
               {series.map((s, idx) => {
                 const col = CHART_PALETTE[(s.colorIndex ?? idx) % CHART_PALETTE.length];
@@ -113,8 +135,17 @@ export function AreaChartCard<TPeriod extends string = string>({
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--w-separator)" vertical={false} />
             <XAxis dataKey={indexKey} tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} />
+            <YAxis
+              width={46}
+              tickFormatter={valueFormatter}
+              tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={valueFormatter ? (v) => valueFormatter(Number(v)) : undefined}
+            />
             {series.map((s, idx) => {
               const col = CHART_PALETTE[(s.colorIndex ?? idx) % CHART_PALETTE.length];
               return (
@@ -134,6 +165,7 @@ export function AreaChartCard<TPeriod extends string = string>({
           </AreaChart>
         </ResponsiveContainer>
       </div>
+      )}
     </ChartCard>
   );
 }
@@ -149,19 +181,34 @@ export function BarChartCard<TPeriod extends string = string>({
   indexKey,
   series,
   height = 200,
+  valueFormatter,
+  emptyText,
   stacked = false,
   ...cardProps
 }: BarChartCardProps<TPeriod>) {
+  const { messages } = useWashi();
   return (
     <ChartCard {...cardProps}>
       <SeriesLegend series={series} />
+      {data.length === 0 ? (
+        <ChartEmpty height={height} text={emptyText ?? messages.emptyData} />
+      ) : (
       <div style={{ height }} className="w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
+          <BarChart data={data} margin={{ top: 6, right: 8, left: 4, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--w-separator)" vertical={false} />
             <XAxis dataKey={indexKey} tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} />
+            <YAxis
+              width={46}
+              tickFormatter={valueFormatter}
+              tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={valueFormatter ? (v) => valueFormatter(Number(v)) : undefined}
+            />
             {series.map((s, idx) => {
               const col = CHART_PALETTE[(s.colorIndex ?? idx) % CHART_PALETTE.length];
               return (
@@ -180,6 +227,7 @@ export function BarChartCard<TPeriod extends string = string>({
           </BarChart>
         </ResponsiveContainer>
       </div>
+      )}
     </ChartCard>
   );
 }
@@ -192,18 +240,33 @@ export function LineChartCard<TPeriod extends string = string>({
   indexKey,
   series,
   height = 200,
+  valueFormatter,
+  emptyText,
   ...cardProps
 }: LineChartCardProps<TPeriod>) {
+  const { messages } = useWashi();
   return (
     <ChartCard {...cardProps}>
       <SeriesLegend series={series} />
+      {data.length === 0 ? (
+        <ChartEmpty height={height} text={emptyText ?? messages.emptyData} />
+      ) : (
       <div style={{ height }} className="w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
+          <LineChart data={data} margin={{ top: 6, right: 8, left: 4, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--w-separator)" vertical={false} />
             <XAxis dataKey={indexKey} tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} />
+            <YAxis
+              width={46}
+              tickFormatter={valueFormatter}
+              tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={valueFormatter ? (v) => valueFormatter(Number(v)) : undefined}
+            />
             {series.map((s, idx) => {
               const col = CHART_PALETTE[(s.colorIndex ?? idx) % CHART_PALETTE.length];
               return (
@@ -223,6 +286,7 @@ export function LineChartCard<TPeriod extends string = string>({
           </LineChart>
         </ResponsiveContainer>
       </div>
+      )}
     </ChartCard>
   );
 }
@@ -240,8 +304,11 @@ export function ComboChartCard<TPeriod extends string = string>({
   barSeries,
   lineSeries,
   height = 200,
+  valueFormatter,
+  emptyText,
   ...cardProps
 }: ComboChartCardProps<TPeriod>) {
+  const { messages } = useWashi();
   const barCol = CHART_PALETTE[(barSeries.colorIndex ?? 0) % CHART_PALETTE.length];
   const lineCol = CHART_PALETTE[(lineSeries.colorIndex ?? 1) % CHART_PALETTE.length];
 
@@ -253,13 +320,25 @@ export function ComboChartCard<TPeriod extends string = string>({
           { ...lineSeries, colorIndex: lineSeries.colorIndex ?? 1 },
         ]}
       />
+      {data.length === 0 ? (
+        <ChartEmpty height={height} text={emptyText ?? messages.emptyData} />
+      ) : (
       <div style={{ height }} className="w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
+          <ComposedChart data={data} margin={{ top: 6, right: 8, left: 4, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--w-separator)" vertical={false} />
             <XAxis dataKey={indexKey} tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} />
+            <YAxis
+              width={46}
+              tickFormatter={valueFormatter}
+              tick={{ fontSize: 11, fill: "var(--w-fg-muted)" }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={valueFormatter ? (v) => valueFormatter(Number(v)) : undefined}
+            />
             <Bar
               dataKey={barSeries.key}
               name={barSeries.label}
@@ -280,6 +359,7 @@ export function ComboChartCard<TPeriod extends string = string>({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      )}
     </ChartCard>
   );
 }

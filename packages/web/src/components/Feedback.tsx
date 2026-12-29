@@ -55,6 +55,10 @@ export function ProgressBar({
 
 export interface BadgeAnchorProps {
   count?: number | string;
+  /** Maximum numeric count before displaying `${max}+` (default 99) */
+  max?: number;
+  /** Show badge when numeric count is 0 (default false) */
+  showZero?: boolean;
   dot?: boolean;
   tone?: "accent" | "success" | "warning" | "danger" | "default";
   children: ReactNode;
@@ -63,21 +67,34 @@ export interface BadgeAnchorProps {
 
 export function BadgeAnchor({
   count,
+  max = 99,
+  showZero = false,
   dot = false,
   tone = "accent",
   children,
   className,
 }: BadgeAnchorProps) {
+  const numeric = typeof count === "number" ? count : null;
+  const hidden = !dot && (count === undefined || (numeric !== null && numeric <= 0 && !showZero));
+  const displayValue =
+    dot || hidden
+      ? null
+      : numeric !== null && numeric > max
+        ? `${max}+`
+        : count;
+
   return (
     <Badge.Anchor className={className}>
       {children}
-      <Badge
-        color={tone}
-        size={dot ? "sm" : "md"}
-        className={cn("w-num", dot && "size-2.5 min-w-0 p-0")}
-      >
-        {!dot && count}
-      </Badge>
+      {!hidden && (
+        <Badge
+          color={tone}
+          size={dot ? "sm" : "md"}
+          className={cn("w-num", dot && "size-2.5 min-w-0 p-0")}
+        >
+          {displayValue}
+        </Badge>
+      )}
     </Badge.Anchor>
   );
 }

@@ -380,6 +380,14 @@ function ComposerDemo({ initialStreaming = false }: { initialStreaming?: boolean
         onEffortChange={setEffort}
         permission={perm}
         onPermissionChange={setPerm}
+        mentions={[
+          { id: "m1", label: "checkout.tsx", meta: "src/pages/checkout.tsx" },
+          { id: "m2", label: "Button.tsx", meta: "packages/web/src/components/Button.tsx" },
+        ]}
+        commands={[
+          { id: "c1", command: "review", description: "审查当前差异并检查回归" },
+          { id: "c2", command: "test", description: "生成组件测试用例" },
+        ]}
       />
     </div>
   );

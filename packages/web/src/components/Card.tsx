@@ -26,7 +26,10 @@ function CardRoot({ ref, elevation = "paper", padding = "md", className, childre
       {...props}
       variant={elevation === "muted" ? "secondary" : "default"}
       className={cn(
-        "w-paper rounded-[14px] border-0 gap-3 text-fg transition-[box-shadow,background-color] duration-[var(--w-dur-fast)]",
+        "rounded-[14px] border-0 gap-3 text-fg transition-[box-shadow,background-color] duration-[var(--w-dur-fast)]",
+        elevation === "muted"
+          ? "bg-surface-muted shadow-[0_0_0_1px_var(--w-border)]"
+          : "w-paper",
         elevation === "raised" && "shadow-raised",
         padMap[padding],
         className

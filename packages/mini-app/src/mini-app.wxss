@@ -70,6 +70,32 @@
   padding: 6px 8px;
 }
 
+/* WeChat Mini Program default button reset */
+.washi-mini-page button,
+.washi-mini-navbar button,
+.washi-mini-capsule button,
+.washi-mini-card button,
+.washi-mini-notice button,
+.washi-mini-sku-bar button,
+.washi-mini-tabbar button {
+  margin: 0;
+  padding: 0;
+  line-height: inherit;
+  background-color: transparent;
+  border-radius: 0;
+}
+
+.washi-mini-page button::after,
+.washi-mini-navbar button::after,
+.washi-mini-capsule button::after,
+.washi-mini-card button::after,
+.washi-mini-notice button::after,
+.washi-mini-sku-bar button::after,
+.washi-mini-tabbar button::after,
+.washi-mini-btn::after {
+  border: none;
+}
+
 .washi-mini-btn {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "@gravity-ui/icons";
 import { parseDate, type DateValue } from "@internationalized/date";
 import {
@@ -240,8 +240,10 @@ export interface ComboBoxOption {
 }
 
 export interface ComboBoxProps {
+  name?: string;
   label?: string;
   description?: string;
+  error?: string;
   placeholder?: string;
   options: ComboBoxOption[];
   value?: string;
@@ -249,12 +251,15 @@ export interface ComboBoxProps {
   onChange?: (value: string) => void;
   variant?: "primary" | "secondary";
   disabled?: boolean;
+  readOnly?: boolean;
   className?: string;
 }
 
 export function ComboBox({
+  name,
   label,
   description,
+  error,
   placeholder = "输入关键字检索…",
   options,
   value,
@@ -262,10 +267,12 @@ export function ComboBox({
   onChange,
   variant = "primary",
   disabled = false,
+  readOnly = false,
   className,
 }: ComboBoxProps) {
   return (
     <HeroComboBox
+      name={name}
       selectedKey={value}
       defaultSelectedKey={defaultValue}
       onSelectionChange={(key) => {
@@ -273,6 +280,8 @@ export function ComboBox({
       }}
       variant={variant}
       isDisabled={disabled}
+      isReadOnly={readOnly}
+      isInvalid={Boolean(error)}
       fullWidth
       aria-label={!label ? placeholder : undefined}
       className={cn("flex flex-col gap-1.5", className)}
@@ -288,7 +297,11 @@ export function ComboBox({
         <HeroComboBox.Trigger aria-label="展开列表" />
       </HeroComboBox.InputGroup>
 
-      {description && <Description className="text-[12px] text-fg-muted">{description}</Description>}
+      {error ? (
+        <FieldError className="text-[12px]">{error}</FieldError>
+      ) : (
+        description && <Description className="text-[12px] text-fg-muted">{description}</Description>
+      )}
 
       <HeroComboBox.Popover>
         <ListBox items={options}>
@@ -340,10 +353,16 @@ export function OtpInput({
   className,
 }: OtpInputProps) {
   const half = Math.floor(length / 2);
+  const labelId = useId();
+  const msgId = useId();
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      {label && <span className="text-[13px] font-medium text-fg">{label}</span>}
+      {label && (
+        <label id={labelId} className="text-[13px] font-medium text-fg">
+          {label}
+        </label>
+      )}
 
       <InputOTP
         maxLength={length}
@@ -355,7 +374,9 @@ export function OtpInput({
         variant={variant}
         isDisabled={disabled}
         isInvalid={Boolean(error)}
-        aria-label={label ?? "验证码"}
+        aria-labelledby={label ? labelId : undefined}
+        aria-label={!label ? "验证码" : undefined}
+        aria-describedby={error || description ? msgId : undefined}
       >
         <InputOTP.Group>
           {Array.from({ length: half }, (_, i) => (
@@ -371,9 +392,15 @@ export function OtpInput({
       </InputOTP>
 
       {error ? (
-        <span className="text-[12px] text-danger-fg">{error}</span>
+        <span id={msgId} role="alert" className="text-[12px] text-danger-fg">
+          {error}
+        </span>
       ) : (
-        description && <span className="text-[12px] text-fg-muted">{description}</span>
+        description && (
+          <span id={msgId} className="text-[12px] text-fg-muted">
+            {description}
+          </span>
+        )
       )}
     </div>
   );

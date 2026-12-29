@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Magnifier, Minus, Plus, Xmark } from "@gravity-ui/icons";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Magnifier, Plus, Xmark } from "@gravity-ui/icons";
 import { cn } from "@washi/web";
+
+const dragRegionStyle = { WebkitAppRegion: "drag" } as CSSProperties;
+const noDragRegionStyle = { WebkitAppRegion: "no-drag" } as CSSProperties;
 
 /* ---------- ShortcutBadge ---------- */
 export interface ShortcutBadgeProps {
@@ -56,6 +59,7 @@ export function WindowTitlebar({
   return (
     <header
       data-tauri-drag-region=""
+      style={dragRegionStyle}
       className={cn(
         "flex h-11 w-full items-center justify-between gap-3 border-b border-separator bg-surface px-3.5 select-none",
         className
@@ -63,24 +67,24 @@ export function WindowTitlebar({
     >
       <div className="flex min-w-0 items-center gap-3">
         {platform === "macos" && (
-          <div className="flex items-center gap-1.5">
+          <div style={noDragRegionStyle} className="flex items-center gap-2">
             <button
               type="button"
               aria-label="关闭窗口"
               onClick={onClose}
-              className="size-2.5 cursor-pointer rounded-full bg-danger/85 transition-opacity hover:opacity-100"
+              className="w-focus-ring size-3 cursor-pointer rounded-full bg-danger/90 transition-opacity hover:opacity-100"
             />
             <button
               type="button"
               aria-label="最小化窗口"
               onClick={onMinimize}
-              className="size-2.5 cursor-pointer rounded-full bg-warning/85 transition-opacity hover:opacity-100"
+              className="w-focus-ring size-3 cursor-pointer rounded-full bg-warning/90 transition-opacity hover:opacity-100"
             />
             <button
               type="button"
               aria-label="切换全屏"
               onClick={onMaximize}
-              className="size-2.5 cursor-pointer rounded-full bg-success/85 transition-opacity hover:opacity-100"
+              className="w-focus-ring size-3 cursor-pointer rounded-full bg-success/90 transition-opacity hover:opacity-100"
             />
           </div>
         )}
@@ -97,8 +101,9 @@ export function WindowTitlebar({
       {onSearchClick && (
         <button
           type="button"
+          style={noDragRegionStyle}
           onClick={onSearchClick}
-          className="hidden h-7 w-56 shrink-0 cursor-pointer items-center justify-between rounded-[8px] border border-separator bg-surface-muted/60 px-2.5 text-[12px] text-fg-muted transition-colors hover:bg-fill sm:flex"
+          className="w-focus-ring hidden h-7 w-56 shrink-0 cursor-pointer items-center justify-between rounded-[8px] border border-separator bg-surface-muted/60 px-2.5 text-[12px] text-fg-muted transition-colors hover:bg-fill sm:flex"
         >
           <span className="inline-flex items-center gap-1.5 truncate">
             <Magnifier className="size-3.5 shrink-0" />
@@ -108,33 +113,52 @@ export function WindowTitlebar({
         </button>
       )}
 
-      <div className="flex items-center gap-2">
+      <div style={noDragRegionStyle} className="flex items-center gap-2">
         {rightSlot}
         {platform === "windows" && (
-          <div className="ml-1 flex items-center gap-1 text-fg-muted">
+          <div className="ml-1 flex items-center gap-0.5 text-fg-muted">
             <button
               type="button"
               aria-label="最小化窗口"
               onClick={onMinimize}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] hover:bg-fill"
+              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[5px] hover:bg-fill hover:text-fg"
             >
-              <Minus className="size-3" />
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M1.5 5h7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              </svg>
             </button>
             <button
               type="button"
               aria-label="最大化窗口"
               onClick={onMaximize}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] text-[11px] hover:bg-fill"
+              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[5px] hover:bg-fill hover:text-fg"
             >
-              □
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <rect
+                  x="1.6"
+                  y="1.6"
+                  width="6.8"
+                  height="6.8"
+                  rx="0.9"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                />
+              </svg>
             </button>
             <button
               type="button"
               aria-label="关闭窗口"
               onClick={onClose}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] hover:bg-danger-soft hover:text-danger-fg"
+              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[5px] hover:bg-danger-soft hover:text-danger-fg"
             >
-              <Xmark className="size-3" />
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path
+                  d="M2 2l6 6M8 2l-6 6"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
           </div>
         )}
@@ -186,7 +210,7 @@ export function ActivityRail({
               aria-current={active ? "page" : undefined}
               onClick={() => onChange(item.id)}
               className={cn(
-                "relative flex size-9 cursor-pointer items-center justify-center rounded-[9px] transition-colors [&_svg]:size-4",
+                "w-focus-ring relative flex size-9 cursor-pointer items-center justify-center rounded-[9px] transition-colors [&_svg]:size-4",
                 active
                   ? "bg-accent text-accent-fg shadow-field"
                   : "text-fg-muted hover:bg-fill hover:text-fg"
@@ -233,62 +257,116 @@ export function WorkbenchTabs({
   onNewTab,
   className,
 }: WorkbenchTabsProps) {
+  const tabRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const activeIdx = Math.max(
+    0,
+    tabs.findIndex((t) => t.id === activeId)
+  );
+
+  const focusTab = (idx: number) => {
+    const target = tabs[idx];
+    if (!target) return;
+    onSelect(target.id);
+    tabRefs.current[idx]?.focus();
+  };
+
   return (
     <div
-      role="tablist"
-      aria-label="工作区标签"
       className={cn(
         "flex h-9 w-full items-center gap-1 overflow-x-auto border-b border-separator bg-surface-muted/30 px-2",
         className
       )}
     >
-      {tabs.map((tab) => {
-        const active = tab.id === activeId;
-        return (
-          <div
-            key={tab.id}
-            className={cn(
-              "group flex h-7 max-w-[180px] shrink-0 items-center gap-1.5 rounded-[7px] px-2.5 text-[12px] transition-colors",
-              active
-                ? "bg-surface font-medium text-fg shadow-field"
-                : "text-fg-secondary hover:bg-fill hover:text-fg"
-            )}
-          >
-            <button
-              type="button"
+      <div role="tablist" aria-label="工作区标签" className="flex items-center gap-1">
+        {tabs.map((tab, idx) => {
+          const active = tab.id === activeId;
+          return (
+            <div
+              key={tab.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
               role="tab"
               aria-selected={active}
+              aria-keyshortcuts={onClose ? "Delete" : undefined}
+              tabIndex={idx === activeIdx ? 0 : -1}
               onClick={() => onSelect(tab.id)}
-              className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left"
+              onMouseDown={(e) => {
+                if (e.button === 1 && onClose) {
+                  e.preventDefault();
+                }
+              }}
+              onAuxClick={(e) => {
+                if (e.button === 1 && onClose) {
+                  e.preventDefault();
+                  onClose(tab.id);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (tabs.length === 0) return;
+                if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  focusTab((idx + 1) % tabs.length);
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  focusTab((idx - 1 + tabs.length) % tabs.length);
+                } else if (e.key === "Home") {
+                  e.preventDefault();
+                  focusTab(0);
+                } else if (e.key === "End") {
+                  e.preventDefault();
+                  focusTab(tabs.length - 1);
+                } else if ((e.key === "Delete" || e.key === "Backspace") && onClose) {
+                  e.preventDefault();
+                  onClose(tab.id);
+                } else if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(tab.id);
+                }
+              }}
+              className={cn(
+                "w-focus-ring group flex h-7 max-w-[180px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] px-2.5 text-[12px] select-none transition-colors",
+                active
+                  ? "bg-surface font-medium text-fg shadow-field"
+                  : "text-fg-secondary hover:bg-fill hover:text-fg"
+              )}
             >
               {tab.icon && (
-                <span className="shrink-0 text-fg-muted [&_svg]:size-3.5">{tab.icon}</span>
+                <span aria-hidden="true" className="shrink-0 text-fg-muted [&_svg]:size-3.5">
+                  {tab.icon}
+                </span>
               )}
-              <span className="truncate">{tab.title}</span>
+              <span className="min-w-0 flex-1 truncate">{tab.title}</span>
               {tab.dirty && (
-                <span aria-label="未保存" className="size-1.5 shrink-0 rounded-full bg-accent" />
+                <span
+                  title="未保存"
+                  aria-hidden="true"
+                  className="size-1.5 shrink-0 rounded-full bg-accent"
+                />
               )}
-            </button>
-            {onClose && (
-              <button
-                type="button"
-                aria-label={`关闭 ${tab.title}`}
-                onClick={() => onClose(tab.id)}
-                className="cursor-pointer rounded-[4px] p-0.5 text-fg-muted opacity-70 hover:bg-fill hover:text-fg hover:opacity-100"
-              >
-                <Xmark className="size-3" />
-              </button>
-            )}
-          </div>
-        );
-      })}
+              {onClose && (
+                <span
+                  title={`关闭 ${tab.title}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onClose(tab.id);
+                  }}
+                  className="cursor-pointer rounded-[4px] p-0.5 text-fg-muted opacity-70 hover:bg-fill hover:text-fg hover:opacity-100"
+                >
+                  <Xmark className="size-3" aria-hidden="true" />
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
       {onNewTab && (
         <button
           type="button"
           aria-label="新建标签页"
           onClick={onNewTab}
-          className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-fg-muted hover:bg-fill hover:text-fg"
+          className="w-focus-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-fg-muted hover:bg-fill hover:text-fg"
         >
           <Plus className="size-3.5" />
         </button>
@@ -301,6 +379,7 @@ export function WorkbenchTabs({
 export interface SplitPaneProps {
   left: ReactNode;
   right: ReactNode;
+  orientation?: "horizontal" | "vertical";
   defaultLeftPercent?: number;
   minLeftPercent?: number;
   maxLeftPercent?: number;
@@ -311,6 +390,7 @@ export interface SplitPaneProps {
 export function SplitPane({
   left,
   right,
+  orientation = "horizontal",
   defaultLeftPercent = 34,
   minLeftPercent = 20,
   maxLeftPercent = 70,
@@ -320,39 +400,56 @@ export function SplitPane({
   const [ratio, setRatio] = useState(defaultLeftPercent);
   const [dragging, setDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const isVerticalStack = orientation === "vertical";
 
-  const clamp = (next: number) => Math.max(minLeftPercent, Math.min(maxLeftPercent, next));
+  const clamp = (next: number) => {
+    const bounded = Math.max(minLeftPercent, Math.min(maxLeftPercent, next));
+    return Math.round(bounded * 10) / 10;
+  };
 
   useEffect(() => {
     if (!dragging) return;
     const onMove = (e: PointerEvent) => {
       const rect = containerRef.current?.getBoundingClientRect();
-      if (!rect || rect.width <= 0) return;
-      const pct = clamp(Math.round(((e.clientX - rect.left) / rect.width) * 100));
+      if (!rect) return;
+      const raw = isVerticalStack
+        ? rect.height > 0
+          ? ((e.clientY - rect.top) / rect.height) * 100
+          : ratio
+        : rect.width > 0
+          ? ((e.clientX - rect.left) / rect.width) * 100
+          : ratio;
+      const pct = clamp(raw);
       setRatio(pct);
       onResize?.(pct);
     };
-    const onUp = () => setDragging(false);
+    const onEnd = () => setDragging(false);
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
     return () => {
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
     };
-  }, [dragging, minLeftPercent, maxLeftPercent, onResize]);
+  }, [dragging, isVerticalStack, minLeftPercent, maxLeftPercent, onResize]);
 
   return (
     <div
       ref={containerRef}
       className={cn(
-        "flex min-h-0 w-full flex-col overflow-hidden md:flex-row",
+        "flex min-h-0 w-full overflow-hidden",
+        isVerticalStack ? "flex-col" : "flex-col md:flex-row",
         dragging && "select-none",
         className
       )}
     >
       <div
         style={{ flexBasis: `${ratio}%` }}
-        className="min-w-0 shrink-0 overflow-auto border-b border-separator p-3 md:border-r-0 md:border-b-0"
+        className={cn(
+          "min-h-0 min-w-0 shrink-0 overflow-auto p-3",
+          isVerticalStack ? "border-b border-separator" : "border-b border-separator md:border-r-0 md:border-b-0"
+        )}
       >
         {left}
       </div>
@@ -360,41 +457,71 @@ export function SplitPane({
       <div
         role="separator"
         tabIndex={0}
-        aria-orientation="vertical"
-        aria-label="调整分栏宽度"
+        aria-orientation={isVerticalStack ? "horizontal" : "vertical"}
+        aria-label={isVerticalStack ? "调整分栏高度" : "调整分栏宽度"}
         aria-valuemin={minLeftPercent}
         aria-valuemax={maxLeftPercent}
         aria-valuenow={ratio}
         onPointerDown={(e) => {
           e.preventDefault();
+          try {
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+          } catch {
+            // Synthetic / jsdom events may not have active pointerId
+          }
           setDragging(true);
+        }}
+        onPointerUp={(e) => {
+          try {
+            e.currentTarget.releasePointerCapture?.(e.pointerId);
+          } catch {
+            // Ignore
+          }
         }}
         onDoubleClick={() => {
           setRatio(defaultLeftPercent);
           onResize?.(defaultLeftPercent);
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight") {
+          const decKey = isVerticalStack ? "ArrowUp" : "ArrowLeft";
+          const incKey = isVerticalStack ? "ArrowDown" : "ArrowRight";
+          if (e.key === incKey) {
             e.preventDefault();
             const next = clamp(ratio + 4);
             setRatio(next);
             onResize?.(next);
-          } else if (e.key === "ArrowLeft") {
+          } else if (e.key === decKey) {
             e.preventDefault();
             const next = clamp(ratio - 4);
             setRatio(next);
             onResize?.(next);
+          } else if (e.key === "Home") {
+            e.preventDefault();
+            setRatio(minLeftPercent);
+            onResize?.(minLeftPercent);
+          } else if (e.key === "End") {
+            e.preventDefault();
+            setRatio(maxLeftPercent);
+            onResize?.(maxLeftPercent);
           }
         }}
         className={cn(
-          "hidden w-1.5 shrink-0 cursor-col-resize items-center justify-center border-x border-separator bg-surface-muted/50 transition-colors hover:bg-accent/20 md:flex",
+          "w-focus-ring shrink-0 items-center justify-center bg-surface-muted/50 transition-colors hover:bg-accent/20",
+          isVerticalStack
+            ? "flex h-1.5 w-full cursor-row-resize border-y border-separator"
+            : "hidden w-1.5 cursor-col-resize border-x border-separator md:flex",
           dragging && "bg-accent/30"
         )}
       >
-        <span className="h-6 w-0.5 rounded-full bg-border-strong" />
+        <span
+          className={cn(
+            "rounded-full bg-border-strong",
+            isVerticalStack ? "h-0.5 w-6" : "h-6 w-0.5"
+          )}
+        />
       </div>
 
-      <div className="min-w-0 flex-1 overflow-auto p-3">{right}</div>
+      <div className="min-h-0 min-w-0 flex-1 overflow-auto p-3">{right}</div>
     </div>
   );
 }

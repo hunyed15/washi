@@ -27,6 +27,7 @@ export function CapsuleNavbar({
     <View
       className="washi-mini-navbar"
       style={{
+        display: "flex",
         height: 48,
         width: "100%",
         flexDirection: "row",
@@ -40,18 +41,34 @@ export function CapsuleNavbar({
         paddingRight: 12,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 }}>
+      <View
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+          flex: 1,
+          minWidth: 0,
+        }}
+      >
         {onBack && (
           <Button
             aria-label="返回"
             onClick={onBack}
-            style={{ width: 28, height: 28, borderRadius: radius.full }}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 28,
+              height: 28,
+              borderRadius: radius.full,
+            }}
           >
             <Text style={{ fontSize: 16, color: colors.fgSecondary }}>‹</Text>
           </Button>
         )}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ fontSize: 14, fontWeight: 500, color: colors.fg }}>{title}</Text>
+        <View style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
+          <Text style={{ fontSize: 14, fontWeight: "500", color: colors.fg }}>{title}</Text>
           {subtitle && <Text style={{ fontSize: 11, color: colors.fgMuted }}>{subtitle}</Text>}
         </View>
       </View>
@@ -60,6 +77,7 @@ export function CapsuleNavbar({
       <View
         className="washi-mini-capsule"
         style={{
+          display: "flex",
           height: 28,
           flexDirection: "row",
           alignItems: "center",
@@ -75,18 +93,31 @@ export function CapsuleNavbar({
         <Button
           aria-label="更多 Mini App 选项"
           onClick={onMenuPress}
-          style={{ width: 28, height: 20 }}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 28,
+            height: 20,
+          }}
         >
-          <Text style={{ fontSize: 12, fontWeight: 700, color: colors.fgSecondary }}>•••</Text>
+          <Text style={{ fontSize: 12, fontWeight: "700", color: colors.fgSecondary }}>•••</Text>
         </Button>
         <View style={{ width: 1, height: 14, backgroundColor: colors.separator }} />
         <Button
           aria-label="关闭 Mini App"
           onClick={onClosePress}
-          style={{ width: 28, height: 20 }}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 28,
+            height: 20,
+          }}
         >
           <View
             style={{
+              display: "flex",
               width: 14,
               height: 14,
               borderRadius: radius.full,
@@ -143,6 +174,7 @@ export function NoticeBar({
     <View
       className="washi-mini-notice"
       style={{
+        display: "flex",
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
@@ -155,11 +187,11 @@ export function NoticeBar({
         paddingBottom: 8,
       }}
     >
-      <Text style={{ flex: 1, fontSize: 12, fontWeight: 500, color: toneMap.fg }}>{text}</Text>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Text style={{ flex: 1, fontSize: 12, fontWeight: "500", color: toneMap.fg }}>{text}</Text>
+      <View style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
         {actionLabel && (
           <Button onClick={onAction}>
-            <Text style={{ fontSize: 12, fontWeight: 500, color: toneMap.fg }}>{actionLabel}</Text>
+            <Text style={{ fontSize: 12, fontWeight: "500", color: toneMap.fg }}>{actionLabel}</Text>
           </Button>
         )}
         {closable && (
@@ -195,6 +227,7 @@ export function GridMenu({ items, columns = 4 }: GridMenuProps) {
     <View
       className="washi-mini-card"
       style={{
+        display: "flex",
         flexDirection: "row",
         flexWrap: "wrap",
         borderRadius: radius.xl,
@@ -210,6 +243,9 @@ export function GridMenu({ items, columns = 4 }: GridMenuProps) {
           key={item.id}
           onClick={item.onPress}
           style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             width: itemWidth,
             position: "relative",
             flexDirection: "column",
@@ -221,6 +257,7 @@ export function GridMenu({ items, columns = 4 }: GridMenuProps) {
         >
           <View
             style={{
+              display: "flex",
               width: 40,
               height: 40,
               borderRadius: radius.lg,
@@ -232,11 +269,12 @@ export function GridMenu({ items, columns = 4 }: GridMenuProps) {
           >
             {item.icon}
           </View>
-          <Text style={{ fontSize: 11.5, fontWeight: 500, color: colors.fg }}>{item.label}</Text>
+          <Text style={{ fontSize: 11.5, fontWeight: "500", color: colors.fg }}>{item.label}</Text>
           {item.badge !== undefined && (
             <View
               className="washi-mini-badge"
               style={{
+                display: "flex",
                 position: "absolute",
                 top: 2,
                 right: 6,
@@ -250,7 +288,7 @@ export function GridMenu({ items, columns = 4 }: GridMenuProps) {
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 11, fontWeight: 600, color: colors.accentFg }}>
+              <Text style={{ fontSize: 11, fontWeight: "600", color: colors.accentFg }}>
                 {item.badge}
               </Text>
             </View>
@@ -294,6 +332,7 @@ export function PickupCodeCard({
     >
       <View
         style={{
+          display: "flex",
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -303,12 +342,12 @@ export function PickupCodeCard({
           paddingBottom: 10,
         }}
       >
-        <View>
+        <View style={{ display: "flex", flexDirection: "column" }}>
           <Text style={{ fontSize: 11, color: colors.fgMuted }}>{storeName}</Text>
           <Text
             style={{
               fontSize: 26,
-              fontWeight: 600,
+              fontWeight: "600",
               lineHeight: 1.15,
               color: colors.fg,
               fontVariantNumeric: "tabular-nums",
@@ -327,7 +366,7 @@ export function PickupCodeCard({
             paddingBottom: 4,
           }}
         >
-          <Text style={{ fontSize: 11.5, fontWeight: 500, color: colors.successFg }}>
+          <Text style={{ fontSize: 11.5, fontWeight: "500", color: colors.successFg }}>
             {statusLabel}
           </Text>
         </View>
@@ -335,6 +374,7 @@ export function PickupCodeCard({
 
       <View
         style={{
+          display: "flex",
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -355,6 +395,9 @@ export function PickupCodeCard({
           <Button
             onClick={onShowQr}
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
               borderRadius: radius.sm,
               backgroundColor: colors.surface,
               borderWidth: 1,
@@ -366,7 +409,7 @@ export function PickupCodeCard({
               paddingBottom: 4,
             }}
           >
-            <Text style={{ fontSize: 11.5, fontWeight: 500, color: colors.accent }}>核销码</Text>
+            <Text style={{ fontSize: 11.5, fontWeight: "500", color: colors.accent }}>核销码</Text>
           </Button>
         )}
       </View>
@@ -401,6 +444,7 @@ export function SkuActionBar({
     <View
       className="washi-mini-sku-bar"
       style={{
+        display: "flex",
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
@@ -416,10 +460,11 @@ export function SkuActionBar({
         paddingBottom: 8,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <View style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Button
           onClick={onCartPress}
           style={{
+            display: "inline-flex",
             position: "relative",
             flexDirection: "row",
             alignItems: "center",
@@ -430,10 +475,11 @@ export function SkuActionBar({
             paddingBottom: 4,
           }}
         >
-          <Text style={{ fontSize: 12, fontWeight: 500, color: colors.fgSecondary }}>购物袋</Text>
+          <Text style={{ fontSize: 12, fontWeight: "500", color: colors.fgSecondary }}>购物袋</Text>
           {cartCount > 0 && (
             <View
               style={{
+                display: "flex",
                 position: "absolute",
                 top: -2,
                 right: 0,
@@ -447,7 +493,7 @@ export function SkuActionBar({
                 paddingRight: 4,
               }}
             >
-              <Text style={{ fontSize: 11, fontWeight: 600, color: colors.accentFg }}>
+              <Text style={{ fontSize: 11, fontWeight: "600", color: colors.accentFg }}>
                 {cartCount}
               </Text>
             </View>
@@ -457,7 +503,7 @@ export function SkuActionBar({
           <Text
             style={{
               fontSize: 15,
-              fontWeight: 600,
+              fontWeight: "600",
               color: colors.fg,
               fontVariantNumeric: "tabular-nums",
             }}
@@ -467,10 +513,13 @@ export function SkuActionBar({
         )}
       </View>
 
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+      <View style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6 }}>
         <Button
           onClick={onSecondaryPress}
           style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
             height: 34,
             borderRadius: radius.full,
             backgroundColor: colors.accentSoft,
@@ -478,13 +527,16 @@ export function SkuActionBar({
             paddingRight: 14,
           }}
         >
-          <Text style={{ fontSize: 12, fontWeight: 500, color: colors.accentSoftFg }}>
+          <Text style={{ fontSize: 12, fontWeight: "500", color: colors.accentSoftFg }}>
             {secondaryLabel}
           </Text>
         </Button>
         <Button
           onClick={onPrimaryPress}
           style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
             height: 34,
             borderRadius: radius.full,
             backgroundColor: colors.accent,
@@ -492,7 +544,7 @@ export function SkuActionBar({
             paddingRight: 16,
           }}
         >
-          <Text style={{ fontSize: 12, fontWeight: 500, color: colors.accentFg }}>
+          <Text style={{ fontSize: 12, fontWeight: "500", color: colors.accentFg }}>
             {primaryLabel}
           </Text>
         </Button>
@@ -547,6 +599,7 @@ export function CascaderPicker({
     >
       <View
         style={{
+          display: "flex",
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -560,7 +613,7 @@ export function CascaderPicker({
           paddingBottom: 8,
         }}
       >
-        <Text style={{ fontSize: 12, fontWeight: 500, color: colors.fg }}>{title}</Text>
+        <Text style={{ fontSize: 12, fontWeight: "500", color: colors.fg }}>{title}</Text>
         {path.length > 0 && (
           <Button onClick={() => setPath([])}>
             <Text style={{ fontSize: 11.5, color: colors.accent }}>重选</Text>
@@ -570,6 +623,7 @@ export function CascaderPicker({
 
       <View
         style={{
+          display: "flex",
           flexDirection: "row",
           flexWrap: "wrap",
           alignItems: "center",
@@ -587,10 +641,13 @@ export function CascaderPicker({
           <Text style={{ fontSize: 12, color: colors.fgMuted }}>全部</Text>
         </Button>
         {path.map((item, idx) => (
-          <View key={item.value} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+          <View
+            key={item.value}
+            style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 4 }}
+          >
             <Text style={{ fontSize: 11, color: colors.fgMuted }}>›</Text>
             <Button onClick={() => setPath(path.slice(0, idx + 1))}>
-              <Text style={{ fontSize: 12, fontWeight: 500, color: colors.accent }}>
+              <Text style={{ fontSize: 12, fontWeight: "500", color: colors.accent }}>
                 {item.label}
               </Text>
             </Button>
@@ -611,6 +668,9 @@ export function CascaderPicker({
               key={opt.value}
               onClick={() => handleSelect(opt)}
               style={{
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
                 width: "100%",
                 justifyContent: "space-between",
                 paddingLeft: 12,
@@ -656,6 +716,7 @@ export function MiniTabBar({ items, activeId, onChange }: MiniTabBarProps) {
     <View
       className="washi-mini-tabbar"
       style={{
+        display: "flex",
         flexDirection: "row",
         width: "100%",
         borderRadius: radius.xl,
@@ -670,6 +731,9 @@ export function MiniTabBar({ items, activeId, onChange }: MiniTabBarProps) {
             key={item.id}
             onClick={() => onChange(item.id)}
             style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               flex: 1,
               position: "relative",
               flexDirection: "column",
@@ -679,11 +743,20 @@ export function MiniTabBar({ items, activeId, onChange }: MiniTabBarProps) {
               borderRadius: radius.sm,
             }}
           >
-            <View style={{ color: active ? colors.accent : colors.fgMuted }}>{item.icon}</View>
+            <View
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: active ? colors.accent : colors.fgMuted,
+              }}
+            >
+              {item.icon}
+            </View>
             <Text
               style={{
                 fontSize: 11,
-                fontWeight: active ? 500 : 400,
+                fontWeight: active ? "500" : "400",
                 color: active ? colors.accent : colors.fgMuted,
               }}
             >
@@ -692,6 +765,7 @@ export function MiniTabBar({ items, activeId, onChange }: MiniTabBarProps) {
             {item.badge !== undefined && item.badge > 0 && (
               <View
                 style={{
+                  display: "flex",
                   position: "absolute",
                   top: 0,
                   right: 14,
@@ -705,7 +779,7 @@ export function MiniTabBar({ items, activeId, onChange }: MiniTabBarProps) {
                   paddingRight: 4,
                 }}
               >
-                <Text style={{ fontSize: 11, fontWeight: 600, color: colors.accentFg }}>
+                <Text style={{ fontSize: 11, fontWeight: "600", color: colors.accentFg }}>
                   {item.badge}
                 </Text>
               </View>

@@ -217,12 +217,16 @@ const items = [
     ],
     exports: ["ListFilterBar", "Pagination", "Breadcrumbs", "TreeView", "Descriptions", "Timeline", "FileDropzone", "Stepper", "ChartCard"],
     dependencies: ["@gravity-ui/icons"],
-    registryDependencies: ["core", "washi-provider"],
+    registryDependencies: ["core", "washi-provider", "context-menu"],
   },
   {
     id: "context-menu",
     module: "web",
-    files: ["packages/web/src/components/ContextMenu.tsx", "packages/web/src/components/FloatingPortal.tsx"],
+    files: [
+      "packages/web/src/components/ContextMenu.tsx",
+      "packages/web/src/components/FloatingPortal.tsx",
+      "packages/web/src/components/overlayStack.ts",
+    ],
     exports: ["ContextMenu", "FloatingPortal"],
     dependencies: [],
     registryDependencies: ["washi-provider"],

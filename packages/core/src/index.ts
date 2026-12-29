@@ -34,6 +34,33 @@ export interface WashiLocaleMessages {
   thisMonth: string;
   thisQuarter: string;
   strengthLabels: [string, string, string, string, string];
+  // Enterprise B-end & accessibility messages
+  query: string;
+  reset: string;
+  loading: string;
+  retry: string;
+  loadFailed: string;
+  clearSearch: string;
+  noMatchPrefix: string;
+  advancedFilters: string;
+  collapseFilters: string;
+  prevPage: string;
+  nextPage: string;
+  perPageSuffix: string;
+  jumpToPrefix: string;
+  pageUnit: string;
+  pageSizeAria: string;
+  jumpPageAria: string;
+  selectedCountPrefix: string;
+  selectedCountSuffix: string;
+  selectPlaceholder: string;
+  passwordPlaceholder: string;
+  showPassword: string;
+  hidePassword: string;
+  commandPlaceholder: string;
+  commandListLabel: string;
+  commandHint: string;
+  close: string;
 }
 
 export const WASHI_MESSAGES: Record<WashiLocale, WashiLocaleMessages> = {
@@ -60,6 +87,32 @@ export const WASHI_MESSAGES: Record<WashiLocale, WashiLocaleMessages> = {
     thisMonth: "本月",
     thisQuarter: "本季度",
     strengthLabels: ["未输入", "较弱", "中等", "较强", "高强度"],
+    query: "查询",
+    reset: "重置",
+    loading: "加载中…",
+    retry: "重新加载",
+    loadFailed: "数据加载失败",
+    clearSearch: "清空搜索条件",
+    noMatchPrefix: "未找到匹配",
+    advancedFilters: "高级筛选",
+    collapseFilters: "收起筛选",
+    prevPage: "上一页",
+    nextPage: "下一页",
+    perPageSuffix: "条/页",
+    jumpToPrefix: "跳至",
+    pageUnit: "页",
+    pageSizeAria: "每页显示条数",
+    jumpPageAria: "跳转页码",
+    selectedCountPrefix: "已选中",
+    selectedCountSuffix: "项",
+    selectPlaceholder: "选择或搜索标签…",
+    passwordPlaceholder: "输入安全密码…",
+    showPassword: "显示密码",
+    hidePassword: "隐藏密码",
+    commandPlaceholder: "输入命令或搜索…",
+    commandListLabel: "命令列表",
+    commandHint: "↑↓ 选择 · Enter 执行",
+    close: "关闭",
   },
   "zh-TW": {
     copy: "複製",
@@ -84,6 +137,32 @@ export const WASHI_MESSAGES: Record<WashiLocale, WashiLocaleMessages> = {
     thisMonth: "本月",
     thisQuarter: "本季度",
     strengthLabels: ["未輸入", "較弱", "中等", "較強", "高強度"],
+    query: "查詢",
+    reset: "重設",
+    loading: "載入中…",
+    retry: "重新載入",
+    loadFailed: "資料載入失敗",
+    clearSearch: "清除搜尋條件",
+    noMatchPrefix: "找不到符合項目",
+    advancedFilters: "進階篩選",
+    collapseFilters: "收合篩選",
+    prevPage: "上一頁",
+    nextPage: "下一頁",
+    perPageSuffix: "筆/頁",
+    jumpToPrefix: "跳至",
+    pageUnit: "頁",
+    pageSizeAria: "每頁顯示筆數",
+    jumpPageAria: "跳轉頁碼",
+    selectedCountPrefix: "已選取",
+    selectedCountSuffix: "項",
+    selectPlaceholder: "選擇或搜尋標籤…",
+    passwordPlaceholder: "輸入安全密碼…",
+    showPassword: "顯示密碼",
+    hidePassword: "隱藏密碼",
+    commandPlaceholder: "輸入指令或搜尋…",
+    commandListLabel: "指令清單",
+    commandHint: "↑↓ 選擇 · Enter 執行",
+    close: "關閉",
   },
   "en-US": {
     copy: "Copy",
@@ -108,6 +187,32 @@ export const WASHI_MESSAGES: Record<WashiLocale, WashiLocaleMessages> = {
     thisMonth: "This month",
     thisQuarter: "This quarter",
     strengthLabels: ["Empty", "Weak", "Fair", "Strong", "Very strong"],
+    query: "Search",
+    reset: "Reset",
+    loading: "Loading…",
+    retry: "Retry",
+    loadFailed: "Failed to load data",
+    clearSearch: "Clear search",
+    noMatchPrefix: "No results for",
+    advancedFilters: "More filters",
+    collapseFilters: "Less filters",
+    prevPage: "Previous",
+    nextPage: "Next",
+    perPageSuffix: "/ page",
+    jumpToPrefix: "Go to",
+    pageUnit: "",
+    pageSizeAria: "Rows per page",
+    jumpPageAria: "Jump to page",
+    selectedCountPrefix: "Selected",
+    selectedCountSuffix: "items",
+    selectPlaceholder: "Select or search…",
+    passwordPlaceholder: "Enter password…",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    commandPlaceholder: "Type a command or search…",
+    commandListLabel: "Commands",
+    commandHint: "↑↓ Navigate · Enter Select",
+    close: "Close",
   },
 };
 

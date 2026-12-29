@@ -128,12 +128,28 @@ export function ApprovalCard({
                 key={opt.id}
                 type="button"
                 role="radio"
+                tabIndex={active ? 0 : -1}
                 aria-checked={active}
                 onClick={() => setSelected(opt.id)}
+                onKeyDown={(e) => {
+                  const len = request.options.length;
+                  if (len === 0) return;
+                  let nextIdx = -1;
+                  if (e.key === "ArrowDown" || e.key === "ArrowRight") nextIdx = (idx + 1) % len;
+                  else if (e.key === "ArrowUp" || e.key === "ArrowLeft") nextIdx = (idx - 1 + len) % len;
+                  else if (e.key === "Home") nextIdx = 0;
+                  else if (e.key === "End") nextIdx = len - 1;
+                  if (nextIdx !== -1) {
+                    e.preventDefault();
+                    setSelected(request.options[nextIdx].id);
+                    const radios = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+                    radios?.[nextIdx]?.focus();
+                  }
+                }}
                 className={cn(
                   "flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
                   active
-                    ? "bg-surface shadow-[0_0_0_1.5px_var(--w-fg)]"
+                    ? "bg-surface w-focus-ring"
                     : "bg-fill hover:bg-fill-hover"
                 )}
               >

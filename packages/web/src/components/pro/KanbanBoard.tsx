@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   DndContext,
+  DragOverlay,
   KeyboardSensor,
   PointerSensor,
   closestCorners,
@@ -18,7 +19,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronLeft, ChevronRight, Comment, Paperclip, Plus } from "@gravity-ui/icons";
+import { ChevronLeft, ChevronRight, Comment, Grip, Paperclip, Plus } from "@gravity-ui/icons";
 import { cn } from "../../utils";
 import { Avatar } from "../Display";
 
@@ -80,28 +81,39 @@ function SortableTaskCard({
     <div
       ref={setNodeRef}
       style={style}
-      {...(draggable ? attributes : {})}
-      {...(draggable ? listeners : {})}
       className={cn(
         "w-paper group flex w-full flex-col rounded-[10px] p-3 text-left transition-shadow duration-[var(--w-dur-fast)] hover:shadow-raised",
-        draggable && "cursor-grab touch-none active:cursor-grabbing",
-        isDragging && "z-20 opacity-60 shadow-raised"
+        isDragging && "z-20 opacity-45 shadow-raised"
       )}
     >
-      <button
-        type="button"
-        onClick={() => onTaskClick?.(task.id, columnId)}
-        className="w-full cursor-pointer text-left"
-      >
-        <div className="text-[13px] font-medium leading-[19px] text-fg group-hover:text-accent-soft-fg">
-          {task.title}
-        </div>
-        {task.description && (
-          <p className="mt-1 line-clamp-2 text-[12px] leading-[17px] text-fg-secondary">
-            {task.description}
-          </p>
+      <div className="flex items-start gap-2">
+        <button
+          type="button"
+          onClick={() => onTaskClick?.(task.id, columnId)}
+          className="min-w-0 flex-1 cursor-pointer text-left"
+        >
+          <div className="text-[13px] font-medium leading-[19px] text-fg group-hover:text-accent-soft-fg">
+            {task.title}
+          </div>
+          {task.description && (
+            <p className="mt-1 line-clamp-2 text-[12px] leading-[17px] text-fg-secondary">
+              {task.description}
+            </p>
+          )}
+        </button>
+
+        {draggable && (
+          <button
+            type="button"
+            aria-label={`拖拽排序：${task.title}`}
+            {...attributes}
+            {...listeners}
+            className="mt-0.5 flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill hover:text-fg active:cursor-grabbing"
+          >
+            <Grip className="size-3.5" />
+          </button>
         )}
-      </button>
+      </div>
 
       <div className="mt-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-[11.5px] text-fg-muted">
@@ -181,7 +193,7 @@ function DroppableColumn({
       ref={setNodeRef}
       className={cn(
         "flex flex-col gap-2 rounded-[14px] bg-fill p-2.5 transition-shadow",
-        isOver && "shadow-[0_0_0_1.5px_var(--w-accent)]"
+        isOver && "w-focus-ring"
       )}
     >
       <div className="flex items-center justify-between px-1.5 py-0.5">
@@ -229,7 +241,7 @@ export function KanbanBoard({
   onReorderTask,
   className,
 }: KanbanBoardProps) {
-  const [, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const draggable = Boolean(onMoveTask || onReorderTask);
 
   const sensors = useSensors(
@@ -239,6 +251,10 @@ export function KanbanBoard({
 
   const findColumnOfTask = (taskId: string) =>
     columns.find((c) => c.tasks.some((t) => t.id === taskId))?.id;
+
+  const activeTask = activeId
+    ? columns.flatMap((c) => c.tasks).find((t) => t.id === activeId) ?? null
+    : null;
 
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveId(null);
@@ -263,24 +279,26 @@ export function KanbanBoard({
     }
   };
 
-  const colCount = Math.min(4, Math.max(1, columns.length));
-  const gridCls =
-    colCount === 1
-      ? "md:grid-cols-1"
-      : colCount === 2
-        ? "md:grid-cols-2"
-        : colCount === 4
-          ? "md:grid-cols-4"
-          : "md:grid-cols-3";
+  const overflowHorizontal = columns.length > 4;
+  const gridCls = overflowHorizontal
+    ? "flex overflow-x-auto pb-2 [&>*]:w-[280px] [&>*]:shrink-0"
+    : columns.length <= 1
+      ? "grid grid-cols-1"
+      : columns.length === 2
+        ? "grid grid-cols-1 md:grid-cols-2"
+        : columns.length === 4
+          ? "grid grid-cols-1 md:grid-cols-4"
+          : "grid grid-cols-1 md:grid-cols-3";
 
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={(e) => setActiveId(String(e.active.id))}
+      onDragCancel={() => setActiveId(null)}
       onDragEnd={handleDragEnd}
     >
-      <div className={cn("grid grid-cols-1 gap-3", gridCls, className)}>
+      <div className={cn("gap-3", gridCls, className)}>
         {columns.map((col, colIdx) => (
           <DroppableColumn
             key={col.id}
@@ -294,6 +312,19 @@ export function KanbanBoard({
           />
         ))}
       </div>
+
+      <DragOverlay>
+        {activeTask ? (
+          <div className="w-paper rounded-[10px] p-3 text-left shadow-overlay">
+            <div className="text-[13px] font-medium leading-[19px] text-fg">{activeTask.title}</div>
+            {activeTask.description && (
+              <p className="mt-1 line-clamp-2 text-[12px] leading-[17px] text-fg-secondary">
+                {activeTask.description}
+              </p>
+            )}
+          </div>
+        ) : null}
+      </DragOverlay>
     </DndContext>
   );
 }

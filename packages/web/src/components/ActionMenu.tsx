@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Description, Dropdown, Kbd, Label } from "@heroui/react";
+import { Description, Dropdown, Header, Kbd, Label } from "@heroui/react";
 import { cn } from "../utils";
 
 export interface ActionMenuItem {
@@ -55,9 +55,9 @@ export function ActionMenu({
           {sections.map((sec) => (
             <Dropdown.Section key={sec.id}>
               {sec.title && (
-                <div className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium text-fg-muted">
+                <Header className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium text-fg-muted">
                   {sec.title}
-                </div>
+                </Header>
               )}
               {sec.items.map((item) => (
                 <Dropdown.Item

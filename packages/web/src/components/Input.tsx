@@ -94,7 +94,12 @@ export function Input({
             ref={ref}
             {...props}
             onChange={onChange}
-            className={cn("py-1 text-[13.5px]", pillCls, className)}
+            className={cn(
+              "py-1",
+              size === "sm" ? "text-[13px]" : size === "lg" ? "text-[14px]" : "text-[13.5px]",
+              pillCls,
+              className
+            )}
           />
           {endContent && (
             <InputGroup.Suffix className={cn("px-2.5 [&_svg]:size-3.5", pillCls && "rounded-e-full")}>

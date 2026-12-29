@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Magnifier } from "@gravity-ui/icons";
 import { cn } from "../../utils";
+import { useWashi } from "../WashiProvider";
 
 export interface CommandItem {
   id: string;
@@ -23,13 +24,16 @@ export interface CommandMenuProps {
 
 export function CommandMenu({
   items,
-  placeholder = "输入命令或搜索…",
+  placeholder,
   compact = false,
   onClose,
   className,
 }: CommandMenuProps) {
+  const { messages } = useWashi();
+  const listboxId = useId();
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
+  const optionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const { flat, grouped } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -54,6 +58,11 @@ export function CommandMenu({
       setActiveId(flat[0].id);
     }
   }, [flat, activeId]);
+
+  useEffect(() => {
+    if (!activeId) return;
+    optionRefs.current[activeId]?.scrollIntoView?.({ block: "nearest" });
+  }, [activeId]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
@@ -93,11 +102,16 @@ export function CommandMenu({
         <Magnifier className="size-3.5 shrink-0 text-fg-muted" />
         <input
           type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={listboxId}
+          aria-activedescendant={activeId ? `${listboxId}-${activeId}` : undefined}
+          aria-autocomplete="list"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          aria-label={placeholder}
+          placeholder={placeholder ?? messages.commandPlaceholder}
+          aria-label={placeholder ?? messages.commandPlaceholder}
           className="w-full bg-transparent text-[13px] text-fg placeholder:text-fg-muted focus:outline-none"
         />
         <kbd className="rounded-[4px] border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
@@ -106,8 +120,9 @@ export function CommandMenu({
       </div>
 
       <div
+        id={listboxId}
         role="listbox"
-        aria-label="命令列表"
+        aria-label={messages.commandListLabel}
         className={cn(
           "flex flex-col gap-1.5 overflow-y-auto p-1.5",
           compact ? "max-h-[206px]" : "max-h-[276px]"
@@ -122,6 +137,10 @@ export function CommandMenu({
                 return (
                   <button
                     key={item.id}
+                    ref={(el) => {
+                      optionRefs.current[item.id] = el;
+                    }}
+                    id={`${listboxId}-${item.id}`}
                     type="button"
                     role="option"
                     aria-selected={active}
@@ -171,14 +190,14 @@ export function CommandMenu({
         ))}
         {grouped.length === 0 && (
           <div className="flex flex-col items-center gap-1.5 py-6 text-center text-[12.5px] text-fg-muted">
-            <span>{query.trim() ? `未找到匹配「${query.trim()}」的命令` : "没有匹配的命令"}</span>
+            <span>{query.trim() ? `${messages.noMatchPrefix}「${query.trim()}」` : messages.emptyData}</span>
             {query.trim() && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 className="cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
               >
-                清空搜索词
+                {messages.clearSearch}
               </button>
             )}
           </div>
@@ -186,7 +205,7 @@ export function CommandMenu({
       </div>
 
       <div className="flex items-center justify-between border-t border-separator bg-canvas/55 px-3.5 py-1.5 text-[11px] text-fg-muted">
-        <span>↑↓ 选择 · Enter 执行</span>
+        <span>{messages.commandHint}</span>
         <span className="font-mono">⌘ K</span>
       </div>
     </div>

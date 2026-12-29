@@ -227,5 +227,29 @@ export const size = {
   readingWidth: 720,
 } as const;
 
-export const tokens = { palette, color, chart, iris, radius, space, font, shadow, motion, size };
+export const shadowRN = {
+  paper: {
+    shadowColor: "#0D0E12",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  raised: {
+    shadowColor: "#0D0E12",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  overlay: {
+    shadowColor: "#0D0E12",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.14,
+    shadowRadius: 24,
+    elevation: 6,
+  },
+} as const;
+
+export const tokens = { palette, color, chart, iris, radius, space, font, shadow, shadowRN, motion, size };
 export default tokens;

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "@gravity-ui/icons";
+import { useRef, useState } from "react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight } from "@gravity-ui/icons";
 import {
   Breadcrumbs as HeroBreadcrumbs,
   Pagination as HeroPagination,
 } from "@heroui/react";
 import { cn } from "../utils";
+import { FloatingPortal } from "./FloatingPortal";
+import { useWashi } from "./WashiProvider";
 
 export interface BreadcrumbItemData {
   id?: string;
@@ -84,9 +86,13 @@ export function Pagination({
   size = "md",
   className,
 }: PaginationProps) {
+  const { locale, messages } = useWashi();
   const safeTotal = Math.max(1, totalPages);
   const tokens = buildPages(page, safeTotal);
   const [jumpInput, setJumpInput] = useState("");
+  const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
+  const sizeBtnRef = useRef<HTMLButtonElement>(null);
+  const currentPageSize = pageSize ?? pageSizeOptions[0];
 
   const commitJump = () => {
     const parsed = Number.parseInt(jumpInput.trim(), 10);
@@ -97,12 +103,18 @@ export function Pagination({
     setJumpInput("");
   };
 
+  const summaryText =
+    locale === "en-US"
+      ? `Page ${page} / ${safeTotal}${totalItems !== undefined ? ` · ${totalItems} total` : ""}`
+      : locale === "zh-TW"
+        ? `第 ${page} / ${safeTotal} 頁${totalItems !== undefined ? ` · 共 ${totalItems} 筆` : ""}`
+        : `第 ${page} / ${safeTotal} 页${totalItems !== undefined ? ` · 共 ${totalItems} 条` : ""}`;
+
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-3", className)}>
       <HeroPagination size={size} className="gap-3">
         <HeroPagination.Summary className="w-num text-[12.5px] text-fg-muted">
-          第 {page} / {safeTotal} 页
-          {totalItems !== undefined && ` · 共 ${totalItems} 条`}
+          {summaryText}
         </HeroPagination.Summary>
 
         <HeroPagination.Content>
@@ -110,12 +122,12 @@ export function Pagination({
             <HeroPagination.Previous
               isDisabled={page <= 1}
               onPress={() => onChange(Math.max(1, page - 1))}
-              aria-label="上一页"
+              aria-label={messages.prevPage}
             >
               <HeroPagination.PreviousIcon>
                 <ChevronLeft className="size-3.5" />
               </HeroPagination.PreviousIcon>
-              <span className="hidden sm:inline">上一页</span>
+              <span className="hidden sm:inline">{messages.prevPage}</span>
             </HeroPagination.Previous>
           </HeroPagination.Item>
 
@@ -141,9 +153,9 @@ export function Pagination({
             <HeroPagination.Next
               isDisabled={page >= safeTotal}
               onPress={() => onChange(Math.min(safeTotal, page + 1))}
-              aria-label="下一页"
+              aria-label={messages.nextPage}
             >
-              <span className="hidden sm:inline">下一页</span>
+              <span className="hidden sm:inline">{messages.nextPage}</span>
               <HeroPagination.NextIcon>
                 <ChevronRight className="size-3.5" />
               </HeroPagination.NextIcon>
@@ -155,30 +167,77 @@ export function Pagination({
       {(onPageSizeChange || showQuickJumper) && (
         <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-fg-muted">
           {onPageSizeChange && (
-            <label className="inline-flex items-center gap-1.5">
-              <span className="sr-only">每页显示条数</span>
-              <select
-                aria-label="每页显示条数"
-                value={pageSize ?? pageSizeOptions[0]}
-                onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="w-num w-field-surface h-8 cursor-pointer rounded-[8px] px-2 text-[12.5px] text-fg transition-colors hover:bg-surface-muted focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
+            <>
+              <button
+                ref={sizeBtnRef}
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={sizeMenuOpen}
+                aria-label={messages.pageSizeAria}
+                onClick={() => setSizeMenuOpen((o) => !o)}
+                className={cn(
+                  "w-num w-field-surface inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] text-fg transition-colors hover:bg-surface-muted",
+                  sizeMenuOpen && "w-focus-ring"
+                )}
               >
-                {pageSizeOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt} 条/页
-                  </option>
-                ))}
-              </select>
-            </label>
+                <span>
+                  {currentPageSize} {messages.perPageSuffix}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "size-3 text-fg-muted transition-transform duration-[var(--w-dur-fast)]",
+                    sizeMenuOpen && "rotate-180"
+                  )}
+                />
+              </button>
+
+              <FloatingPortal
+                open={sizeMenuOpen}
+                anchorRef={sizeBtnRef}
+                onClose={() => setSizeMenuOpen(false)}
+                placement="top-end"
+                minWidth={112}
+                role="listbox"
+                aria-label={messages.pageSizeAria}
+                className="p-1"
+              >
+                {pageSizeOptions.map((opt) => {
+                  const selected = opt === currentPageSize;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onClick={() => {
+                        onPageSizeChange(opt);
+                        setSizeMenuOpen(false);
+                      }}
+                      className={cn(
+                        "w-num flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-[12.5px] transition-colors",
+                        selected
+                          ? "bg-accent-soft font-medium text-accent-soft-fg"
+                          : "text-fg hover:bg-fill"
+                      )}
+                    >
+                      <span>
+                        {opt} {messages.perPageSuffix}
+                      </span>
+                      {selected && <Check className="size-3 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </FloatingPortal>
+            </>
           )}
 
           {showQuickJumper && (
             <div className="inline-flex items-center gap-1.5">
-              <span>跳至</span>
+              <span>{messages.jumpToPrefix}</span>
               <input
                 type="text"
                 inputMode="numeric"
-                aria-label="跳转页码"
+                aria-label={messages.jumpPageAria}
                 value={jumpInput}
                 placeholder={String(page)}
                 onChange={(e) => setJumpInput(e.target.value.replace(/[^\d]/g, ""))}
@@ -189,9 +248,9 @@ export function Pagination({
                   }
                 }}
                 onBlur={commitJump}
-                className="w-num w-field-surface h-8 w-12 rounded-[8px] px-2 text-center text-[12.5px] text-fg placeholder:text-fg-muted placeholder:opacity-100 transition-colors focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
+                className="w-num w-field-surface h-8 w-12 rounded-[8px] px-2 text-center text-[12.5px] text-fg placeholder:text-fg-muted placeholder:opacity-100 transition-shadow focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
               />
-              <span>页</span>
+              {messages.pageUnit && <span>{messages.pageUnit}</span>}
             </div>
           )}
         </div>

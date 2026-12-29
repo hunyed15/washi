@@ -126,43 +126,62 @@ export function Descriptions({
         </div>
       )}
       <dl className={cn("grid divide-y divide-separator sm:divide-y-0", colCls)}>
-        {items.map((item, idx) => {
-          const isLastRow = idx >= items.length - columns;
-          return (
-            <div
-              key={`${item.label}-${idx}`}
-              className={cn(
-                "flex flex-col gap-1 border-separator px-4 py-3",
-                !isLastRow && "sm:border-b",
-                item.span === 2 && "sm:col-span-2",
-                item.span === 3 && "sm:col-span-3"
-              )}
-            >
-            <dt className="text-[11.5px] font-medium text-fg-muted">{item.label}</dt>
-            <dd className="flex items-center justify-between gap-2 text-[13px] text-fg">
-              <span className="min-w-0 truncate">{item.value}</span>
-              {item.copyText && (
-                <button
-                  type="button"
-                  aria-label={`复制${item.label}`}
-                  onClick={() => {
-                    navigator.clipboard?.writeText(item.copyText ?? "").catch(() => {});
-                    setCopiedIdx(idx);
-                    window.setTimeout(() => setCopiedIdx(null), 1400);
-                  }}
-                  className="shrink-0 cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
-                >
-                  {copiedIdx === idx ? (
-                    <Check className="size-3.5 text-success-fg" />
-                  ) : (
-                    <Copy className="size-3.5" />
+        {(() => {
+          // Account for item.span so bottom borders stay accurate on multi-span rows
+          let colCursor = 0;
+          const rowsMeta = items.map((item) => {
+            const span = Math.min(columns, Math.max(1, item.span ?? 1));
+            if (colCursor + span > columns) colCursor = 0;
+            const rowStart = colCursor === 0;
+            colCursor += span;
+            if (colCursor >= columns) colCursor = 0;
+            return { rowStart };
+          });
+          let currentRow = -1;
+          const rowIndexByItem = rowsMeta.map((m) => {
+            if (m.rowStart) currentRow += 1;
+            return currentRow;
+          });
+          const lastRowIndex = Math.max(0, currentRow);
+
+          return items.map((item, idx) => {
+            const isLastRow = rowIndexByItem[idx] === lastRowIndex;
+            return (
+              <div
+                key={`${item.label}-${idx}`}
+                className={cn(
+                  "flex flex-col gap-1 border-separator px-4 py-3",
+                  !isLastRow && "sm:border-b",
+                  item.span === 2 && "sm:col-span-2",
+                  item.span === 3 && "sm:col-span-3"
+                )}
+              >
+                <dt className="text-[11.5px] font-medium text-fg-muted">{item.label}</dt>
+                <dd className="flex items-center justify-between gap-2 text-[13px] text-fg">
+                  <span className="min-w-0 truncate">{item.value}</span>
+                  {item.copyText && (
+                    <button
+                      type="button"
+                      aria-label={`复制${item.label}`}
+                      onClick={() => {
+                        navigator.clipboard?.writeText(item.copyText ?? "").catch(() => {});
+                        setCopiedIdx(idx);
+                        window.setTimeout(() => setCopiedIdx(null), 1400);
+                      }}
+                      className="shrink-0 cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+                    >
+                      {copiedIdx === idx ? (
+                        <Check className="size-3.5 text-success-fg" />
+                      ) : (
+                        <Copy className="size-3.5" />
+                      )}
+                    </button>
                   )}
-                </button>
-              )}
-            </dd>
-          </div>
-          );
-        })}
+                </dd>
+              </div>
+            );
+          });
+        })()}
       </dl>
     </div>
   );
@@ -285,6 +304,32 @@ export function TreeView({
     return map;
   });
   const [internalChecked, setInternalChecked] = useState<string[]>([]);
+  const [focusedId, setFocusedId] = useState<string | null>(selectedId ?? null);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const visibleFlat = useMemo(() => {
+    const out: Array<{ node: TreeNodeData; parentId: string | null }> = [];
+    const walk = (list: TreeNodeData[], parentId: string | null) => {
+      for (const n of list) {
+        out.push({ node: n, parentId });
+        if (n.children?.length && expanded[n.id]) walk(n.children, n.id);
+      }
+    };
+    walk(nodes, null);
+    return out;
+  }, [nodes, expanded]);
+
+  const activeFocusId =
+    visibleFlat.some((v) => v.node.id === focusedId)
+      ? focusedId
+      : visibleFlat.some((v) => v.node.id === selectedId)
+        ? selectedId ?? null
+        : (visibleFlat[0]?.node.id ?? null);
+
+  const focusNode = (id: string) => {
+    setFocusedId(id);
+    itemRefs.current[id]?.focus();
+  };
 
   const activeCheckedIds = checkedIds ?? internalChecked;
   const { stateMap } = useMemo(() => {
@@ -368,6 +413,7 @@ export function TreeView({
             {hasChildren ? (
               <button
                 type="button"
+                tabIndex={-1}
                 aria-label={isOpen ? `收起${node.label}` : `展开${node.label}`}
                 onClick={() => toggle(node.id)}
                 className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill-hover hover:text-fg"
@@ -386,6 +432,7 @@ export function TreeView({
             {checkable && (
               <button
                 type="button"
+                tabIndex={-1}
                 role="checkbox"
                 aria-checked={
                   checkState === "indeterminate" ? "mixed" : checkState === "checked"
@@ -409,19 +456,53 @@ export function TreeView({
             )}
 
             <button
+              ref={(el) => {
+                itemRefs.current[node.id] = el;
+              }}
               type="button"
+              tabIndex={node.id === activeFocusId ? 0 : -1}
               disabled={node.disabled}
+              onFocus={() => setFocusedId(node.id)}
               onClick={() => {
+                setFocusedId(node.id);
                 if (hasChildren && !checkable) toggle(node.id);
                 onSelect?.(node.id, node);
               }}
               onKeyDown={(e) => {
-                if (hasChildren && e.key === "ArrowRight" && !isOpen) {
+                const idx = visibleFlat.findIndex((v) => v.node.id === node.id);
+                if (idx === -1) return;
+                if (e.key === "ArrowDown") {
                   e.preventDefault();
-                  toggle(node.id);
-                } else if (hasChildren && e.key === "ArrowLeft" && isOpen) {
+                  const next = visibleFlat[Math.min(visibleFlat.length - 1, idx + 1)];
+                  if (next) focusNode(next.node.id);
+                } else if (e.key === "ArrowUp") {
                   e.preventDefault();
-                  toggle(node.id);
+                  const prev = visibleFlat[Math.max(0, idx - 1)];
+                  if (prev) focusNode(prev.node.id);
+                } else if (e.key === "Home") {
+                  e.preventDefault();
+                  if (visibleFlat[0]) focusNode(visibleFlat[0].node.id);
+                } else if (e.key === "End") {
+                  e.preventDefault();
+                  const last = visibleFlat[visibleFlat.length - 1];
+                  if (last) focusNode(last.node.id);
+                } else if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  if (hasChildren && !isOpen) {
+                    toggle(node.id);
+                  } else if (hasChildren && isOpen && node.children?.[0]) {
+                    focusNode(node.children[0].id);
+                  }
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  if (hasChildren && isOpen) {
+                    toggle(node.id);
+                  } else if (visibleFlat[idx]?.parentId) {
+                    focusNode(visibleFlat[idx].parentId);
+                  }
+                } else if (e.key === " " && checkable) {
+                  e.preventDefault();
+                  toggleCheck(node);
                 }
               }}
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1 text-left disabled:cursor-not-allowed"
@@ -563,7 +644,11 @@ export function FileDropzone({
           e.preventDefault();
           setDragging(true);
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setDragging(false);
+          }
+        }}
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
@@ -663,15 +748,16 @@ export function Stepper({ steps, activeIndex, onStepClick, className }: StepperP
         const done = idx < activeIndex;
         const active = idx === activeIndex;
         return (
-          <li key={step.id}>
+          <li key={step.id ?? idx}>
             <button
               type="button"
               disabled={!onStepClick}
+              aria-current={active ? "step" : undefined}
               onClick={() => onStepClick?.(idx)}
               className={cn(
                 "w-paper flex w-full items-start gap-3 rounded-[12px] p-3.5 text-left transition-shadow",
                 onStepClick && "cursor-pointer hover:shadow-raised",
-                active && "shadow-[0_0_0_1.5px_var(--w-accent)]"
+                active && "w-focus-ring"
               )}
             >
               <span

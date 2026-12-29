@@ -1,8 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AlertDialog as HeroAlertDialog, Drawer as HeroDrawer, Modal } from "@heroui/react";
+import { cn } from "../utils";
 import { Button } from "./Button";
+import { useWashi } from "./WashiProvider";
 
 export interface DialogProps {
   open: boolean;
@@ -34,7 +36,7 @@ export function Dialog({
       variant="blur"
     >
       <Modal.Container size={size} placement="center">
-        <Modal.Dialog className={className ?? "rounded-[14px] shadow-overlay"}>
+        <Modal.Dialog className={cn("rounded-[14px] shadow-overlay", className)}>
           <Modal.CloseTrigger aria-label="关闭" />
           <Modal.Header>
             <Modal.Heading className="text-[16px] font-semibold tracking-[-0.014em] text-fg">
@@ -103,7 +105,8 @@ export function Drawer({
 export interface AlertDialogProps {
   open: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  /** Supports both synchronous and async handlers (automatically shows loading state while pending) */
+  onConfirm: () => unknown | Promise<unknown>;
   title: string;
   description: string;
   confirmLabel?: string;
@@ -117,15 +120,32 @@ export function AlertDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = "确认执行",
-  cancelLabel = "取消",
+  confirmLabel,
+  cancelLabel,
   tone = "danger",
 }: AlertDialogProps) {
+  const { messages } = useWashi();
+  const [confirming, setConfirming] = useState(false);
+
+  const handleConfirm = async () => {
+    if (confirming) return;
+    try {
+      const result = onConfirm();
+      if (result && typeof (result as Promise<void>).then === "function") {
+        setConfirming(true);
+        await result;
+      }
+      onClose();
+    } finally {
+      setConfirming(false);
+    }
+  };
+
   return (
     <HeroAlertDialog.Backdrop
       isOpen={open}
       onOpenChange={(next) => {
-        if (!next) onClose();
+        if (!next && !confirming) onClose();
       }}
       variant="blur"
     >
@@ -141,18 +161,18 @@ export function AlertDialog({
             {description}
           </HeroAlertDialog.Body>
           <HeroAlertDialog.Footer className="gap-2">
-            <Button variant="secondary" size="sm" onPress={onClose}>
-              {cancelLabel}
+            <Button variant="secondary" size="sm" isDisabled={confirming} onPress={onClose}>
+              {cancelLabel ?? messages.cancel}
             </Button>
             <Button
               variant={tone === "danger" ? "danger" : "primary"}
               size="sm"
+              loading={confirming}
               onPress={() => {
-                onConfirm();
-                onClose();
+                void handleConfirm();
               }}
             >
-              {confirmLabel}
+              {confirmLabel ?? messages.confirm}
             </Button>
           </HeroAlertDialog.Footer>
         </HeroAlertDialog.Dialog>

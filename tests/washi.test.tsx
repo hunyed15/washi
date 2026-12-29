@@ -14,10 +14,13 @@ import {
   sanitizeHref,
 } from "@washi/core";
 import {
+  AlertDialog,
   ApprovalCard,
   AreaChartCard,
+  BadgeAnchor,
   BarChartCard,
   BarList,
+  Button,
   ComboChartCard,
   CommandMenu,
   ComposerPanel,
@@ -35,9 +38,10 @@ import {
   cn,
   useWashiChat,
 } from "@washi/web";
-import { SplitPane, WindowTitlebar } from "@washi/pc";
+import { SplitPane, WindowTitlebar, WorkbenchTabs } from "@washi/pc";
 import {
   ActionSheet as NativeActionSheet,
+  BottomTabBar as NativeBottomTabBar,
   MobileShell,
   ResultView,
   WashiAppProvider,
@@ -155,19 +159,23 @@ describe("@washi/web production fixes & interactions", () => {
     );
   });
 
-  it("CommandMenu supports real ArrowDown/Enter/Escape keyboard navigation", () => {
+  it("CommandMenu supports ARIA combobox + ArrowDown/Enter/Escape keyboard navigation", () => {
     const onFirst = vi.fn();
     const onSecond = vi.fn();
     render(
-      <CommandMenu
-        items={[
-          { id: "a", group: "Ops", label: "Deploy", onSelect: onFirst },
-          { id: "b", group: "Ops", label: "Rollback", onSelect: onSecond },
-        ]}
-      />
+      <WashiProvider locale="en-US">
+        <CommandMenu
+          items={[
+            { id: "a", group: "Ops", label: "Deploy", onSelect: onFirst },
+            { id: "b", group: "Ops", label: "Rollback", onSelect: onSecond },
+          ]}
+        />
+      </WashiProvider>
     );
-    const input = screen.getByRole("textbox");
+    const input = screen.getByRole("combobox");
+    expect(input).toHaveAttribute("aria-expanded", "true");
     fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(input).toHaveAttribute("aria-activedescendant");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onSecond).toHaveBeenCalledTimes(1);
     expect(onFirst).not.toHaveBeenCalled();
@@ -203,17 +211,19 @@ describe("@washi/web production fixes & interactions", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
-  it("ComposerPanel filters @mentions, avoids URL slash corruption, and selects via Enter without submitting", () => {
+  it("ComposerPanel filters @mentions, supports FloatingPortal mouse clicks, and selects via Enter without submitting", () => {
     const onSubmit = vi.fn();
-    let cur = "Check https://washi.ui/ @tok";
-    const onChange = vi.fn((next: string) => {
-      cur = next;
-    });
-    render(
+    const onChange = vi.fn();
+    const demoMentions = [
+      { id: "m1", label: "tokens.ts", meta: "packages/tokens" },
+      { id: "m2", label: "Button.tsx", meta: "packages/web" },
+    ];
+    const { rerender } = render(
       <ComposerPanel
-        value={cur}
+        value="Check https://washi.ui/ @tok"
         onChange={onChange}
         onSubmit={onSubmit}
+        mentions={demoMentions}
         models={[{ id: "m1", name: "Model", provider: "Test" }]}
         selectedModel="m1"
         onModelChange={() => {}}
@@ -226,9 +236,33 @@ describe("@washi/web production fixes & interactions", () => {
     const textarea = screen.getByRole("textbox");
     expect(screen.getByText("@tokens.ts")).toBeInTheDocument();
     expect(screen.queryByText("@Button.tsx")).not.toBeInTheDocument();
+
+    // Enter selects the active @mention without submitting the composer
     fireEvent.keyDown(textarea, { key: "Enter" });
     expect(onSubmit).not.toHaveBeenCalled();
     expect(onChange).toHaveBeenCalledWith("Check https://washi.ui/ @tokens.ts ");
+
+    // P0 regression: mousedown + click inside FloatingPortal must NOT be killed by outside-click handler
+    onChange.mockClear();
+    rerender(
+      <ComposerPanel
+        value="Check @tok"
+        onChange={onChange}
+        onSubmit={onSubmit}
+        mentions={demoMentions}
+        models={[{ id: "m1", name: "Model", provider: "Test" }]}
+        selectedModel="m1"
+        onModelChange={() => {}}
+        effort="balanced"
+        onEffortChange={() => {}}
+        permission="ask"
+        onPermissionChange={() => {}}
+      />
+    );
+    const mentionOpt = screen.getByText("@tokens.ts");
+    fireEvent.mouseDown(mentionOpt);
+    fireEvent.click(mentionOpt);
+    expect(onChange).toHaveBeenCalledWith("Check @tokens.ts ");
   });
 
   it("KpiCard generates unique SVG gradient IDs for Chinese-only labels", () => {
@@ -470,57 +504,120 @@ describe("@washi/web production fixes & interactions", () => {
 });
 
 describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () => {
-  it("@washi/pc adds data-tauri-drag-region and keyboard-resizable SplitPane", () => {
+  it("@washi/pc supports Tauri+Electron titlebar, WorkbenchTabs keyboard+middle-click, and horizontal/vertical SplitPane", () => {
     const onResize = vi.fn();
+    const onSelectTab = vi.fn();
+    const onCloseTab = vi.fn();
     const { container } = render(
       <>
-        <WindowTitlebar title="Washi PC" />
+        <WindowTitlebar title="Washi PC" platform="windows" />
+        <WorkbenchTabs
+          tabs={[
+            { id: "t1", title: "index.ts" },
+            { id: "t2", title: "tokens.ts", dirty: true },
+          ]}
+          activeId="t1"
+          onSelect={onSelectTab}
+          onClose={onCloseTab}
+        />
         <SplitPane left={<div>L</div>} right={<div>R</div>} defaultLeftPercent={30} onResize={onResize} />
+        <SplitPane
+          orientation="vertical"
+          left={<div>Top</div>}
+          right={<div>Bottom</div>}
+          defaultLeftPercent={40}
+        />
       </>
     );
     expect(container.querySelector("header[data-tauri-drag-region]")).toBeTruthy();
-    const sep = screen.getByRole("separator");
-    fireEvent.keyDown(sep, { key: "ArrowRight" });
+    // Crisp SVG maximize button instead of Unicode □
+    expect(screen.getByLabelText("最大化窗口").querySelector("svg")).toBeTruthy();
+
+    // WorkbenchTabs roving tabIndex + ArrowRight + middle-click close + Delete key
+    const tab1 = screen.getByRole("tab", { name: "index.ts" });
+    const tab2 = screen.getByRole("tab", { name: /tokens\.ts/ });
+    expect(tab1).toHaveAttribute("tabindex", "0");
+    expect(tab2).toHaveAttribute("tabindex", "-1");
+    fireEvent.keyDown(tab1, { key: "ArrowRight" });
+    expect(onSelectTab).toHaveBeenCalledWith("t2");
+    fireEvent(tab2, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
+    expect(onCloseTab).toHaveBeenCalledWith("t2");
+
+    const seps = screen.getAllByRole("separator");
+    fireEvent.keyDown(seps[0], { key: "ArrowRight" });
     expect(onResize).toHaveBeenCalledWith(34);
+    expect(seps[1]).toHaveAttribute("aria-orientation", "horizontal");
   });
 
-  it("@washi/app renders exclusively through injected React Native primitives", () => {
-    const capturedStyles: Array<Record<string, unknown>> = [];
+  it("@washi/app renders exclusively through injected React Native primitives with RN-safe styles and dismissible ActionSheet", () => {
+    const capturedViewStyles: Array<Record<string, unknown>> = [];
+    const capturedTextStyles: Array<Record<string, unknown>> = [];
     const rnPrimitives: WashiAppPrimitives = {
       View: ({ children, style }) => {
-        if (style) capturedStyles.push(style as Record<string, unknown>);
+        if (style) capturedViewStyles.push(style as Record<string, unknown>);
         return <rn-view>{children}</rn-view> as any;
       },
-      Text: ({ children }) => <rn-text>{children}</rn-text> as any,
-      Pressable: ({ children, onPress }) => (
-        <rn-pressable onClick={onPress}>{children}</rn-pressable>
+      Text: ({ children, style }) => {
+        if (style) capturedTextStyles.push(style as Record<string, unknown>);
+        return <rn-text>{children}</rn-text> as any;
+      },
+      Pressable: ({ children, onPress, accessibilityLabel }) => (
+        <rn-pressable aria-label={accessibilityLabel} onClick={onPress}>
+          {children}
+        </rn-pressable>
       ) as any,
       ScrollView: ({ children }) => <rn-scroll>{children}</rn-scroll> as any,
     };
     const onAction = vi.fn();
+    const onCloseSheet = vi.fn();
     const { container } = render(
       <WashiAppProvider primitives={rnPrimitives} theme="light">
-        <MobileShell title="Native App">
+        <MobileShell
+          title="Native App"
+          bottomSlot={
+            <NativeBottomTabBar
+              activeId="home"
+              onChange={() => {}}
+              items={[{ id: "home", label: "首页", icon: <rn-text>●</rn-text> as any, badge: 3 }]}
+            />
+          }
+        >
           <ResultView title="Done" primaryActionLabel="OK" onPrimaryAction={onAction} />
-          <NativeActionSheet open onClose={() => {}} title="Actions" items={[{ id: "1", label: "Save" }]} />
+          <NativeActionSheet
+            open
+            onClose={onCloseSheet}
+            title="Actions"
+            items={[{ id: "1", label: "Save" }]}
+          />
         </MobileShell>
       </WashiAppProvider>
     );
     expect(container.querySelector("div")).toBeNull();
     expect(container.querySelector("button")).toBeNull();
     expect(container.querySelector("rn-view")).not.toBeNull();
-    // Enforce strict RN ViewStyle hygiene: zero boxShadow, zero position:"fixed", zero borderTopStyle
-    for (const s of capturedStyles) {
+    // Enforce strict RN ViewStyle hygiene: zero boxShadow, zero position:"fixed", zero borderTopStyle, zero View color
+    for (const s of capturedViewStyles) {
       expect(s.boxShadow).toBeUndefined();
       expect(s.position).not.toBe("fixed");
       expect(s.borderTopStyle).toBeUndefined();
       expect(s.borderBottomStyle).toBeUndefined();
+      expect(s.color).toBeUndefined();
     }
+    // Enforce strict RN TextStyle hygiene: fontWeight must be string (never number)
+    for (const s of capturedTextStyles) {
+      if (s.fontWeight !== undefined) {
+        expect(typeof s.fontWeight).toBe("string");
+      }
+    }
+    // Real RN shadow elevation is injected
+    expect(capturedViewStyles.some((s) => typeof s.elevation === "number")).toBe(true);
     fireEvent.click(screen.getByText("OK"));
     expect(onAction).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByLabelText("关闭操作菜单"));
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
-  it("@washi/mini-app renders exclusively through injected Taro primitives with flex-wrap GridMenu", () => {
+  it("@washi/mini-app renders exclusively through injected Taro primitives with explicit display:flex on row Views", () => {
     const capturedStyles: Array<Record<string, unknown>> = [];
     const taroPrimitives: WashiMiniPrimitives = {
       View: ({ children, style }) => {
@@ -543,11 +640,17 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
     expect(container.querySelector("taro-view")).not.toBeNull();
     expect(capturedStyles.some((s) => s.flexWrap === "wrap")).toBe(true);
     expect(capturedStyles.every((s) => s.display !== "grid")).toBe(true);
+    // Every row View in real WeChat Mini Program MUST set display:"flex" explicitly
+    for (const s of capturedStyles) {
+      if (s.flexDirection === "row") {
+        expect(s.display).toBe("flex");
+      }
+    }
     fireEvent.click(screen.getByText("核销码"));
     expect(onQr).toHaveBeenCalledTimes(1);
   });
 
-  it("Pagination supports pageSize selector and clamped quick jumper", () => {
+  it("Pagination supports custom FloatingPortal pageSize listbox and clamped quick jumper", () => {
     const onPage = vi.fn();
     const onSize = vi.fn();
     render(
@@ -561,7 +664,8 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
         onChange={onPage}
       />
     );
-    fireEvent.change(screen.getByLabelText("每页显示条数"), { target: { value: "50" } });
+    fireEvent.click(screen.getByLabelText("每页显示条数"));
+    fireEvent.click(screen.getByRole("option", { name: "50 条/页" }));
     expect(onSize).toHaveBeenCalledWith(50);
 
     const jumper = screen.getByLabelText("跳转页码");
@@ -570,7 +674,7 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
     expect(onPage).toHaveBeenCalledWith(10);
   });
 
-  it("TreeView supports tri-state cascading checkboxes, lock indicator, and hover actions", () => {
+  it("TreeView supports full WAI-ARIA keyboard navigation (arrows/Home/End/Space), tri-state checkboxes, and hover actions", () => {
     const onChecked = vi.fn();
     const onAction = vi.fn();
     render(
@@ -596,10 +700,25 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
         ]}
       />
     );
-    // Check single child -> parent becomes indeterminate (aria-checked="mixed")
-    fireEvent.click(screen.getByLabelText("勾选用户管理"));
+    // Roving tabIndex: only 1 node trigger has tabIndex=0
+    const rootBtn = screen.getByText("系统管理").closest("button")!;
+    const usersBtn = screen.getByText("用户管理").closest("button")!;
+    const rolesBtn = screen.getByText("角色权限").closest("button")!;
+    expect(rootBtn).toHaveAttribute("tabindex", "0");
+    expect(usersBtn).toHaveAttribute("tabindex", "-1");
+    expect(rolesBtn).toHaveAttribute("tabindex", "-1");
+
+    // Keyboard: ArrowDown moves to "users", Space toggles check
+    rootBtn.focus();
+    fireEvent.keyDown(rootBtn, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(usersBtn);
+    fireEvent.keyDown(usersBtn, { key: " " });
     expect(onChecked).toHaveBeenLastCalledWith(["users"], ["root"]);
     expect(screen.getByLabelText("勾选系统管理")).toHaveAttribute("aria-checked", "mixed");
+
+    // ArrowLeft from leaf moves focus back to parent
+    fireEvent.keyDown(usersBtn, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(rootBtn);
 
     // Check parent -> all children become checked
     fireEvent.click(screen.getByLabelText("勾选系统管理"));
@@ -611,10 +730,10 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
     expect(onAction).toHaveBeenCalledWith("users");
   });
 
-  it("ListFilterBar toggles advanced filters and invokes search/reset callbacks", () => {
+  it("ListFilterBar sets inert on collapsed advanced panel, respects locale, and invokes search/reset callbacks", () => {
     const onSearch = vi.fn();
     const onReset = vi.fn();
-    render(
+    const { container } = render(
       <ListFilterBar
         onSearch={onSearch}
         onReset={onReset}
@@ -627,6 +746,7 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
     );
     const toggleBtn = screen.getByRole("button", { name: /高级筛选/ });
     expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+    expect(container.querySelector("[aria-hidden='true']")?.hasAttribute("inert")).toBe(true);
     fireEvent.click(toggleBtn);
     expect(toggleBtn).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(screen.getByRole("button", { name: "查询" }));
@@ -634,6 +754,87 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
     expect(onSearch).toHaveBeenCalledTimes(1);
     expect(onReset).toHaveBeenCalledTimes(1);
     expect(screen.getByText("已选 4 条")).toBeInTheDocument();
+  });
+
+  it("DataTable supports server-side manualSorting/manualPagination + en-US i18n and BadgeAnchor max/showZero", () => {
+    const onSort = vi.fn();
+    const onPage = vi.fn();
+    const onSize = vi.fn();
+
+    render(
+      <WashiProvider locale="en-US">
+        <DataTable
+          rows={[{ id: "1", name: "ServerRow" }]}
+          columns={[
+            {
+              key: "name",
+              header: "Name",
+              sortable: true,
+              sortValue: (r) => r.name,
+              render: (r) => r.name,
+            },
+          ]}
+          getRowId={(r) => r.id}
+          manualSorting
+          sorting={[]}
+          onSortingChange={onSort}
+          manualPagination
+          totalRows={120}
+          page={1}
+          pageSize={20}
+          onPageChange={onPage}
+          onPageSizeChange={onSize}
+        />
+        <BadgeAnchor count={150} max={99}>
+          <Button loading>Saving</Button>
+        </BadgeAnchor>
+        <BadgeAnchor count={0}>
+          <span>ZeroBadgeHost</span>
+        </BadgeAnchor>
+      </WashiProvider>
+    );
+
+    // DataTable en-US i18n + server sorting + pagination
+    expect(screen.getByText(/120/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Name/ }));
+    expect(onSort).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onPage).toHaveBeenCalledWith(2);
+
+    // BadgeAnchor max={99} -> "99+", content=0 hidden by default
+    expect(screen.getByText("99+")).toBeInTheDocument();
+    expect(screen.queryByText("0")).not.toBeInTheDocument();
+  });
+
+  it("AlertDialog supports async onConfirm loading state and auto-closes on resolve", async () => {
+    let resolveConfirm!: () => void;
+    const onConfirm = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveConfirm = resolve;
+        })
+    );
+    const onClose = vi.fn();
+
+    render(
+      <WashiProvider locale="en-US">
+        <AlertDialog
+          open
+          onClose={onClose}
+          title="Delete Cluster"
+          description="Confirm removal"
+          onConfirm={onConfirm}
+        />
+      </WashiProvider>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => {
+      resolveConfirm();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("DataTable & TreeView expose skeleton loading, inline error retry, and clear-search recovery (Nielsen H1/H3/H9)", () => {
@@ -677,8 +878,8 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
       />
     );
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "NoMatch" } });
-    expect(screen.getByText(/未找到匹配「NoMatch」的记录/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "清空搜索条件" }));
+    expect(screen.getByText(/未找到匹配「NoMatch」/)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "清空搜索条件" })[0]);
     expect(screen.getByText("Alpha")).toBeInTheDocument();
 
     render(<TreeView nodes={[]} error="权限接口 503" onRetry={onRetryTree} />);

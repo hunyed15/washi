@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRotateLeft, ChevronDown, ChevronUp, Magnifier } from "@gravity-ui/icons";
 import { cn } from "../utils";
 import { Button } from "./Button";
+import { useWashi } from "./WashiProvider";
 
 export interface ListFilterBarProps {
   /** Primary always-visible filter inputs (typically 2-3 controls) */
@@ -39,13 +40,22 @@ export function ListFilterBar({
   onSearch,
   onReset,
   loading = false,
-  searchLabel = "查询",
-  resetLabel = "重置",
+  searchLabel,
+  resetLabel,
   advancedCount,
   flat = false,
   className,
 }: ListFilterBarProps) {
+  const { messages } = useWashi();
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const collapseRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = collapseRef.current;
+    if (!el) return;
+    if (expanded) el.removeAttribute("inert");
+    else el.setAttribute("inert", "");
+  }, [expanded]);
 
   return (
     <div
@@ -62,15 +72,15 @@ export function ListFilterBar({
           {(onSearch || onReset || advancedFilters) && (
             <div className="flex items-center gap-2">
               {onSearch && (
-                <Button size="sm" variant="primary" isDisabled={loading} onClick={onSearch}>
-                  <Magnifier className="size-3.5" />
-                  {loading ? "查询中…" : searchLabel}
+                <Button size="sm" variant="primary" loading={loading} onPress={onSearch}>
+                  {!loading && <Magnifier className="size-3.5" />}
+                  {loading ? messages.loading : (searchLabel ?? messages.query)}
                 </Button>
               )}
               {onReset && (
-                <Button size="sm" variant="secondary" onClick={onReset}>
+                <Button size="sm" variant="secondary" onPress={onReset}>
                   <ArrowRotateLeft className="size-3.5" />
-                  {resetLabel}
+                  {resetLabel ?? messages.reset}
                 </Button>
               )}
               {advancedFilters && (
@@ -80,7 +90,7 @@ export function ListFilterBar({
                   onClick={() => setExpanded((v) => !v)}
                   className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[8px] px-2.5 text-[12.5px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
                 >
-                  <span>{expanded ? "收起筛选" : "高级筛选"}</span>
+                  <span>{expanded ? messages.collapseFilters : messages.advancedFilters}</span>
                   {advancedCount !== undefined && advancedCount > 0 && (
                     <span className="w-num rounded-full bg-accent px-1.5 py-0.5 text-[11px] leading-none text-accent-fg">
                       {advancedCount}
@@ -101,7 +111,12 @@ export function ListFilterBar({
       </div>
 
       {advancedFilters && (
-        <div className="w-collapse" data-open={expanded ? "true" : "false"}>
+        <div
+          ref={collapseRef}
+          className="w-collapse"
+          data-open={expanded ? "true" : "false"}
+          aria-hidden={!expanded}
+        >
           <div>
             <div className="flex flex-wrap items-center gap-2.5 border-t border-separator pt-3">
               {advancedFilters}

@@ -10,14 +10,20 @@ import {
   CommandMenu,
   DataTable,
   Input,
+  KanbanBoard,
   ListFilterBar,
+  MultiSelect,
+  OtpInput,
   Pagination,
+  PasswordInput,
+  Stepper,
   TreeView,
   WashiProvider,
 } from "@washi/web";
+import { WorkbenchTabs } from "@washi/pc";
 
 describe("Automated Accessibility Audits (vitest-axe / WCAG 2.1)", () => {
-  it("core controls, forms, data table, bar list, and AI approval card pass axe with 0 violations", async () => {
+  it("core controls, forms, data table, kanban, stepper, desktop tabs, and AI approval card pass axe with 0 violations", async () => {
     const { container } = render(
       <WashiProvider locale="zh-CN">
         <main>
@@ -25,6 +31,15 @@ describe("Automated Accessibility Audits (vitest-axe / WCAG 2.1)", () => {
           <h2>Controls &amp; Data</h2>
           <Button variant="primary">Submit Action</Button>
           <Input label="Project Name" placeholder="Enter name" />
+          <MultiSelect
+            label="Target Platforms"
+            options={[
+              { value: "web", label: "Web" },
+              { value: "pc", label: "PC" },
+            ]}
+          />
+          <PasswordInput label="Account Password" defaultValue="Washi@2026" />
+          <OtpInput label="Security Code" value="123456" onChange={() => {}} />
           <Alert tone="info" title="System Notice" description="All nodes operational" />
           <Card>
             <Card.Header>
@@ -54,6 +69,30 @@ describe("Automated Accessibility Audits (vitest-axe / WCAG 2.1)", () => {
               { name: "Web", value: 1200 },
               { name: "PC", value: 800 },
             ]}
+          />
+          <KanbanBoard
+            columns={[
+              { id: "todo", title: "Todo", tasks: [{ id: "t1", title: "Ship v2.3", assignee: "Lin" }] },
+              { id: "done", title: "Done", tasks: [] },
+            ]}
+            onMoveTask={() => {}}
+          />
+          <Stepper
+            activeStep={1}
+            onStepClick={() => {}}
+            steps={[
+              { id: "st-1", title: "Configure", description: "Select schema" },
+              { id: "st-2", title: "Verify", description: "Run checks" },
+            ]}
+          />
+          <WorkbenchTabs
+            tabs={[
+              { id: "tab1", title: "main.ts" },
+              { id: "tab2", title: "theme.css" },
+            ]}
+            activeId="tab1"
+            onSelect={() => {}}
+            onClose={() => {}}
           />
           <ApprovalCard
             request={{

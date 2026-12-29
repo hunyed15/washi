@@ -122,17 +122,9 @@ export function ComposerPanel({
   onRemoveAttachment,
   queued = [],
   onRemoveQueued,
-  mentions = [
-    { id: "m1", label: "tokens.ts", meta: "packages/tokens/src/tokens.ts" },
-    { id: "m2", label: "Button.tsx", meta: "packages/web/src/components/Button.tsx" },
-    { id: "m3", label: "DESIGN.md", meta: "设计规范" },
-  ],
-  commands = [
-    { id: "cmd1", command: "/plan", description: "生成分步改动计划并等待确认" },
-    { id: "cmd2", command: "/review", description: "检查无障碍、令牌与包体约束" },
-    { id: "cmd3", command: "/compact", description: "压缩上下文摘要释放窗口" },
-  ],
-  placeholder = "输入指令，使用 @ 引用文件或 / 调用工作流…",
+  mentions = [],
+  commands = [],
+  placeholder = "输入指令，使用 @ 引用上下文或 / 调用命令…",
   className,
 }: ComposerPanelProps) {
   const [openMenu, setOpenMenu] = useState<"model" | "permission" | "mention" | "slash" | null>(
@@ -186,33 +178,16 @@ export function ComposerPanel({
   };
 
   useEffect(() => {
-    if (triggerMatch?.sigil === "@") {
+    if (triggerMatch?.sigil === "@" && mentions.length > 0) {
       setOpenMenu("mention");
       setMenuIndex(0);
-    } else if (triggerMatch?.sigil === "/") {
+    } else if (triggerMatch?.sigil === "/" && commands.length > 0) {
       setOpenMenu("slash");
       setMenuIndex(0);
     } else {
       setOpenMenu((cur) => (cur === "mention" || cur === "slash" ? null : cur));
     }
-  }, [triggerMatch]);
-
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpenMenu(null);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenMenu(null);
-    };
-    document.addEventListener("mousedown", onDocClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDocClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, []);
+  }, [triggerMatch, mentions.length, commands.length]);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -583,7 +558,7 @@ export function ComposerPanel({
                 type="button"
                 onClick={onStop}
                 aria-label="停止生成"
-                className="flex size-8 cursor-pointer items-center justify-center rounded-[8px] bg-fg text-surface transition-transform active:scale-95"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-[8px] bg-fg text-surface transition-transform duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)] active:translate-y-[0.5px] motion-reduce:active:translate-y-0"
               >
                 <SquareFill className="size-3" />
               </button>
@@ -595,9 +570,9 @@ export function ComposerPanel({
                 aria-label={isStreaming ? "加入发送队列" : "发送消息"}
                 title={isStreaming ? "加入发送队列" : "发送消息"}
                 className={cn(
-                  "flex size-8 items-center justify-center rounded-[8px] transition-[background-color,color,transform] duration-[var(--w-dur-fast)]",
+                  "flex size-8 items-center justify-center rounded-[8px] transition-[background-color,color,transform] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)]",
                   hasText
-                    ? "cursor-pointer bg-accent text-accent-fg hover:bg-accent-hover active:scale-95"
+                    ? "cursor-pointer bg-accent text-accent-fg hover:bg-accent-hover active:translate-y-[0.5px] motion-reduce:active:translate-y-0"
                     : "cursor-not-allowed bg-fill text-fg-muted"
                 )}
               >

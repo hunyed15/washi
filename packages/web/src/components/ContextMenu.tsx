@@ -2,6 +2,8 @@
 
 import {
   useEffect,
+  useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -10,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../utils";
+import { isTopOverlay, pushOverlay, removeOverlay, shouldSkipExitDelay } from "./overlayStack";
 
 export interface ContextMenuItem {
   id: string;
@@ -34,64 +37,118 @@ export interface ContextMenuProps {
   className?: string;
 }
 
+const EXIT_MS = 110;
+
 export function ContextMenu({ sections, onAction, children, className }: ContextMenuProps) {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const overlayId = useId();
+  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
+  const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
+  const [exiting, setExiting] = useState(false);
+  const [zIndex, setZIndex] = useState(70);
   const [activeIdx, setActiveIdx] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const flatEnabled = useMemo(
     () => sections.flatMap((s) => s.items).filter((it) => !it.disabled),
     [sections]
   );
 
+  const closeMenu = () => {
+    removeOverlay(overlayId);
+    const restore = previousFocusRef.current;
+    previousFocusRef.current = null;
+    if (shouldSkipExitDelay()) {
+      setAnchor(null);
+      setCoords(null);
+      setExiting(false);
+      restore?.focus?.();
+      return;
+    }
+    setExiting(true);
+    window.setTimeout(() => {
+      setAnchor(null);
+      setCoords(null);
+      setExiting(false);
+      restore?.focus?.();
+    }, EXIT_MS);
+  };
+
   const handleContextMenu = (e: ReactMouseEvent<HTMLDivElement>) => {
     e.preventDefault();
-    const menuW = 224;
-    const menuH = 240;
-    const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
-    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-    const x = Math.max(8, Math.min(e.clientX, vw - menuW - 8));
-    const y = Math.max(8, Math.min(e.clientY, vh - menuH - 8));
-    setPos({ x, y });
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    setExiting(false);
+    setZIndex(pushOverlay(overlayId));
+    setAnchor({ x: e.clientX, y: e.clientY });
+    setCoords({ x: e.clientX, y: e.clientY });
     setActiveIdx(0);
   };
 
+  // Clamp using real rendered menu size instead of hardcoded 224x240 guess
+  useLayoutEffect(() => {
+    if (!anchor || !menuRef.current || typeof window === "undefined") return;
+    const rect = menuRef.current.getBoundingClientRect();
+    const w = rect.width > 0 ? rect.width : 224;
+    const h = rect.height > 0 ? rect.height : 220;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const x = Math.max(8, Math.min(anchor.x, Math.max(8, vw - w - 8)));
+    const y = Math.max(8, Math.min(anchor.y, Math.max(8, vh - h - 8)));
+    setCoords({ x, y });
+    menuRef.current.focus();
+  }, [anchor]);
+
+  useEffect(() => () => removeOverlay(overlayId), [overlayId]);
+
   useEffect(() => {
-    if (!pos) return;
-    const onPointer = (e: MouseEvent) => {
+    if (!anchor || exiting) return;
+    const onOutsidePointer = (e: Event) => {
+      if (!isTopOverlay(overlayId)) return;
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setPos(null);
+        closeMenu();
       }
     };
     const onKey = (e: KeyboardEvent) => {
+      if (!isTopOverlay(overlayId)) return;
       if (e.key === "Escape") {
         e.preventDefault();
-        setPos(null);
+        closeMenu();
       } else if (e.key === "ArrowDown" && flatEnabled.length > 0) {
         e.preventDefault();
         setActiveIdx((i) => (i + 1) % flatEnabled.length);
       } else if (e.key === "ArrowUp" && flatEnabled.length > 0) {
         e.preventDefault();
         setActiveIdx((i) => (i - 1 + flatEnabled.length) % flatEnabled.length);
-      } else if (e.key === "Enter" && flatEnabled[activeIdx]) {
+      } else if (e.key === "Home" && flatEnabled.length > 0) {
+        e.preventDefault();
+        setActiveIdx(0);
+      } else if (e.key === "End" && flatEnabled.length > 0) {
+        e.preventDefault();
+        setActiveIdx(flatEnabled.length - 1);
+      } else if ((e.key === "Enter" || e.key === " ") && flatEnabled[activeIdx]) {
         e.preventDefault();
         const picked = flatEnabled[activeIdx];
         picked.onSelect?.();
         onAction?.(picked.id);
-        setPos(null);
+        closeMenu();
       }
     };
-    const onScroll = () => setPos(null);
+    const onScroll = (e: Event) => {
+      if (e.target instanceof Node && menuRef.current?.contains(e.target)) return;
+      closeMenu();
+    };
 
-    document.addEventListener("mousedown", onPointer);
+    const pointerEvt =
+      typeof window !== "undefined" && "PointerEvent" in window ? "pointerdown" : "mousedown";
+    document.addEventListener(pointerEvt, onOutsidePointer);
     document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
     return () => {
-      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener(pointerEvt, onOutsidePointer);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
     };
-  }, [pos, flatEnabled, activeIdx, onAction]);
+  }, [anchor, exiting, flatEnabled, activeIdx, onAction, overlayId]);
 
   return (
     <>
@@ -99,15 +156,20 @@ export function ContextMenu({ sections, onAction, children, className }: Context
         {children}
       </div>
 
-      {pos &&
+      {coords &&
         typeof document !== "undefined" &&
         createPortal(
           <div
             ref={menuRef}
             role="menu"
+            tabIndex={-1}
             aria-label="上下文菜单"
-            style={{ position: "fixed", top: pos.y, left: pos.x, zIndex: 70 }}
-            className="w-overlay w-popover-enter w-56 rounded-[12px] p-1.5"
+            data-state={exiting ? "closed" : "open"}
+            style={{ position: "fixed", top: coords.y, left: coords.x, zIndex }}
+            className={cn(
+              "w-overlay max-h-[min(360px,calc(100vh-16px))] w-56 overflow-y-auto rounded-[12px] p-1.5 outline-none",
+              exiting ? "w-popover-exit" : "w-popover-enter"
+            )}
           >
             {sections.map((sec, sIdx) => (
               <div
@@ -135,7 +197,7 @@ export function ContextMenu({ sections, onAction, children, className }: Context
                         if (item.disabled) return;
                         item.onSelect?.();
                         onAction?.(item.id);
-                        setPos(null);
+                        closeMenu();
                       }}
                       className={cn(
                         "flex w-full items-center justify-between gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[12.5px] transition-colors",

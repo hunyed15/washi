@@ -80,7 +80,7 @@ export function MobileShell({
           <View style={{ minWidth: 0, flex: 1 }}>
             <Text
               numberOfLines={1}
-              style={{ fontSize: 14.5, fontWeight: 500, color: colors.fg }}
+              style={{ fontSize: 14.5, fontWeight: "500", color: colors.fg }}
             >
               {title}
             </Text>
@@ -136,13 +136,13 @@ export interface MobileListGroupProps {
 }
 
 export function MobileListGroup({ title, items }: MobileListGroupProps) {
-  const { primitives, colors, radius } = useWashiApp();
+  const { primitives, colors, radius, shadow, isNative } = useWashiApp();
   const { View, Text, Pressable } = primitives;
 
   return (
     <View style={{ gap: 6 }}>
       {title && (
-        <Text style={{ paddingLeft: 4, fontSize: 11.5, fontWeight: 500, color: colors.fgMuted }}>
+        <Text style={{ paddingLeft: 4, fontSize: 11.5, fontWeight: "500", color: colors.fgMuted }}>
           {title}
         </Text>
       )}
@@ -154,6 +154,7 @@ export function MobileListGroup({ title, items }: MobileListGroupProps) {
           borderStyle: "solid",
           borderColor: colors.border,
           overflow: "hidden",
+          ...(isNative ? shadow.paper : { boxShadow: "var(--w-shadow-paper)" }),
         }}
       >
         {items.map((item, idx) => {
@@ -189,7 +190,7 @@ export function MobileListGroup({ title, items }: MobileListGroupProps) {
                   </View>
                 )}
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text numberOfLines={1} style={{ fontSize: 13.5, fontWeight: 500, color: colors.fg }}>
+                  <Text numberOfLines={1} style={{ fontSize: 13.5, fontWeight: "500", color: colors.fg }}>
                     {item.label}
                   </Text>
                   {item.description && (
@@ -241,7 +242,7 @@ export interface SwipeCellProps {
 }
 
 export function SwipeCell({ title, subtitle, actions }: SwipeCellProps) {
-  const { primitives, colors, radius } = useWashiApp();
+  const { primitives, colors, radius, shadow, isNative } = useWashiApp();
   const { View, Text, Pressable } = primitives;
   const [revealed, setRevealed] = useState(false);
 
@@ -266,6 +267,7 @@ export function SwipeCell({ title, subtitle, actions }: SwipeCellProps) {
         borderWidth: 1,
         borderStyle: "solid",
         borderColor: colors.border,
+        ...(isNative ? shadow.paper : { boxShadow: "var(--w-shadow-paper)" }),
       }}
     >
       <Pressable
@@ -283,7 +285,7 @@ export function SwipeCell({ title, subtitle, actions }: SwipeCellProps) {
         }}
       >
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontSize: 13.5, fontWeight: 500, color: colors.fg }}>
+          <Text numberOfLines={1} style={{ fontSize: 13.5, fontWeight: "500", color: colors.fg }}>
             {title}
           </Text>
           {subtitle && (
@@ -316,7 +318,7 @@ export function SwipeCell({ title, subtitle, actions }: SwipeCellProps) {
                   backgroundColor: actionBg[tone],
                 }}
               >
-                <Text style={{ fontSize: 12, fontWeight: 500, color: actionFg[tone] }}>
+                <Text style={{ fontSize: 12, fontWeight: "500", color: actionFg[tone] }}>
                   {act.label}
                 </Text>
               </Pressable>
@@ -392,7 +394,7 @@ export function ResultView({
   secondaryActionLabel,
   onSecondaryAction,
 }: ResultViewProps) {
-  const { primitives, colors, radius } = useWashiApp();
+  const { primitives, colors, radius, shadow, isNative } = useWashiApp();
   const { View, Text, Pressable } = primitives;
 
   const badgeMap: Record<WashiTone, { bg: string; fg: string; glyph: string }> = {
@@ -418,6 +420,7 @@ export function ResultView({
         paddingBottom: 22,
         alignItems: "center",
         gap: 10,
+        ...(isNative ? shadow.paper : { boxShadow: "var(--w-shadow-paper)" }),
       }}
     >
       <View
@@ -430,11 +433,11 @@ export function ResultView({
           justifyContent: "center",
         }}
       >
-        <Text style={{ fontSize: 18, fontWeight: 600, color: b.fg }}>{b.glyph}</Text>
+        <Text style={{ fontSize: 18, fontWeight: "600", color: b.fg }}>{b.glyph}</Text>
       </View>
 
       <View style={{ alignItems: "center", gap: 4 }}>
-        <Text style={{ fontSize: 15.5, fontWeight: 500, color: colors.fg }}>{title}</Text>
+        <Text style={{ fontSize: 15.5, fontWeight: "500", color: colors.fg }}>{title}</Text>
         {description && (
           <Text style={{ fontSize: 12.5, color: colors.fgSecondary, textAlign: "center" }}>
             {description}
@@ -459,7 +462,7 @@ export function ResultView({
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 12.5, fontWeight: 500, color: colors.fg }}>
+              <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.fg }}>
                 {secondaryActionLabel}
               </Text>
             </Pressable>
@@ -476,7 +479,7 @@ export function ResultView({
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 12.5, fontWeight: 500, color: colors.accentFg }}>
+              <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.accentFg }}>
                 {primaryActionLabel}
               </Text>
             </Pressable>
@@ -502,7 +505,7 @@ export interface BottomTabBarProps {
 }
 
 export function BottomTabBar({ items, activeId, onChange }: BottomTabBarProps) {
-  const { primitives, colors, radius } = useWashiApp();
+  const { primitives, colors, radius, isNative } = useWashiApp();
   const { View, Text, Pressable } = primitives;
 
   return (
@@ -521,6 +524,8 @@ export function BottomTabBar({ items, activeId, onChange }: BottomTabBarProps) {
         return (
           <Pressable
             key={item.id}
+            accessibilityRole="tab"
+            accessibilityLabel={item.label}
             onPress={() => onChange(item.id)}
             style={{
               flex: 1,
@@ -533,11 +538,19 @@ export function BottomTabBar({ items, activeId, onChange }: BottomTabBarProps) {
               borderRadius: radius.sm,
             }}
           >
-            <View style={{ color: active ? colors.accent : colors.fgMuted }}>{item.icon}</View>
+            <View
+              style={
+                isNative
+                  ? { alignItems: "center", justifyContent: "center" }
+                  : { color: active ? colors.accent : colors.fgMuted }
+              }
+            >
+              {item.icon}
+            </View>
             <Text
               style={{
                 fontSize: 11,
-                fontWeight: active ? 500 : 400,
+                fontWeight: active ? "500" : "400",
                 color: active ? colors.accent : colors.fgMuted,
               }}
             >
@@ -559,7 +572,7 @@ export function BottomTabBar({ items, activeId, onChange }: BottomTabBarProps) {
                   paddingRight: 4,
                 }}
               >
-                <Text style={{ fontSize: 11, fontWeight: 600, color: colors.accentFg }}>
+                <Text style={{ fontSize: 11, fontWeight: "600", color: colors.accentFg }}>
                   {item.badge}
                 </Text>
               </View>
@@ -594,7 +607,7 @@ export function ActionSheet({
   items,
   cancelLabel = "取消",
 }: ActionSheetProps) {
-  const { primitives, colors, radius, isNative } = useWashiApp();
+  const { primitives, colors, radius, shadow, isNative } = useWashiApp();
   const { View, Text, Pressable } = primitives;
   if (!open) return null;
 
@@ -615,12 +628,24 @@ export function ActionSheet({
         backgroundColor: colors.scrim,
       }}
     >
-      <View style={{ width: "100%", maxWidth: 390, gap: 8 }}>
+      <Pressable
+        accessibilityLabel="关闭操作菜单"
+        onPress={onClose}
+        style={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+        }}
+      />
+      <View style={{ width: "100%", maxWidth: 390, gap: 8, zIndex: 1 }}>
         <View
           style={{
             backgroundColor: colors.surface,
             borderRadius: radius.xl,
             overflow: "hidden",
+            ...(isNative ? shadow.overlay : { boxShadow: "var(--w-shadow-overlay)" }),
           }}
         >
           {title && (
@@ -634,7 +659,7 @@ export function ActionSheet({
                 borderStyle: "solid",
               }}
             >
-              <Text style={{ fontSize: 12, fontWeight: 500, color: colors.fgMuted }}>{title}</Text>
+              <Text style={{ fontSize: 12, fontWeight: "500", color: colors.fgMuted }}>{title}</Text>
             </View>
           )}
           {items.map((item, idx) => (
@@ -656,7 +681,7 @@ export function ActionSheet({
               <Text
                 style={{
                   fontSize: 14,
-                  fontWeight: 500,
+                  fontWeight: "500",
                   color: item.tone === "danger" ? colors.dangerFg : colors.fg,
                 }}
               >
@@ -679,9 +704,10 @@ export function ActionSheet({
             backgroundColor: colors.surface,
             alignItems: "center",
             justifyContent: "center",
+            ...(isNative ? shadow.overlay : { boxShadow: "var(--w-shadow-overlay)" }),
           }}
         >
-          <Text style={{ fontSize: 14, fontWeight: 500, color: colors.fg }}>{cancelLabel}</Text>
+          <Text style={{ fontSize: 14, fontWeight: "500", color: colors.fg }}>{cancelLabel}</Text>
         </Pressable>
       </View>
     </View>

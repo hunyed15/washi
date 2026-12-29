@@ -13,6 +13,7 @@ export interface SelectOption<T extends string = string> {
   value: T;
   label: string;
   description?: string;
+  disabled?: boolean;
 }
 
 export interface SelectProps<T extends string = string> {
@@ -25,6 +26,7 @@ export interface SelectProps<T extends string = string> {
   value?: T;
   defaultValue?: T;
   onChange?: (value: T) => void;
+  onBlur?: () => void;
   size?: "sm" | "md";
   variant?: "primary" | "secondary";
   disabled?: boolean;
@@ -42,6 +44,7 @@ export function Select<T extends string = string>({
   value,
   defaultValue,
   onChange,
+  onBlur,
   size = "md",
   variant = "primary",
   disabled = false,
@@ -55,6 +58,7 @@ export function Select<T extends string = string>({
       onSelectionChange={(key) => {
         if (key !== null) onChange?.(String(key) as T);
       }}
+      onBlur={onBlur}
       placeholder={placeholder}
       name={name}
       variant={variant}
@@ -88,7 +92,12 @@ export function Select<T extends string = string>({
       <HeroSelect.Popover>
         <ListBox>
           {options.map((opt) => (
-            <ListBox.Item key={opt.value} id={opt.value} textValue={opt.label}>
+            <ListBox.Item
+              key={opt.value}
+              id={opt.value}
+              textValue={opt.label}
+              isDisabled={opt.disabled}
+            >
               <div className="flex flex-col">
                 <Label className="text-[13px] font-medium text-fg">{opt.label}</Label>
                 {opt.description && (

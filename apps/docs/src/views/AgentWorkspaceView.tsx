@@ -679,6 +679,16 @@ export function AgentWorkspaceView({
           onEffortChange={setEffort}
           permission={permission}
           onPermissionChange={setPermission}
+          mentions={[
+            { id: "m1", label: "checkout.tsx", meta: "src/pages/checkout.tsx" },
+            { id: "m2", label: "useCart.ts", meta: "src/hooks/useCart.ts" },
+            { id: "m3", label: "payment-api", meta: "接口契约与重试规范" },
+          ]}
+          commands={[
+            { id: "c1", command: "review", description: "审查当前变更边界与回归风险" },
+            { id: "c2", command: "test", description: "生成并运行关键路径单元测试" },
+            { id: "c3", command: "fix", description: "定位报错并给出最小修复补丁" },
+          ]}
           attachments={attachments}
           onAddAttachment={handleAddDemoAttachment}
           onRemoveAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}

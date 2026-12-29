@@ -8,9 +8,15 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { color, radius } from "@washi/tokens";
+import { color, radius, shadowRN } from "@washi/tokens";
 
-export type NativeStyle = CSSProperties;
+export type NativeStyle = CSSProperties & {
+  shadowColor?: string;
+  shadowOffset?: { width: number; height: number };
+  shadowOpacity?: number;
+  shadowRadius?: number;
+  elevation?: number;
+};
 
 export interface WashiPrimitiveViewProps {
   style?: NativeStyle;
@@ -52,6 +58,19 @@ export interface WashiAppPrimitives {
   ScrollView: ComponentType<WashiPrimitiveScrollViewProps>;
 }
 
+function stripNativeOnlyStyle(style?: NativeStyle): CSSProperties | undefined {
+  if (!style) return undefined;
+  const {
+    shadowColor: _sc,
+    shadowOffset: _so,
+    shadowOpacity: _sop,
+    shadowRadius: _sr,
+    elevation: _el,
+    ...webStyle
+  } = style;
+  return webStyle;
+}
+
 const WebFallbackView: ComponentType<WashiPrimitiveViewProps> = ({
   style,
   children,
@@ -61,7 +80,12 @@ const WebFallbackView: ComponentType<WashiPrimitiveViewProps> = ({
   <div
     role={accessibilityRole}
     aria-label={accessibilityLabel}
-    style={{ display: "flex", flexDirection: "column", boxSizing: "border-box", ...style }}
+    style={{
+      display: "flex",
+      flexDirection: "column",
+      boxSizing: "border-box",
+      ...stripNativeOnlyStyle(style),
+    }}
   >
     {children}
   </div>
@@ -223,6 +247,7 @@ export interface WashiAppContextValue {
   primitives: WashiAppPrimitives;
   colors: WashiAppColors;
   radius: typeof radius;
+  shadow: typeof shadowRN;
   isNative: boolean;
 }
 
@@ -230,6 +255,7 @@ const WashiAppContext = createContext<WashiAppContextValue>({
   primitives: defaultWebAppPrimitives,
   colors: cssVarColors,
   radius,
+  shadow: shadowRN,
   isNative: false,
 });
 
@@ -254,6 +280,7 @@ export function WashiAppProvider({
       primitives: primitives ?? defaultWebAppPrimitives,
       colors,
       radius,
+      shadow: shadowRN,
       isNative,
     };
   }, [primitives, theme]);

@@ -62,6 +62,18 @@ export interface DataTableProps<T> {
   overscan?: number;
   toolbar?: ReactNode;
   pageSize?: number;
+  /** Controlled/server-side sorting */
+  manualSorting?: boolean;
+  sorting?: SortingState;
+  onSortingChange?: (sorting: SortingState) => void;
+  /** Controlled/server-side pagination */
+  manualPagination?: boolean;
+  totalRows?: number;
+  page?: number;
+  onPageChange?: (page: number) => void;
+  pageSizeOptions?: number[];
+  onPageSizeChange?: (pageSize: number) => void;
+  showQuickJumper?: boolean;
   /** Show skeleton rows while data is fetching (Impeccable Operate 7-state) */
   loading?: boolean;
   /** Number of skeleton placeholder rows when loading is true */
@@ -95,6 +107,16 @@ export function DataTable<T>({
   overscan = 6,
   toolbar,
   pageSize,
+  manualSorting = false,
+  sorting: controlledSorting,
+  onSortingChange,
+  manualPagination = false,
+  totalRows,
+  page: controlledPage,
+  onPageChange,
+  pageSizeOptions,
+  onPageSizeChange,
+  showQuickJumper = false,
   loading = false,
   loadingRows = 5,
   error = null,
@@ -105,7 +127,7 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   const { messages } = useWashi();
   const [query, setQuery] = useState("");
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [internalSorting, setInternalSorting] = useState<SortingState>([]);
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => {
     const initial: VisibilityState = {};
@@ -115,9 +137,18 @@ export function DataTable<T>({
     return initial;
   });
   const [colMenuOpen, setColMenuOpen] = useState(false);
-  const [pageIndex, setPageIndex] = useState(0);
+  const [internalPageIndex, setInternalPageIndex] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
   const colBtnRef = useRef<HTMLButtonElement>(null);
+
+  const sorting = controlledSorting ?? internalSorting;
+  const pageIndex = controlledPage !== undefined ? Math.max(0, controlledPage - 1) : internalPageIndex;
+
+  const setPage = (nextOneBased: number) => {
+    const idx = Math.max(0, nextOneBased - 1);
+    if (controlledPage === undefined) setInternalPageIndex(idx);
+    onPageChange?.(idx + 1);
+  };
 
   const filteredData = useMemo(() => {
     if (!searchable || !query.trim() || !searchFilter) return rows;
@@ -131,36 +162,52 @@ export function DataTable<T>({
         id: col.key,
         header: () => col.header,
         accessorFn: col.sortValue ? (row: T) => col.sortValue!(row) : () => "",
-        enableSorting: Boolean(col.sortValue),
+        enableSorting: Boolean(col.sortValue || manualSorting),
         enableHiding: col.hideable !== false,
         cell: (ctx) => col.render(ctx.row.original),
         meta: col,
       })),
-    [columns]
+    [columns, manualSorting]
   );
+
+  const effectivePageSize =
+    pageSize && pageSize > 0 ? pageSize : Math.max(1, filteredData.length || 10);
+  const totalCount = manualPagination && totalRows !== undefined ? totalRows : filteredData.length;
 
   const table = useReactTable({
     data: filteredData,
     columns: columnDefs,
     getRowId,
+    manualSorting,
+    manualPagination,
+    pageCount:
+      manualPagination && pageSize && pageSize > 0
+        ? Math.max(1, Math.ceil(totalCount / pageSize))
+        : undefined,
     state: {
       sorting,
       columnVisibility,
       expanded,
       pagination: {
         pageIndex,
-        pageSize: pageSize && pageSize > 0 ? pageSize : Math.max(1, filteredData.length || 10),
+        pageSize: effectivePageSize,
       },
     },
-    onSortingChange: setSorting,
+    onSortingChange: (updater) => {
+      const next = typeof updater === "function" ? updater(sorting) : updater;
+      if (controlledSorting === undefined) setInternalSorting(next);
+      onSortingChange?.(next);
+    },
     onColumnVisibilityChange: setColumnVisibility,
     onExpandedChange: setExpanded,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: manualSorting ? undefined : getSortedRowModel(),
+    getPaginationRowModel: manualPagination ? undefined : getPaginationRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
     getRowCanExpand: () => Boolean(renderSubRow),
   });
+
+  const stickyOffsetPx = (renderSubRow ? 36 : 0) + (selectable ? 40 : 0);
 
   const visibleRowModels = table.getRowModel().rows;
   const visibleIds = visibleRowModels.map((r) => r.id);
@@ -215,18 +262,18 @@ export function DataTable<T>({
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
-                  setPageIndex(0);
+                  setPage(1);
                 }}
                 placeholder={searchPlaceholder ?? messages.searchPlaceholder}
-                className="w-field-surface h-8 w-56 rounded-[8px] pr-8 pl-8 text-[13px] text-fg placeholder:text-fg-muted focus:shadow-[0_0_0_2px_var(--w-accent)] focus:outline-none"
+                className="w-field-surface h-8 w-56 rounded-[8px] pr-8 pl-8 text-[13px] text-fg placeholder:text-fg-muted focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
-                  aria-label="清空搜索"
+                  aria-label={messages.clearSearch}
                   onClick={() => {
                     setQuery("");
-                    setPageIndex(0);
+                    setPage(1);
                   }}
                   className="absolute right-2 flex size-5 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill hover:text-fg"
                 >
@@ -284,7 +331,7 @@ export function DataTable<T>({
       {selectable && selectedIds.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-accent-soft px-3.5 py-2 text-[12.5px]">
           <span className="w-num font-medium text-accent-soft-fg">
-            已选中 {selectedIds.length} 项
+            {messages.selectedCountPrefix} {selectedIds.length} {messages.selectedCountSuffix}
           </span>
           <div className="flex items-center gap-2">
             {bulkActions}
@@ -346,11 +393,12 @@ export function DataTable<T>({
                               ? "descending"
                               : undefined
                         }
+                        style={sticky ? { left: stickyOffsetPx } : undefined}
                         className={cn(
                           "px-3.5 py-2.5 text-[12px] font-medium text-fg-secondary",
                           meta?.align === "right" && "text-right",
                           meta?.widthClass,
-                          sticky && "sticky left-0 z-10 bg-surface-muted/95 backdrop-blur-xs"
+                          sticky && "sticky z-10 bg-surface-muted"
                         )}
                       >
                         {sortable ? (
@@ -419,7 +467,7 @@ export function DataTable<T>({
                       <span className="flex size-8 items-center justify-center rounded-[8px] bg-danger-soft text-danger-fg">
                         <CircleExclamation className="size-4" />
                       </span>
-                      <p className="font-medium text-fg">数据加载失败</p>
+                      <p className="font-medium text-fg">{messages.loadFailed}</p>
                       <p className="text-[12.5px] text-fg-secondary">{error}</p>
                       {onRetry && (
                         <button
@@ -428,7 +476,7 @@ export function DataTable<T>({
                           className="w-btn-secondary mt-1 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium transition-colors"
                         >
                           <ArrowRotateLeft className="size-3.5" />
-                          <span>重新加载</span>
+                          <span>{messages.retry}</span>
                         </button>
                       )}
                     </div>
@@ -504,12 +552,19 @@ export function DataTable<T>({
                             return (
                               <td
                                 key={cell.id}
+                                style={sticky ? { left: stickyOffsetPx } : undefined}
                                 className={cn(
                                   "px-3.5 py-2.5 text-[13px] text-fg",
                                   !isFirst && "border-t border-separator",
                                   meta?.align === "right" && "text-right",
                                   meta?.widthClass,
-                                  sticky && "sticky left-0 z-10 bg-surface"
+                                  sticky &&
+                                    cn(
+                                      "sticky z-10 transition-colors",
+                                      isSelected
+                                        ? "bg-surface-muted"
+                                        : "bg-surface group-hover:bg-surface-muted"
+                                    )
                                 )}
                               >
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -547,7 +602,7 @@ export function DataTable<T>({
                         <div className="flex flex-col items-center gap-2">
                           <span>
                             {query.trim()
-                              ? `未找到匹配「${query.trim()}」的记录`
+                              ? `${messages.noMatchPrefix}「${query.trim()}」`
                               : (emptyText ?? messages.emptyData)}
                           </span>
                           {query.trim() && (
@@ -555,11 +610,11 @@ export function DataTable<T>({
                               type="button"
                               onClick={() => {
                                 setQuery("");
-                                setPageIndex(0);
+                                setPage(1);
                               }}
                               className="cursor-pointer rounded-[7px] px-2.5 py-1 text-[12px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
                             >
-                              清空搜索条件
+                              {messages.clearSearch}
                             </button>
                           )}
                         </div>
@@ -573,13 +628,17 @@ export function DataTable<T>({
         </div>
       </div>
 
-      {pageSize && pageSize > 0 && totalPages > 1 && (
+      {pageSize && pageSize > 0 && (totalPages > 1 || Boolean(onPageSizeChange)) && (
         <Pagination
           size="sm"
           page={Math.min(pageIndex + 1, totalPages)}
           totalPages={totalPages}
-          totalItems={filteredData.length}
-          onChange={(p) => setPageIndex(Math.max(0, p - 1))}
+          totalItems={totalCount}
+          pageSize={pageSize}
+          pageSizeOptions={pageSizeOptions}
+          onPageSizeChange={onPageSizeChange}
+          showQuickJumper={showQuickJumper}
+          onChange={(p) => setPage(p)}
         />
       )}
     </div>

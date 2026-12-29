@@ -92,6 +92,7 @@
         "packages/web/src/components/agent/VoiceInputBar.tsx",
         "packages/web/src/components/agent/types.ts",
         "packages/web/src/components/agent/useWashiChat.ts",
+        "packages/web/src/components/overlayStack.ts",
         "packages/web/src/components/pro/ActivityRings.tsx",
         "packages/web/src/components/pro/CommandMenu.tsx",
         "packages/web/src/components/pro/KanbanBoard.tsx",
@@ -288,7 +289,8 @@
       ],
       "registryDependencies": [
         "core",
-        "washi-provider"
+        "washi-provider",
+        "context-menu"
       ]
     },
     {
@@ -296,7 +298,8 @@
       "module": "web",
       "files": [
         "packages/web/src/components/ContextMenu.tsx",
-        "packages/web/src/components/FloatingPortal.tsx"
+        "packages/web/src/components/FloatingPortal.tsx",
+        "packages/web/src/components/overlayStack.ts"
       ],
       "exports": [
         "ContextMenu",

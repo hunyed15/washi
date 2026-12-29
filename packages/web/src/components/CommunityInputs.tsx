@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { Check, ChevronDown, Eye, EyeSlash, Magnifier, Xmark } from "@gravity-ui/icons";
 import {
   evaluatePasswordStrength,
@@ -23,32 +23,44 @@ export interface MultiSelectOption {
 }
 
 export interface MultiSelectProps {
+  ref?: Ref<HTMLInputElement>;
+  name?: string;
   label?: string;
   description?: string;
+  error?: string;
   placeholder?: string;
   options: MultiSelectOption[];
   value?: string[];
   defaultValue?: string[];
   onChange?: (values: string[]) => void;
+  onBlur?: () => void;
   maxVisibleTags?: number;
   disabled?: boolean;
+  readOnly?: boolean;
   className?: string;
 }
 
 export function MultiSelect({
+  ref,
+  name,
   label,
   description,
-  placeholder = "选择或搜索标签…",
+  error,
+  placeholder,
   options,
   value,
   defaultValue = [],
   onChange,
+  onBlur,
   maxVisibleTags = 4,
   disabled = false,
+  readOnly = false,
   className,
 }: MultiSelectProps) {
   const { messages } = useWashi();
+  const inputId = useId();
   const listboxId = useId();
+  const msgId = useId();
   const [internal, setInternal] = useState<string[]>(defaultValue);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -117,19 +129,24 @@ export function MultiSelect({
 
   return (
     <div ref={containerRef} className={cn("relative flex w-full flex-col gap-1.5", className)}>
-      {label && <span className="text-[13px] font-medium text-fg">{label}</span>}
+      {label && (
+        <label htmlFor={inputId} className="text-[13px] font-medium text-fg">
+          {label}
+        </label>
+      )}
 
       <div
         ref={triggerRef}
         onClick={() => {
-          if (!disabled) {
+          if (!disabled && !readOnly) {
             setOpen(true);
             inputRef.current?.focus();
           }
         }}
         className={cn(
-          "w-paper flex min-h-[var(--w-h-md)] w-full flex-wrap items-center gap-1.5 rounded-[8px] px-2 py-1 transition-shadow",
-          open && "shadow-[0_0_0_1.5px_var(--w-accent)]",
+          "w-field-surface flex min-h-[var(--w-h-md)] w-full flex-wrap items-center gap-1.5 rounded-[8px] px-2 py-1 transition-shadow",
+          open && "w-focus-ring",
+          error && "shadow-[0_0_0_1.5px_var(--w-danger)]",
           disabled && "pointer-events-none opacity-50"
         )}
       >
@@ -163,22 +180,35 @@ export function MultiSelect({
         )}
 
         <input
-          ref={inputRef}
+          ref={(el) => {
+            inputRef.current = el;
+            if (typeof ref === "function") ref(el);
+            else if (ref) ref.current = el;
+          }}
+          id={inputId}
+          name={name}
           type="text"
           role="combobox"
           aria-expanded={open}
           aria-controls={listboxId}
           aria-activedescendant={activeOptId}
           aria-autocomplete="list"
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error || description ? msgId : undefined}
+          aria-label={!label ? (placeholder ?? messages.searchPlaceholder) : undefined}
           value={query}
           disabled={disabled}
-          onFocus={() => setOpen(true)}
+          readOnly={readOnly}
+          onFocus={() => {
+            if (!readOnly) setOpen(true);
+          }}
+          onBlur={onBlur}
           onChange={(e) => {
             setQuery(e.target.value);
-            if (!open) setOpen(true);
+            if (!open && !readOnly) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder={selected.length === 0 ? placeholder : ""}
+          placeholder={selected.length === 0 ? (placeholder ?? messages.selectPlaceholder) : ""}
           className="min-w-[80px] flex-1 bg-transparent px-1 text-[13px] text-fg outline-none placeholder:text-fg-muted"
         />
 
@@ -284,21 +314,36 @@ export function MultiSelect({
         </div>
       </FloatingPortal>
 
-      {description && <span className="text-[12px] text-fg-muted">{description}</span>}
+      {error ? (
+        <span id={msgId} role="alert" className="text-[12px] text-danger-fg">
+          {error}
+        </span>
+      ) : (
+        description && (
+          <span id={msgId} className="text-[12px] text-fg-muted">
+            {description}
+          </span>
+        )
+      )}
     </div>
   );
 }
 
 /* ---------- PasswordInput (Strength Meter + Visibility Toggle) ---------- */
 export interface PasswordInputProps {
+  ref?: Ref<HTMLInputElement>;
+  name?: string;
   label?: string;
   description?: string;
+  error?: string;
   placeholder?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (val: string) => void;
+  onBlur?: () => void;
   showStrengthMeter?: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
   className?: string;
 }
 
@@ -319,17 +364,24 @@ const meterTextCls: Record<WashiTone, string> = {
 };
 
 export function PasswordInput({
+  ref,
+  name,
   label,
   description,
-  placeholder = "输入安全密码…",
+  error,
+  placeholder,
   value,
   defaultValue = "",
   onChange,
+  onBlur,
   showStrengthMeter = true,
   disabled = false,
+  readOnly = false,
   className,
 }: PasswordInputProps) {
-  const { locale } = useWashi();
+  const { locale, messages } = useWashi();
+  const inputId = useId();
+  const msgId = useId();
   const [internal, setInternal] = useState(defaultValue);
   const [visible, setVisible] = useState(false);
 
@@ -366,26 +418,50 @@ export function PasswordInput({
 
   return (
     <div className={cn("flex w-full flex-col gap-1.5", className)}>
-      {label && <span className="text-[13px] font-medium text-fg">{label}</span>}
+      {label && (
+        <label htmlFor={inputId} className="text-[13px] font-medium text-fg">
+          {label}
+        </label>
+      )}
 
-      <div className="w-paper flex h-[var(--w-h-md)] items-center gap-2 rounded-[8px] px-3 focus-within:shadow-[0_0_0_1.5px_var(--w-accent)]">
+      <div
+        className={cn(
+          "w-field-surface flex h-[var(--w-h-md)] items-center gap-2 rounded-[8px] px-3 transition-shadow focus-within:shadow-[0_0_0_2px_var(--w-focus)]",
+          error && "shadow-[0_0_0_1.5px_var(--w-danger)]",
+          disabled && "opacity-50"
+        )}
+      >
         <input
+          ref={ref}
+          id={inputId}
+          name={name}
           type={visible ? "text" : "password"}
           value={val}
           disabled={disabled}
+          readOnly={readOnly}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error || description ? msgId : undefined}
+          aria-label={!label ? (placeholder ?? messages.passwordPlaceholder) : undefined}
+          onBlur={onBlur}
           onChange={(e) => handleChange(e.target.value)}
-          placeholder={placeholder}
+          placeholder={placeholder ?? messages.passwordPlaceholder}
           className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-fg outline-none placeholder:font-sans placeholder:text-fg-muted"
         />
         <button
           type="button"
-          aria-label={visible ? "隐藏密码" : "显示密码"}
+          aria-label={visible ? messages.hidePassword : messages.showPassword}
           onClick={() => setVisible((v) => !v)}
           className="cursor-pointer rounded-[6px] p-1 text-fg-muted transition-colors hover:bg-fill hover:text-fg"
         >
           {visible ? <EyeSlash className="size-4" /> : <Eye className="size-4" />}
         </button>
       </div>
+
+      {error && (
+        <span id={msgId} role="alert" className="text-[12px] text-danger-fg">
+          {error}
+        </span>
+      )}
 
       {showStrengthMeter && (
         <div className="mt-0.5 flex flex-col gap-1.5">
