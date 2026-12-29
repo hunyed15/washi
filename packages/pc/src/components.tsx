@@ -16,7 +16,7 @@ export function ShortcutBadge({ keys, className }: ShortcutBadgeProps) {
       {keys.map((k, idx) => (
         <kbd
           key={`${k}-${idx}`}
-          className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-separator bg-surface px-1 font-mono text-[10.5px] font-medium text-fg-secondary"
+          className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-separator bg-surface px-1 font-mono text-[11px] font-medium text-fg-secondary"
         >
           {k}
         </kbd>
@@ -87,7 +87,7 @@ export function WindowTitlebar({
         <div data-tauri-drag-region="" className="flex min-w-0 items-center gap-2">
           <span className="truncate text-[13px] font-medium text-fg">{title}</span>
           {subtitle && (
-            <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[10.5px] text-fg-muted">
+            <span className="shrink-0 whitespace-nowrap rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
               {subtitle}
             </span>
           )}
@@ -98,7 +98,7 @@ export function WindowTitlebar({
         <button
           type="button"
           onClick={onSearchClick}
-          className="hidden h-7 w-72 cursor-pointer items-center justify-between rounded-[8px] border border-separator bg-surface-muted/60 px-2.5 text-[12px] text-fg-muted transition-colors hover:bg-fill sm:flex"
+          className="hidden h-7 w-56 shrink-0 cursor-pointer items-center justify-between rounded-[8px] border border-separator bg-surface-muted/60 px-2.5 text-[12px] text-fg-muted transition-colors hover:bg-fill sm:flex"
         >
           <span className="inline-flex items-center gap-1.5 truncate">
             <Magnifier className="size-3.5 shrink-0" />

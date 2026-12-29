@@ -107,6 +107,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Editorial display serif voice for Persuade / Specimen headlines (paired with sans Operate controls) */
+.w-display-serif {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Clean single-layer architectural specimen surface (replaces multi-level nested card trays) */
+.w-specimen-sheet {
+  background-color: var(--w-surface);
+  border: 1px solid var(--w-border);
+  box-shadow: var(--w-shadow-paper);
+}
+
 .w-segment [data-slot="tabs-list-container"],
 .w-segment [data-slot="tabs-list"] {
   border-radius: 8px;

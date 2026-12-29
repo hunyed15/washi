@@ -2,9 +2,11 @@
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  ArrowRotateLeft,
   Check,
   ChevronDown,
   ChevronRight,
+  CircleExclamation,
   CloudArrowUpIn,
   Copy,
   FileText,
@@ -193,6 +195,12 @@ export interface TreeViewProps {
   onCheckedChange?: (checkedIds: string[], halfCheckedIds: string[]) => void;
   /** Optional hover/focus action slot rendered at the trailing edge of each row */
   renderActions?: (node: TreeNodeData) => ReactNode;
+  /** Show skeleton rows while tree data is loading */
+  loading?: boolean;
+  /** Inline error message with optional retry action */
+  error?: string | null;
+  onRetry?: () => void;
+  emptyText?: string;
   className?: string;
 }
 
@@ -266,6 +274,10 @@ export function TreeView({
   checkedIds,
   onCheckedChange,
   renderActions,
+  loading = false,
+  error = null,
+  onRetry,
+  emptyText = "暂无目录节点",
   className,
 }: TreeViewProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
@@ -424,7 +436,7 @@ export function TreeView({
             </button>
 
             {node.badge !== undefined && (
-              <span className="w-num shrink-0 rounded-[5px] bg-fill px-1.5 py-0.5 text-[10.5px] font-medium text-fg-muted">
+              <span className="w-num shrink-0 rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] font-medium text-fg-muted">
                 {node.badge}
               </span>
             )}
@@ -447,6 +459,55 @@ export function TreeView({
         </div>
       );
     });
+
+  if (loading) {
+    return (
+      <div aria-busy="true" aria-label="加载目录中" className={cn("flex flex-col gap-1.5 py-1", className)}>
+        {[0, 14, 28, 28, 14].map((indent, i) => (
+          <div key={i} style={{ paddingLeft: `${indent + 8}px` }} className="flex h-7 items-center gap-2 pr-3">
+            <span className="size-3.5 shrink-0 rounded bg-fill" />
+            <span className={cn("h-3 rounded bg-fill", i % 2 === 0 ? "w-28" : "w-20")} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        role="alert"
+        className={cn(
+          "flex flex-col items-start gap-2 rounded-[10px] border border-separator bg-surface-muted/40 p-3 text-[12.5px]",
+          className
+        )}
+      >
+        <div className="flex items-center gap-1.5 font-medium text-danger-fg">
+          <CircleExclamation className="size-3.5 shrink-0" />
+          <span>目录加载失败</span>
+        </div>
+        <p className="text-[12px] text-fg-secondary">{error}</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="w-btn-secondary inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-2.5 text-[12px] font-medium"
+          >
+            <ArrowRotateLeft className="size-3" />
+            <span>重试</span>
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (nodes.length === 0) {
+    return (
+      <div className={cn("px-3 py-5 text-center text-[12.5px] text-fg-muted", className)}>
+        {emptyText}
+      </div>
+    );
+  }
 
   return (
     <div role="tree" className={cn("flex flex-col gap-0.5", className)}>
@@ -650,6 +711,11 @@ export interface ChartCardProps<T extends string = string> {
   periods?: Array<SegmentOption<T>>;
   periodValue?: T;
   onPeriodChange?: (v: T) => void;
+  /** Show proportional bar skeleton while chart data is loading */
+  loading?: boolean;
+  /** Inline error state with optional retry recovery */
+  error?: string | null;
+  onRetry?: () => void;
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
@@ -663,6 +729,9 @@ export function ChartCard<T extends string = string>({
   periods,
   periodValue,
   onPeriodChange,
+  loading = false,
+  error = null,
+  onRetry,
   children,
   footer,
   className,
@@ -675,15 +744,21 @@ export function ChartCard<T extends string = string>({
           {subtitle && <div className="mt-0.5 text-[12px] text-fg-muted">{subtitle}</div>}
           {metric && (
             <div className="mt-2 flex items-center gap-2">
-              <span className="w-num text-[24px] leading-none font-medium tracking-[-0.024em] text-fg">
-                {metric}
-              </span>
-              {trend && (
-                <TrendChip
-                  value={trend.value}
-                  direction={trend.direction}
-                  positive={trend.positive}
-                />
+              {loading ? (
+                <span className="inline-block h-6 w-24 rounded-[6px] bg-fill" aria-busy="true" />
+              ) : (
+                <>
+                  <span className="w-num text-[24px] leading-none font-medium tracking-[-0.024em] text-fg">
+                    {metric}
+                  </span>
+                  {trend && (
+                    <TrendChip
+                      value={trend.value}
+                      direction={trend.direction}
+                      positive={trend.positive}
+                    />
+                  )}
+                </>
               )}
             </div>
           )}
@@ -694,7 +769,42 @@ export function ChartCard<T extends string = string>({
         )}
       </div>
 
-      <div className="w-full">{children}</div>
+      <div className="w-full">
+        {loading ? (
+          <div aria-busy="true" aria-label="图表加载中" className="flex h-40 items-end gap-2.5 pt-4">
+            {[42, 68, 54, 82, 61, 90, 72, 48].map((pct, i) => (
+              <span
+                key={i}
+                style={{ height: `${pct}%` }}
+                className="flex-1 rounded-t-[5px] bg-fill"
+              />
+            ))}
+          </div>
+        ) : error ? (
+          <div
+            role="alert"
+            className="flex h-40 flex-col items-center justify-center gap-2 rounded-[10px] border border-separator bg-surface-muted/35 px-4 text-center text-[12.5px]"
+          >
+            <div className="flex items-center gap-1.5 font-medium text-danger-fg">
+              <CircleExclamation className="size-4" />
+              <span>图表加载失败</span>
+            </div>
+            <p className="text-[12px] text-fg-secondary">{error}</p>
+            {onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="w-btn-secondary inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-2.5 text-[12px] font-medium"
+              >
+                <ArrowRotateLeft className="size-3" />
+                <span>重新加载</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          children
+        )}
+      </div>
 
       {footer && (
         <div className="border-t border-separator pt-2.5 text-[12px] text-fg-muted">{footer}</div>

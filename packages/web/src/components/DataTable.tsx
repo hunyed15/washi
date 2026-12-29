@@ -3,11 +3,14 @@
 import { Fragment, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
+  ArrowRotateLeft,
   ArrowUp,
   ChevronDown,
   ChevronRight,
+  CircleExclamation,
   Magnifier,
   Sliders,
+  Xmark,
 } from "@gravity-ui/icons";
 import {
   flexRender,
@@ -59,6 +62,15 @@ export interface DataTableProps<T> {
   overscan?: number;
   toolbar?: ReactNode;
   pageSize?: number;
+  /** Show skeleton rows while data is fetching (Impeccable Operate 7-state) */
+  loading?: boolean;
+  /** Number of skeleton placeholder rows when loading is true */
+  loadingRows?: number;
+  /** Non-destructive inline error message with optional retry recovery */
+  error?: string | null;
+  onRetry?: () => void;
+  /** Render flat bordered frame without outer card elevation (prevents nested-card visual noise) */
+  flat?: boolean;
   emptyText?: string;
   className?: string;
 }
@@ -83,6 +95,11 @@ export function DataTable<T>({
   overscan = 6,
   toolbar,
   pageSize,
+  loading = false,
+  loadingRows = 5,
+  error = null,
+  onRetry,
+  flat = false,
   emptyText,
   className,
 }: DataTableProps<T>) {
@@ -201,8 +218,21 @@ export function DataTable<T>({
                   setPageIndex(0);
                 }}
                 placeholder={searchPlaceholder ?? messages.searchPlaceholder}
-                className="w-field-surface h-8 w-56 rounded-[8px] pr-3 pl-8 text-[13px] text-fg placeholder:text-fg-muted focus:shadow-[0_0_0_2px_var(--w-accent)] focus:outline-none"
+                className="w-field-surface h-8 w-56 rounded-[8px] pr-8 pl-8 text-[13px] text-fg placeholder:text-fg-muted focus:shadow-[0_0_0_2px_var(--w-accent)] focus:outline-none"
               />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="清空搜索"
+                  onClick={() => {
+                    setQuery("");
+                    setPageIndex(0);
+                  }}
+                  className="absolute right-2 flex size-5 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill hover:text-fg"
+                >
+                  <Xmark className="size-3" />
+                </button>
+              )}
             </label>
           ) : (
             <div />
@@ -271,7 +301,13 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div className="w-bezel-lg">
+      <div
+        className={cn(
+          flat
+            ? "overflow-hidden border-y border-separator bg-surface"
+            : "w-bezel-lg"
+        )}
+      >
         <div
           className={cn("overflow-x-auto", virtualized && "overflow-y-auto")}
           style={virtualized ? { maxHeight: virtualHeight } : undefined}
@@ -342,117 +378,195 @@ export function DataTable<T>({
               ))}
             </thead>
             <tbody>
-              {virtualWindow.topPad > 0 && (
-                <tr aria-hidden="true">
-                  <td
-                    colSpan={visibleLeafCols.length + extraColCount}
-                    style={{ height: virtualWindow.topPad, padding: 0 }}
-                  />
-                </tr>
-              )}
-              {virtualWindow.rows.map((row, rIdx) => {
-                const isFirst = rIdx === 0;
-                const rowId = row.id;
-                const isSelected = selectable && selectedIds.includes(rowId);
-                return (
-                  <Fragment key={rowId}>
-                    <tr
-                      className={cn(
-                        "group transition-colors",
-                        isSelected ? "bg-accent-soft/45" : "bg-surface hover:bg-surface-muted/50"
-                      )}
-                    >
-                      {renderSubRow && (
-                        <td
-                          className={cn(
-                            "w-9 px-2 py-2.5",
-                            !isFirst && "border-t border-separator"
-                          )}
-                        >
-                          <button
-                            type="button"
-                            aria-expanded={row.getIsExpanded()}
-                            aria-label="展开行详情"
-                            onClick={row.getToggleExpandedHandler()}
-                            className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted hover:bg-fill hover:text-fg"
-                          >
-                            {row.getIsExpanded() ? (
-                              <ChevronDown className="size-3.5" />
-                            ) : (
-                              <ChevronRight className="size-3.5" />
-                            )}
-                          </button>
-                        </td>
-                      )}
-                      {selectable && (
-                        <td
-                          className={cn(
-                            "w-10 px-3.5 py-2.5",
-                            !isFirst && "border-t border-separator"
-                          )}
-                        >
-                          <Checkbox
-                            checked={isSelected}
-                            onChange={(checked) => {
-                              if (!onSelectionChange) return;
-                              onSelectionChange(
-                                checked
-                                  ? Array.from(new Set([...selectedIds, rowId]))
-                                  : selectedIds.filter((id) => id !== rowId)
-                              );
-                            }}
-                          />
-                        </td>
-                      )}
-                      {row.getVisibleCells().map((cell, cIdx) => {
-                        const meta = cell.column.columnDef.meta as DataTableColumn<T> | undefined;
-                        const sticky = stickyFirstColumn && cIdx === 0;
-                        return (
-                          <td
-                            key={cell.id}
-                            className={cn(
-                              "px-3.5 py-2.5 text-[13px] text-fg",
-                              !isFirst && "border-t border-separator",
-                              meta?.align === "right" && "text-right",
-                              meta?.widthClass,
-                              sticky && "sticky left-0 z-10 bg-surface"
-                            )}
-                          >
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                    {renderSubRow && row.getIsExpanded() && (
-                      <tr className="bg-surface-muted/35">
-                        <td
-                          colSpan={visibleLeafCols.length + extraColCount}
-                          className="border-t border-separator px-4 py-3 text-[12.5px] text-fg-secondary"
-                        >
-                          {renderSubRow(row.original)}
-                        </td>
-                      </tr>
+              {loading ? (
+                Array.from({ length: loadingRows }).map((_, sIdx) => (
+                  <tr key={`sk-${sIdx}`} className="bg-surface" aria-busy="true">
+                    {renderSubRow && (
+                      <td className={cn("w-9 px-2 py-3", sIdx > 0 && "border-t border-separator")}>
+                        <span className="block size-4 rounded bg-fill" />
+                      </td>
                     )}
-                  </Fragment>
-                );
-              })}
-              {virtualWindow.bottomPad > 0 && (
-                <tr aria-hidden="true">
-                  <td
-                    colSpan={visibleLeafCols.length + extraColCount}
-                    style={{ height: virtualWindow.bottomPad, padding: 0 }}
-                  />
-                </tr>
-              )}
-              {visibleRowModels.length === 0 && (
+                    {selectable && (
+                      <td className={cn("w-10 px-3.5 py-3", sIdx > 0 && "border-t border-separator")}>
+                        <span className="block size-4 rounded bg-fill" />
+                      </td>
+                    )}
+                    {visibleLeafCols.map((col, cIdx) => (
+                      <td
+                        key={`${col.id}-${sIdx}`}
+                        className={cn("px-3.5 py-3", sIdx > 0 && "border-t border-separator")}
+                      >
+                        <span
+                          className={cn(
+                            "block h-3.5 rounded-[5px] bg-fill",
+                            cIdx === 0 ? "w-3/4" : cIdx % 2 === 0 ? "w-1/2" : "w-2/3"
+                          )}
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : error ? (
                 <tr className="bg-surface">
                   <td
                     colSpan={visibleLeafCols.length + extraColCount}
-                    className="px-4 py-8 text-center text-[13px] text-fg-muted"
+                    className="px-4 py-8 text-center"
                   >
-                    {emptyText ?? messages.emptyData}
+                    <div
+                      role="alert"
+                      className="mx-auto flex max-w-md flex-col items-center gap-2 text-[13px]"
+                    >
+                      <span className="flex size-8 items-center justify-center rounded-[8px] bg-danger-soft text-danger-fg">
+                        <CircleExclamation className="size-4" />
+                      </span>
+                      <p className="font-medium text-fg">数据加载失败</p>
+                      <p className="text-[12.5px] text-fg-secondary">{error}</p>
+                      {onRetry && (
+                        <button
+                          type="button"
+                          onClick={onRetry}
+                          className="w-btn-secondary mt-1 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium transition-colors"
+                        >
+                          <ArrowRotateLeft className="size-3.5" />
+                          <span>重新加载</span>
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
+              ) : (
+                <>
+                  {virtualWindow.topPad > 0 && (
+                    <tr aria-hidden="true">
+                      <td
+                        colSpan={visibleLeafCols.length + extraColCount}
+                        style={{ height: virtualWindow.topPad, padding: 0 }}
+                      />
+                    </tr>
+                  )}
+                  {virtualWindow.rows.map((row, rIdx) => {
+                    const isFirst = rIdx === 0;
+                    const rowId = row.id;
+                    const isSelected = selectable && selectedIds.includes(rowId);
+                    return (
+                      <Fragment key={rowId}>
+                        <tr
+                          className={cn(
+                            "group transition-colors",
+                            isSelected ? "bg-accent-soft/45" : "bg-surface hover:bg-surface-muted/50"
+                          )}
+                        >
+                          {renderSubRow && (
+                            <td
+                              className={cn(
+                                "w-9 px-2 py-2.5",
+                                !isFirst && "border-t border-separator"
+                              )}
+                            >
+                              <button
+                                type="button"
+                                aria-expanded={row.getIsExpanded()}
+                                aria-label="展开行详情"
+                                onClick={row.getToggleExpandedHandler()}
+                                className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted hover:bg-fill hover:text-fg"
+                              >
+                                {row.getIsExpanded() ? (
+                                  <ChevronDown className="size-3.5" />
+                                ) : (
+                                  <ChevronRight className="size-3.5" />
+                                )}
+                              </button>
+                            </td>
+                          )}
+                          {selectable && (
+                            <td
+                              className={cn(
+                                "w-10 px-3.5 py-2.5",
+                                !isFirst && "border-t border-separator"
+                              )}
+                            >
+                              <Checkbox
+                                checked={isSelected}
+                                onChange={(checked) => {
+                                  if (!onSelectionChange) return;
+                                  onSelectionChange(
+                                    checked
+                                      ? Array.from(new Set([...selectedIds, rowId]))
+                                      : selectedIds.filter((id) => id !== rowId)
+                                  );
+                                }}
+                              />
+                            </td>
+                          )}
+                          {row.getVisibleCells().map((cell, cIdx) => {
+                            const meta = cell.column.columnDef.meta as DataTableColumn<T> | undefined;
+                            const sticky = stickyFirstColumn && cIdx === 0;
+                            return (
+                              <td
+                                key={cell.id}
+                                className={cn(
+                                  "px-3.5 py-2.5 text-[13px] text-fg",
+                                  !isFirst && "border-t border-separator",
+                                  meta?.align === "right" && "text-right",
+                                  meta?.widthClass,
+                                  sticky && "sticky left-0 z-10 bg-surface"
+                                )}
+                              >
+                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                        {renderSubRow && row.getIsExpanded() && (
+                          <tr className="bg-surface-muted/35">
+                            <td
+                              colSpan={visibleLeafCols.length + extraColCount}
+                              className="border-t border-separator px-4 py-3 text-[12.5px] text-fg-secondary"
+                            >
+                              {renderSubRow(row.original)}
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                  {virtualWindow.bottomPad > 0 && (
+                    <tr aria-hidden="true">
+                      <td
+                        colSpan={visibleLeafCols.length + extraColCount}
+                        style={{ height: virtualWindow.bottomPad, padding: 0 }}
+                      />
+                    </tr>
+                  )}
+                  {visibleRowModels.length === 0 && (
+                    <tr className="bg-surface">
+                      <td
+                        colSpan={visibleLeafCols.length + extraColCount}
+                        className="px-4 py-8 text-center text-[13px] text-fg-muted"
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <span>
+                            {query.trim()
+                              ? `未找到匹配「${query.trim()}」的记录`
+                              : (emptyText ?? messages.emptyData)}
+                          </span>
+                          {query.trim() && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setQuery("");
+                                setPageIndex(0);
+                              }}
+                              className="cursor-pointer rounded-[7px] px-2.5 py-1 text-[12px] font-medium text-accent transition-colors hover:bg-accent-soft"
+                            >
+                              清空搜索条件
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
           </table>

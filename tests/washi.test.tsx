@@ -631,4 +631,55 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
     expect(onReset).toHaveBeenCalledTimes(1);
     expect(screen.getByText("已选 4 条")).toBeInTheDocument();
   });
+
+  it("DataTable & TreeView expose skeleton loading, inline error retry, and clear-search recovery (Nielsen H1/H3/H9)", () => {
+    const onRetryTable = vi.fn();
+    const onRetryTree = vi.fn();
+    const { rerender } = render(
+      <DataTable
+        rows={[{ id: "1", name: "Alpha" }]}
+        columns={[{ key: "name", header: "Name", render: (r) => r.name }]}
+        getRowId={(r) => r.id}
+        searchable
+        searchFilter={(r, q) => r.name.toLowerCase().includes(q)}
+        loading
+        loadingRows={3}
+      />
+    );
+    expect(document.querySelectorAll('tr[aria-busy="true"]').length).toBe(3);
+
+    rerender(
+      <DataTable
+        rows={[{ id: "1", name: "Alpha" }]}
+        columns={[{ key: "name", header: "Name", render: (r) => r.name }]}
+        getRowId={(r) => r.id}
+        searchable
+        searchFilter={(r, q) => r.name.toLowerCase().includes(q)}
+        error="网关连接超时"
+        onRetry={onRetryTable}
+      />
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("网关连接超时");
+    fireEvent.click(screen.getByRole("button", { name: "重新加载" }));
+    expect(onRetryTable).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <DataTable
+        rows={[{ id: "1", name: "Alpha" }]}
+        columns={[{ key: "name", header: "Name", render: (r) => r.name }]}
+        getRowId={(r) => r.id}
+        searchable
+        searchFilter={(r, q) => r.name.toLowerCase().includes(q)}
+      />
+    );
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "NoMatch" } });
+    expect(screen.getByText(/未找到匹配「NoMatch」的记录/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "清空搜索条件" }));
+    expect(screen.getByText("Alpha")).toBeInTheDocument();
+
+    render(<TreeView nodes={[]} error="权限接口 503" onRetry={onRetryTree} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("权限接口 503");
+    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    expect(onRetryTree).toHaveBeenCalledTimes(1);
+  });
 });

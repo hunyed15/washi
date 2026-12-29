@@ -189,7 +189,7 @@ export function Pagination({
                   }
                 }}
                 onBlur={commitJump}
-                className="w-num h-8 w-12 rounded-[8px] border border-border-strong bg-surface px-2 text-center text-[12.5px] text-fg transition-colors focus:border-accent focus:outline-none"
+                className="w-num h-8 w-12 rounded-[8px] border border-border-strong bg-surface px-2 text-center text-[12.5px] text-fg placeholder:text-fg-muted placeholder:opacity-100 transition-colors focus:border-accent focus:outline-none"
               />
               <span>页</span>
             </div>

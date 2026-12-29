@@ -55,6 +55,9 @@ export interface BaseChartCardProps<TPeriod extends string = string> {
   indexKey: string;
   series: ChartSeriesSpec[];
   height?: number;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   footer?: ReactNode;
   className?: string;
 }

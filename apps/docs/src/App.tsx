@@ -33,7 +33,7 @@ const AiToolingView = lazy(() =>
 type Section = "showcase" | "components" | "templates" | "foundations" | "ai";
 type ThemeMode = "light" | "dark";
 type DensityMode = "comfortable" | "compact";
-type PaletteMode = "optical" | "washi";
+type PaletteMode = "washi" | "optical" | "gov-blue";
 
 function parseHashRoute(): {
   section: Section;
@@ -80,6 +80,7 @@ export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchCursor, setSearchCursor] = useState(0);
 
   useEffect(() => {
     const nextHash =
@@ -128,9 +129,11 @@ export function App() {
   });
   const [palette, setPalette] = useState<PaletteMode>(() => {
     try {
-      return (localStorage.getItem("washi-palette") as PaletteMode) || "optical";
+      const saved = localStorage.getItem("washi-palette") as PaletteMode | null;
+      if (saved === "washi" || saved === "optical" || saved === "gov-blue") return saved;
+      return "washi";
     } catch {
-      return "optical";
+      return "washi";
     }
   });
 
@@ -251,14 +254,41 @@ export function App() {
       t.description.toLowerCase().includes(q)
   );
 
+  const searchItems = [
+    ...matchedComps.map((c) => ({
+      key: `comp-${c.id}`,
+      kind: "component" as const,
+      title: c.name,
+      meta: CATEGORY_LABELS[c.category],
+      onSelect: () => {
+        setSection("components");
+        setSelectedComp(c.id);
+        setSearchOpen(false);
+      },
+    })),
+    ...matchedTemplates.map((t) => ({
+      key: `tpl-${t.id}`,
+      kind: "template" as const,
+      title: `${t.productName} · ${t.title}`,
+      meta: "模板",
+      onSelect: () => {
+        setSection("templates");
+        setSelectedTemplate(t.id);
+        setSearchOpen(false);
+      },
+    })),
+  ];
+
+  const activeSearchIndex =
+    searchItems.length === 0 ? -1 : Math.min(searchCursor, searchItems.length - 1);
+
   const isShowcase = section === "showcase";
 
   return (
     <WashiProvider density={density}>
     <div
       className={cn(
-        "flex h-dvh w-full flex-col overflow-hidden text-fg",
-        isShowcase ? "w-showcase-bg" : "bg-canvas"
+        "flex h-dvh w-full flex-col overflow-hidden bg-canvas text-fg"
       )}
     >
       {/* Full-width Enterprise Sticky Top Header */}
@@ -291,9 +321,9 @@ export function App() {
               className="flex cursor-pointer items-center gap-2.5"
             >
               <WashiMark />
-              <span className="text-[15px] font-medium tracking-[-0.015em] text-fg">Washi</span>
-              <span className="hidden rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-fg-muted sm:inline-block">
-                2.1
+              <span className="text-[15px] font-semibold tracking-[-0.015em] text-fg">Washi</span>
+              <span className="hidden rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] font-medium text-fg-muted sm:inline-block">
+                2.3
               </span>
             </button>
 
@@ -304,6 +334,7 @@ export function App() {
                   <button
                     key={link.id}
                     type="button"
+                    aria-current={active ? "page" : undefined}
                     onClick={() => {
                       setSection(link.id);
                       if (link.id === "templates") setSelectedTemplate(null);
@@ -327,6 +358,7 @@ export function App() {
               type="button"
               onClick={() => {
                 setSearchQuery("");
+                setSearchCursor(0);
                 setSearchOpen(true);
               }}
               className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[8px] bg-fill px-3 text-[12.5px] text-fg-muted transition-colors hover:bg-fill-hover hover:text-fg"
@@ -338,16 +370,22 @@ export function App() {
               </kbd>
             </button>
 
-            <div className="inline-flex h-8 items-center rounded-[8px] bg-fill p-0.5 text-[11.5px]">
+            <div
+              role="group"
+              aria-label="切换材质色阶"
+              className="inline-flex h-8 items-center rounded-[8px] bg-fill p-0.5 text-[11.5px]"
+            >
               {(
                 [
-                  { id: "optical", label: "瓷白" },
                   { id: "washi", label: "和纸" },
+                  { id: "optical", label: "瓷白" },
+                  { id: "gov-blue", label: "政务蓝" },
                 ] as const
               ).map((p) => (
                 <button
                   key={p.id}
                   type="button"
+                  aria-pressed={palette === p.id}
                   onClick={() => setPalette(p.id)}
                   className={cn(
                     "h-7 cursor-pointer rounded-[6px] px-2 font-medium transition-colors",
@@ -361,35 +399,41 @@ export function App() {
               ))}
             </div>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
-              aria-label={density === "compact" ? "切换舒适密度" : "切换紧凑密度"}
-              onPress={() => setDensity((d) => (d === "comfortable" ? "compact" : "comfortable"))}
-            >
-              <Sliders className="size-3.5" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
-              aria-label={theme === "light" ? "切换暗色" : "切换浅色"}
-              onPress={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-            >
-              {theme === "light" ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}
-            </Button>
-
-            <span className="hidden pl-1 sm:inline-flex">
+            <span title={density === "compact" ? "当前紧凑密度，点击切换舒适密度" : "当前舒适密度，点击切换紧凑密度"}>
               <Button
-                variant="primary"
+                variant="ghost"
                 size="sm"
-                onPress={() => openComponents(selectedComp ?? "button")}
+                iconOnly
+                aria-label={density === "compact" ? "切换舒适密度" : "切换紧凑密度"}
+                onPress={() => setDensity((d) => (d === "comfortable" ? "compact" : "comfortable"))}
               >
-                开始使用
+                <Sliders className="size-3.5" />
               </Button>
             </span>
+
+            <span title={theme === "light" ? "切换暗色外观" : "切换浅色外观"}>
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                aria-label={theme === "light" ? "切换暗色" : "切换浅色"}
+                onPress={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+              >
+                {theme === "light" ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}
+              </Button>
+            </span>
+
+            {!isShowcase && (
+              <span className="hidden pl-1 sm:inline-flex">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onPress={() => openComponents(selectedComp ?? "button")}
+                >
+                  组件文档
+                </Button>
+              </span>
+            )}
           </div>
         </header>
       </div>
@@ -451,6 +495,12 @@ export function App() {
 
         {section === "showcase" && (
           <ShowcaseHomeView
+            palette={palette}
+            onPaletteChange={setPalette}
+            theme={theme}
+            onThemeChange={setTheme}
+            density={density}
+            onDensityChange={setDensity}
             onOpenComponents={openComponents}
             onOpenTemplates={() => {
               setSection("templates");
@@ -509,70 +559,142 @@ export function App() {
         )}
       </div>
 
-      {/* Quick Search Dialog */}
+      {/* Quick Search Dialog (Full Keyboard Navigation · Nielsen H3 & H7) */}
       <Dialog open={searchOpen} onClose={() => setSearchOpen(false)} title="快速检索" size="md">
         <div className="flex flex-col gap-3 pb-2">
-          <div className="flex items-center gap-2 rounded-[6px] border border-border-strong bg-surface-muted px-3 py-2 focus-within:border-accent focus-within:bg-surface">
-            <Magnifier className="size-4 text-fg-muted" />
+          <div className="flex items-center gap-2 rounded-[8px] border border-border-strong bg-surface-muted px-3 py-2 focus-within:border-accent focus-within:bg-surface">
+            <Magnifier className="size-4 shrink-0 text-fg-muted" />
             <input
               autoFocus
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="输入组件名或模板…"
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchCursor(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown" && searchItems.length > 0) {
+                  e.preventDefault();
+                  setSearchCursor((i) => (i + 1) % searchItems.length);
+                } else if (e.key === "ArrowUp" && searchItems.length > 0) {
+                  e.preventDefault();
+                  setSearchCursor((i) => (i - 1 + searchItems.length) % searchItems.length);
+                } else if (e.key === "Enter" && activeSearchIndex >= 0) {
+                  e.preventDefault();
+                  searchItems[activeSearchIndex]?.onSelect();
+                }
+              }}
+              placeholder="输入组件名、模板或关键词…"
               className="w-full bg-transparent text-[13.5px] text-fg placeholder:text-fg-muted focus:outline-none"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="清空搜索词"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSearchCursor(0);
+                }}
+                className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill hover:text-fg"
+              >
+                <Xmark className="size-3.5" />
+              </button>
+            )}
           </div>
 
-          <div className="max-h-72 overflow-y-auto">
+          <div role="listbox" aria-label="检索结果" className="max-h-72 overflow-y-auto">
             {matchedComps.length > 0 && (
               <div className="mb-3">
-                <div className="px-2 pb-1 text-[11px] font-medium text-fg-muted">组件</div>
+                <div className="px-2 pb-1 text-[11px] font-medium text-fg-muted">
+                  组件（{matchedComps.length}）
+                </div>
                 <div className="flex flex-col gap-0.5">
-                  {matchedComps.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => {
-                        setSection("components");
-                        setSelectedComp(c.id);
-                        setSearchOpen(false);
-                      }}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-[6px] px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-surface-muted"
-                    >
-                      <span className="font-medium text-fg">{c.name}</span>
-                      <span className="text-[12px] text-fg-muted">{CATEGORY_LABELS[c.category]}</span>
-                    </button>
-                  ))}
+                  {matchedComps.map((c, idx) => {
+                    const active = idx === activeSearchIndex;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onMouseEnter={() => setSearchCursor(idx)}
+                        onClick={() => {
+                          setSection("components");
+                          setSelectedComp(c.id);
+                          setSearchOpen(false);
+                        }}
+                        className={cn(
+                          "flex w-full cursor-pointer items-center justify-between rounded-[7px] px-2.5 py-2 text-left text-[13px] transition-colors",
+                          active ? "bg-accent-soft text-accent-soft-fg" : "text-fg hover:bg-surface-muted"
+                        )}
+                      >
+                        <span className="font-medium">{c.name}</span>
+                        <span className={cn("text-[12px]", active ? "text-accent-soft-fg" : "text-fg-muted")}>
+                          {CATEGORY_LABELS[c.category]}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             {matchedTemplates.length > 0 && (
               <div>
-                <div className="px-2 pb-1 text-[11px] font-medium text-fg-muted">模板</div>
+                <div className="px-2 pb-1 text-[11px] font-medium text-fg-muted">
+                  模板（{matchedTemplates.length}）
+                </div>
                 <div className="flex flex-col gap-0.5">
-                  {matchedTemplates.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => {
-                        setSection("templates");
-                        setSelectedTemplate(t.id);
-                        setSearchOpen(false);
-                      }}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-[6px] px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-surface-muted"
-                    >
-                      <span className="font-medium text-fg">{t.productName} · {t.title}</span>
-                    </button>
-                  ))}
+                  {matchedTemplates.map((t, idx) => {
+                    const globalIdx = matchedComps.length + idx;
+                    const active = globalIdx === activeSearchIndex;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onMouseEnter={() => setSearchCursor(globalIdx)}
+                        onClick={() => {
+                          setSection("templates");
+                          setSelectedTemplate(t.id);
+                          setSearchOpen(false);
+                        }}
+                        className={cn(
+                          "flex w-full cursor-pointer items-center justify-between rounded-[7px] px-2.5 py-2 text-left text-[13px] transition-colors",
+                          active ? "bg-accent-soft text-accent-soft-fg" : "text-fg hover:bg-surface-muted"
+                        )}
+                      >
+                        <span className="truncate font-medium">
+                          {t.productName} · {t.title}
+                        </span>
+                        <span className={cn("shrink-0 text-[12px]", active ? "text-accent-soft-fg" : "text-fg-muted")}>
+                          {t.atlasLabel}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-            {matchedComps.length === 0 && matchedTemplates.length === 0 && (
-              <div className="py-6 text-center text-[13px] text-fg-muted">没有匹配的结果</div>
+            {searchItems.length === 0 && (
+              <div className="flex flex-col items-center gap-2 py-8 text-center text-[13px] text-fg-muted">
+                <span>未找到与「{searchQuery}」匹配的组件或模板</span>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="cursor-pointer rounded-[7px] px-2.5 py-1 text-[12px] font-medium text-accent transition-colors hover:bg-accent-soft"
+                >
+                  清空搜索条件
+                </button>
+              </div>
             )}
+          </div>
+
+          <div className="flex items-center justify-between border-t border-separator pt-2 text-[11.5px] text-fg-muted">
+            <span>↑↓ 选择 · Enter 打开 · Esc 关闭</span>
+            <span className="w-num">共 {searchItems.length} 项</span>
           </div>
         </div>
       </Dialog>

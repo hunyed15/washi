@@ -4,13 +4,13 @@
 
 ## 1. 设计原则
 
-- **双材质世界观（摆脱冷灰模板脸）**：
-  - **瓷白光学系（`data-palette="optical"`，默认）**：微蓝冷瓷白画布 `#F2F5FA`（暗色 `#090C12`）托起纯白纸面 `#FFFFFF`（暗色 `#101520`），配合深海墨蓝主文字 `#0E1525` 与钴蓝主行动色 `#2450FF`。
-  - **和纸暖白系（`data-palette="washi"`）**：手工和纸微暖画布 `#F5F2EB`（暗色 `#141311`）配象牙纸面 `#FFFDF9`（暗色 `#1C1A17`）、暖墨字 `#1E1B18`、深靛蓝 `#1F4E9E` 与朱砂红 `#B83227`。
-  - **党政 / 政务专用表面**：严肃党政与政务云场景使用 `.w-gov-red-*`（党建暗红）、`.w-gov-sky-*` / `.w-gov-azure-topbar`（清澈天蓝）、`.w-gov-blue-sidebar`（深政蓝），严禁使用死黑顶栏或死黑侧栏。
-- **轻触感与嵌套托盘（Whisper-Tactile）**：按钮与次级键帽仅保留极克制的 `1px` 顶边微光与轻落影（拒绝厚重 3D 渐变与彩色大光晕）；组件展示与首屏舞台使用 `.w-optical-tray` 外壳（16px）+ `.w-optical-tray-inner` 内凹舞台（12px）建立自然景深。
-- **平衡几何比例**：控件、按钮、输入框圆角统一 `8px`（`--radius: 0.5rem`），卡片、弹窗与面板统一 `14px`，严格遵守 4px 间距阶梯。
-- **CJK 优先字重与清晰层级**：标题采用 `600` 字重 + `text-wrap: balance`，正文采用 `400` 字重 + `line-break: strict` 与 `0` 字距（小字绝不用负字距，中文绝不用斜体）。
+- **三材质世界观与默认身份（拒绝中性模板贴纸感）**：
+  - **和纸暖白系（`data-palette="washi"`，品牌默认）**：手工和纸微暖画布 `#F5F2EB`（暗色 `#141311`）配象牙纸面 `#FFFDF9`（暗色 `#1C1A17`）、暖墨字 `#1E1B18`、深靛蓝 `#1F4E9E` 与朱砂红 `#B83227`。
+  - **瓷白光学系（`data-palette="optical"`，现代工程预设）**：微蓝冷瓷白画布 `#F2F5FA`（暗色 `#090C12`）托起纯白纸面 `#FFFFFF`（暗色 `#101520`），配合深海墨蓝主文字 `#0E1525` 与钴蓝主行动色 `#2450FF`。
+  - **政务亮蓝系（`data-palette="gov-blue"`，党政/政企预设）**：亮蓝 `#1677FF` 行动色配 `.w-gov-red-*`（党建暗红）、`.w-gov-sky-*` / `.w-gov-azure-topbar`（清澈天蓝）、`.w-gov-blue-sidebar`（深政蓝），严禁使用死黑顶栏或死黑侧栏。
+- **单层纸面与细墨线秩序（零套娃卡片）**：最多保留两层容器关系（画布 `canvas` → 纸面 `surface`），内部区域使用 `1px` `border-separator` 细线切分，禁止卡片套卡片（nested cards）与等宽图标三列营销卡片。
+- **操作态 7 态完备（Impeccable Operate + Nielsen 十大原则）**：核心数据组件（`DataTable`、`TreeView`、`ChartCard`、`ListFilterBar`）标配 `default / hover / focus / active / disabled / loading（骨架屏优先）/ error（含原地重试恢复）`，搜索与筛选必须提供一键清空/撤销退路。
+- **平衡几何与字腔分离**：控件、按钮、输入框圆角统一 `8px`，卡片与弹窗统一 `14px`；业务操作区使用纯无衬线（`Inter + Noto Sans SC`），展示型品牌大标题采用 `.w-display-serif` 宋体字腔形成视觉辨识度。
 
 ## 2. 颜色与 WCAG 2.1 AA 对比度
 

@@ -19,6 +19,8 @@ export interface ListFilterBarProps {
   /** Standard search / reset callbacks */
   onSearch?: () => void;
   onReset?: () => void;
+  /** Disable query button while list request is in flight */
+  loading?: boolean;
   searchLabel?: string;
   resetLabel?: string;
   /** Active count badge shown on the expand toggle */
@@ -36,6 +38,7 @@ export function ListFilterBar({
   selectionBar,
   onSearch,
   onReset,
+  loading = false,
   searchLabel = "查询",
   resetLabel = "重置",
   advancedCount,
@@ -59,9 +62,9 @@ export function ListFilterBar({
           {(onSearch || onReset || advancedFilters) && (
             <div className="flex items-center gap-2">
               {onSearch && (
-                <Button size="sm" variant="primary" onClick={onSearch}>
+                <Button size="sm" variant="primary" isDisabled={loading} onClick={onSearch}>
                   <Magnifier className="size-3.5" />
-                  {searchLabel}
+                  {loading ? "查询中…" : searchLabel}
                 </Button>
               )}
               {onReset && (
