@@ -33,7 +33,6 @@ const AiToolingView = lazy(() =>
 type Section = "showcase" | "components" | "templates" | "foundations" | "ai";
 type ThemeMode = "light" | "dark";
 type DensityMode = "comfortable" | "compact";
-type PaletteMode = "washi" | "optical" | "gov-blue";
 
 function parseHashRoute(): {
   section: Section;
@@ -127,16 +126,6 @@ export function App() {
       return "comfortable";
     }
   });
-  const [palette, setPalette] = useState<PaletteMode>(() => {
-    try {
-      const saved = localStorage.getItem("washi-palette") as PaletteMode | null;
-      if (saved === "washi" || saved === "optical" || saved === "gov-blue") return saved;
-      return "washi";
-    } catch {
-      return "washi";
-    }
-  });
-
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
@@ -150,13 +139,6 @@ export function App() {
       localStorage.setItem("washi-density", density);
     } catch {}
   }, [density]);
-
-  useEffect(() => {
-    document.documentElement.dataset.palette = palette;
-    try {
-      localStorage.setItem("washi-palette", palette);
-    } catch {}
-  }, [palette]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -370,35 +352,6 @@ export function App() {
               </kbd>
             </button>
 
-            <div
-              role="group"
-              aria-label="切换材质色阶"
-              className="inline-flex h-8 items-center rounded-[8px] bg-fill p-0.5 text-[11.5px]"
-            >
-              {(
-                [
-                  { id: "washi", label: "和纸" },
-                  { id: "optical", label: "瓷白" },
-                  { id: "gov-blue", label: "政务蓝" },
-                ] as const
-              ).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  aria-pressed={palette === p.id}
-                  onClick={() => setPalette(p.id)}
-                  className={cn(
-                    "h-7 cursor-pointer rounded-[6px] px-2 font-medium transition-colors",
-                    palette === p.id
-                      ? "bg-surface text-fg shadow-thumb"
-                      : "text-fg-muted hover:text-fg"
-                  )}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-
             <span title={density === "compact" ? "当前紧凑密度，点击切换舒适密度" : "当前舒适密度，点击切换紧凑密度"}>
               <Button
                 variant="ghost"
@@ -495,12 +448,6 @@ export function App() {
 
         {section === "showcase" && (
           <ShowcaseHomeView
-            palette={palette}
-            onPaletteChange={setPalette}
-            theme={theme}
-            onThemeChange={setTheme}
-            density={density}
-            onDensityChange={setDensity}
             onOpenComponents={openComponents}
             onOpenTemplates={() => {
               setSection("templates");

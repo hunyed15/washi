@@ -70,6 +70,7 @@ export function Button({
         variant === "primary" && "w-btn-primary",
         variant === "ink" && "w-btn-ink",
         variant === "secondary" && "w-btn-secondary",
+        variant === "danger" && "w-btn-danger",
         size === "xs" &&
           (onlyIcon
             ? "h-[var(--w-h-xs)] w-[var(--w-h-xs)] min-w-0 p-0 text-xs [&_svg]:size-3.5"

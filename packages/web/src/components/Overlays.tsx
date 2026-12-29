@@ -37,7 +37,7 @@ export function Dialog({
         <Modal.Dialog className={className ?? "rounded-[14px] shadow-overlay"}>
           <Modal.CloseTrigger aria-label="关闭" />
           <Modal.Header>
-            <Modal.Heading className="text-[16px] font-medium tracking-[-0.012em]">
+            <Modal.Heading className="text-[16px] font-semibold tracking-[-0.014em] text-fg">
               {title}
             </Modal.Heading>
             {description && (
@@ -85,7 +85,7 @@ export function Drawer({
         <HeroDrawer.Dialog>
           <HeroDrawer.CloseTrigger aria-label="关闭" />
           <HeroDrawer.Header>
-            <HeroDrawer.Heading className="text-[15.5px] font-medium tracking-[-0.01em]">
+            <HeroDrawer.Heading className="text-[15.5px] font-semibold tracking-[-0.012em] text-fg">
               {title}
             </HeroDrawer.Heading>
             {description && (
@@ -133,7 +133,7 @@ export function AlertDialog({
         <HeroAlertDialog.Dialog className="rounded-[14px] shadow-overlay">
           <HeroAlertDialog.Header>
             <HeroAlertDialog.Icon status={tone} />
-            <HeroAlertDialog.Heading className="text-[15.5px] font-medium text-fg">
+            <HeroAlertDialog.Heading className="text-[15.5px] font-semibold text-fg">
               {title}
             </HeroAlertDialog.Heading>
           </HeroAlertDialog.Header>

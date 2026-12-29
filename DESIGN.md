@@ -4,13 +4,12 @@
 
 ## 1. 设计原则
 
-- **三材质世界观与默认身份（拒绝中性模板贴纸感）**：
-  - **和纸暖白系（`data-palette="washi"`，品牌默认）**：手工和纸微暖画布 `#F5F2EB`（暗色 `#141311`）配象牙纸面 `#FFFDF9`（暗色 `#1C1A17`）、暖墨字 `#1E1B18`、深靛蓝 `#1F4E9E` 与朱砂红 `#B83227`。
-  - **瓷白光学系（`data-palette="optical"`，现代工程预设）**：微蓝冷瓷白画布 `#F2F5FA`（暗色 `#090C12`）托起纯白纸面 `#FFFFFF`（暗色 `#101520`），配合深海墨蓝主文字 `#0E1525` 与钴蓝主行动色 `#2450FF`。
-  - **政务亮蓝系（`data-palette="gov-blue"`，党政/政企预设）**：亮蓝 `#1677FF` 行动色配 `.w-gov-red-*`（党建暗红）、`.w-gov-sky-*` / `.w-gov-azure-topbar`（清澈天蓝）、`.w-gov-blue-sidebar`（深政蓝），严禁使用死黑顶栏或死黑侧栏。
-- **单层纸面与细墨线秩序（零套娃卡片）**：最多保留两层容器关系（画布 `canvas` → 纸面 `surface`），内部区域使用 `1px` `border-separator` 细线切分，禁止卡片套卡片（nested cards）与等宽图标三列营销卡片。
-- **操作态 7 态完备（Impeccable Operate + Nielsen 十大原则）**：核心数据组件（`DataTable`、`TreeView`、`ChartCard`、`ListFilterBar`）标配 `default / hover / focus / active / disabled / loading（骨架屏优先）/ error（含原地重试恢复）`，搜索与筛选必须提供一键清空/撤销退路。
-- **平衡几何与字腔分离**：控件、按钮、输入框圆角统一 `8px`，卡片与弹窗统一 `14px`；业务操作区使用纯无衬线（`Inter + Noto Sans SC`），展示型品牌大标题采用 `.w-display-serif` 宋体字腔形成视觉辨识度。
+- **中立现代大厂视觉（默认零色偏、零文艺装饰）**：
+  - **默认中性灰白系**：纯白组件面 `#FFFFFF`（暗色 `#131418`）配极浅无色偏画布 `#F7F7F8`（暗色 `#0B0C0E`）、深炭黑主文字 `#111214` 与高清晰企业蓝 `#0066FF`（暗色 `#2667FF`，与白字对比度均 `≥ 4.7:1`），去黄、去冷灰发闷。
+  - **可选业务预设**：仅在特定业务需要时通过 `data-palette="gov-blue"`（政务亮蓝 `#1677FF`）或 `data-palette="washi"`（暖白）按需覆盖，不污染默认组件外观。
+- **统一工业级微细节**：所有按钮（`primary` / `ink` / `secondary` / `danger`）保持一致的轻触感 `1px` 顶边微光；所有面板/弹窗/提示标题统一 `600` 字重；所有输入框与分页选择框统一 `32px/36px` 高度、`8px` 圆角与 `w-field-surface` 焦点环。
+- **单层纸面秩序与 7 态完备（Impeccable Operate + Nielsen 十大原则）**：核心数据组件（`DataTable`、`TreeView`、`ChartCard`、`ListFilterBar`）标配骨架加载态、非破坏性错误重试与一键清空筛选，禁止多层卡片嵌套套娃。
+- **纯无衬线现代排印**：全站统一 `Inter Variable + PingFang SC / Noto Sans SC` 与 `Geist Mono`（禁用微软雅黑，不在业务组件中混用宋体/衬线）。
 
 ## 2. 颜色与 WCAG 2.1 AA 对比度
 

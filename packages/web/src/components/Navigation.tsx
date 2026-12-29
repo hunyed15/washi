@@ -161,7 +161,7 @@ export function Pagination({
                 aria-label="每页显示条数"
                 value={pageSize ?? pageSizeOptions[0]}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="w-num h-8 cursor-pointer rounded-[8px] border border-border-strong bg-surface px-2 text-[12.5px] text-fg transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent"
+                className="w-num w-field-surface h-8 cursor-pointer rounded-[8px] px-2 text-[12.5px] text-fg transition-colors hover:bg-surface-muted focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
               >
                 {pageSizeOptions.map((opt) => (
                   <option key={opt} value={opt}>
@@ -189,7 +189,7 @@ export function Pagination({
                   }
                 }}
                 onBlur={commitJump}
-                className="w-num h-8 w-12 rounded-[8px] border border-border-strong bg-surface px-2 text-center text-[12.5px] text-fg placeholder:text-fg-muted placeholder:opacity-100 transition-colors focus:border-accent focus:outline-none"
+                className="w-num w-field-surface h-8 w-12 rounded-[8px] px-2 text-center text-[12.5px] text-fg placeholder:text-fg-muted placeholder:opacity-100 transition-colors focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
               />
               <span>页</span>
             </div>

@@ -1,48 +1,48 @@
 /**
  * Washi design tokens — single source of truth.
  *
- * Craft direction (Balanced Enterprise + HeroUI Precision):
- * - Crisp neutral canvas (#F6F6F8) + pure white layered surfaces (#FFFFFF) separated
- *   by whisper-subtle 5% hairline rings & soft elevation rather than noisy 1px wireframes.
- * - Balanced technical geometry: 8px controls/inputs, 14px cards/panels, 500-weight headings.
- * - Restrained slate-first charts with surgical cobalt (#2450FF) & obsidian (#0D0E12) CTAs.
- * - Inter Variable + Noto Sans SC Variable (explicitly avoiding Windows Microsoft YaHei).
+ * Craft direction (Neutral-Modern Enterprise Precision):
+ * - Achromatic neutral canvas (#F7F7F8) + pure white surfaces (#FFFFFF) separated by
+ *   crisp 6% hairline rings and light grounding shadows (zero yellow tint, zero washed-out blue-gray).
+ * - Sharp technical geometry: 8px controls/inputs, 12px-14px cards/overlays, 600-weight headings.
+ * - High-clarity enterprise blue (#0066FF) & obsidian (#111214) CTAs, slate-first charts.
+ * - Inter Variable + PingFang SC / Noto Sans SC (never Microsoft YaHei, never serif in UI).
  */
 
 export const palette = {
   ink: {
     0: "#FFFFFF",
-    25: "#F8FAFD",
-    50: "#F2F5FA",
-    100: "#E8EDF6",
-    150: "#DDE4F0",
-    200: "#CFD8E8",
-    300: "#B8C4D9",
-    400: "#8B97AD",
-    500: "#525C70",
-    600: "#3E4758",
-    700: "#2B3342",
-    800: "#1E2738",
-    850: "#161D2B",
-    900: "#101520",
-    950: "#090C12",
+    25: "#FAFAFB",
+    50: "#F7F7F8",
+    100: "#EFEFF2",
+    150: "#E6E6EB",
+    200: "#DADAE0",
+    300: "#C4C5CE",
+    400: "#9194A1",
+    500: "#5A5E6B",
+    600: "#424550",
+    700: "#2B2D35",
+    800: "#202228",
+    850: "#191B20",
+    900: "#131418",
+    950: "#0B0C0E",
   },
-  /** Refined enterprise cobalt blue */
+  /** Crisp modern enterprise blue (WCAG AA >= 4.5:1 with white text) */
   ai: {
-    50: "#EEF2FF",
-    100: "#DCE4FF",
-    200: "#BCC9FF",
-    300: "#92A8FF",
-    400: "#5D7DFB",
-    500: "#2450FF",
-    600: "#1841E8",
-    700: "#1234C2",
-    800: "#0E2796",
-    900: "#091B6E",
+    50: "#EDF4FF",
+    100: "#D9E8FF",
+    200: "#B5D2FF",
+    300: "#85B5FF",
+    400: "#4D91FF",
+    500: "#0066FF",
+    600: "#0052D9",
+    700: "#0041B3",
+    800: "#00318A",
+    900: "#002263",
   },
   green: { 50: "#E8F7F0", 500: "#10B981", 600: "#059669", 700: "#047857" },
   amber: { 50: "#FEF5EB", 500: "#EC7A2E", 600: "#CE6018", 700: "#9C440B" },
-  red: { 50: "#FDECEE", 500: "#E54858", 600: "#CA3242", 700: "#9E202E" },
+  red: { 50: "#FDECEE", 500: "#D92D3E", 600: "#BE1E2E", 700: "#961522" },
   cyan: { 500: "#0EA5E9" },
 } as const;
 
@@ -86,16 +86,16 @@ export const color: { light: Theme; dark: Theme } = {
     surfaceMuted: p.ink[100],
     surfaceHover: p.ink[150],
     overlay: p.ink[0],
-    border: "rgba(14, 21, 37, 0.072)",
-    borderStrong: "rgba(14, 21, 37, 0.13)",
-    separator: "rgba(14, 21, 37, 0.058)",
-    fg: "#0E1525",
+    border: "rgba(17, 18, 20, 0.08)",
+    borderStrong: "rgba(17, 18, 20, 0.14)",
+    separator: "rgba(17, 18, 20, 0.065)",
+    fg: "#111214",
     fgSecondary: p.ink[600],
     fgMuted: p.ink[500],
     accent: p.ai[500],
     accentHover: p.ai[600],
     accentFg: "#FFFFFF",
-    accentSoft: "rgba(36, 80, 255, 0.075)",
+    accentSoft: "rgba(0, 102, 255, 0.08)",
     accentSoftFg: p.ai[600],
     success: p.green[500],
     successSoft: p.green[50],
@@ -107,26 +107,26 @@ export const color: { light: Theme; dark: Theme } = {
     dangerSoft: p.red[50],
     dangerFg: p.red[700],
     focus: p.ai[500],
-    bubble: "#ECEEF5",
-    scrim: "rgba(13, 14, 18, 0.34)",
+    bubble: "#F0F1F4",
+    scrim: "rgba(17, 18, 20, 0.36)",
   },
   dark: {
     canvas: p.ink[950],
     surface: p.ink[900],
     surfaceMuted: p.ink[850],
     surfaceHover: p.ink[800],
-    overlay: "#161922",
-    border: "rgba(255, 255, 255, 0.08)",
-    borderStrong: "rgba(255, 255, 255, 0.15)",
-    separator: "rgba(255, 255, 255, 0.065)",
-    fg: "#F3F4F6",
-    fgSecondary: "#A8AEBF",
-    fgMuted: "#8B92A6",
-    accent: "#3B63F6",
-    accentHover: "#5176FF",
+    overlay: "#181A1F",
+    border: "rgba(255, 255, 255, 0.085)",
+    borderStrong: "rgba(255, 255, 255, 0.16)",
+    separator: "rgba(255, 255, 255, 0.07)",
+    fg: "#F4F5F7",
+    fgSecondary: "#A8ACB8",
+    fgMuted: "#8D92A0",
+    accent: "#2667FF",
+    accentHover: "#407AFF",
     accentFg: "#FFFFFF",
-    accentSoft: "rgba(78, 120, 255, 0.15)",
-    accentSoftFg: "#9BB5FF",
+    accentSoft: "rgba(38, 103, 255, 0.16)",
+    accentSoftFg: "#8BB5FF",
     success: "#20C990",
     successSoft: "rgba(32, 201, 144, 0.14)",
     successFg: "#73E6BF",
@@ -136,9 +136,9 @@ export const color: { light: Theme; dark: Theme } = {
     danger: "#F06470",
     dangerSoft: "rgba(240, 100, 112, 0.15)",
     dangerFg: "#FCA5AD",
-    focus: "#4E78FF",
+    focus: "#407AFF",
     bubble: p.ink[800],
-    scrim: "rgba(0, 0, 0, 0.58)",
+    scrim: "rgba(0, 0, 0, 0.6)",
   },
 };
 
@@ -185,14 +185,14 @@ export const font = {
 
 export const shadow = {
   light: {
-    /** Whisper porcelain hairline ring + light tactile lift */
-    paper: "0 0 0 1px rgba(14, 21, 37, 0.055), 0 1px 2px 0 rgba(14, 21, 37, 0.03)",
-    field: "0 0 0 1px rgba(14, 21, 37, 0.095), 0 1px 1.5px 0 rgba(14, 21, 37, 0.025)",
-    raised: "0 0 0 1px rgba(14, 21, 37, 0.065), 0 5px 16px -6px rgba(14, 21, 37, 0.075)",
-    studio: "0 0 0 1px rgba(14, 21, 37, 0.06), 0 8px 22px -8px rgba(14, 21, 37, 0.085)",
-    glass: "0 0 0 1px rgba(14, 21, 37, 0.055), 0 4px 14px -6px rgba(14, 21, 37, 0.045)",
-    overlay: "0 0 0 1px rgba(14, 21, 37, 0.075), 0 14px 34px -10px rgba(14, 21, 37, 0.13)",
-    thumb: "0 0 0 1px rgba(14, 21, 37, 0.055), 0 1px 2px 0 rgba(14, 21, 37, 0.055)",
+    /** Crisp neutral hairline ring + light grounding lift (zero color cast) */
+    paper: "0 0 0 1px rgba(17, 18, 20, 0.065), 0 1px 2px 0 rgba(17, 18, 20, 0.035)",
+    field: "0 0 0 1px rgba(17, 18, 20, 0.11), 0 1px 1.5px 0 rgba(17, 18, 20, 0.025)",
+    raised: "0 0 0 1px rgba(17, 18, 20, 0.075), 0 6px 18px -6px rgba(17, 18, 20, 0.08)",
+    studio: "0 0 0 1px rgba(17, 18, 20, 0.07), 0 10px 24px -8px rgba(17, 18, 20, 0.09)",
+    glass: "0 0 0 1px rgba(17, 18, 20, 0.06), 0 4px 14px -6px rgba(17, 18, 20, 0.05)",
+    overlay: "0 0 0 1px rgba(17, 18, 20, 0.085), 0 16px 36px -10px rgba(17, 18, 20, 0.14)",
+    thumb: "0 0 0 1px rgba(17, 18, 20, 0.06), 0 1px 2px 0 rgba(17, 18, 20, 0.06)",
   },
   dark: {
     paper: "0 0 0 1px rgba(255, 255, 255, 0.085), 0 1px 2px 0 rgba(0, 0, 0, 0.4)",

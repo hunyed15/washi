@@ -32,7 +32,7 @@ export function Alert({ ref, tone = "info", title, description, action, classNam
     >
       <HeroAlert.Indicator className="self-start pt-0.5" />
       <HeroAlert.Content>
-        <HeroAlert.Title className="text-[13.5px] leading-[20px] font-medium">
+        <HeroAlert.Title className="text-[13.5px] leading-[20px] font-semibold">
           {title}
         </HeroAlert.Title>
         {description && (

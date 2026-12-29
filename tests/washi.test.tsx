@@ -75,6 +75,7 @@ describe("@washi/tokens WCAG 2.1 AA contrast", () => {
     expect(contrastRatio(color.light.fgMuted, color.light.canvas)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.light.fgMuted, color.light.surfaceMuted)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.light.accentFg, color.light.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#FFFFFF", color.light.danger)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.dark.fgMuted, color.dark.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.dark.fgMuted, color.dark.surfaceMuted)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.dark.accentFg, color.dark.accent)).toBeGreaterThanOrEqual(4.5);
