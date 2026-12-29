@@ -64,17 +64,19 @@ export function MobileShell({
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 }}>
           {onBack && (
             <Pressable
+              accessibilityRole="button"
               accessibilityLabel="返回上一页"
               onPress={onBack}
               style={{
-                width: 32,
-                height: 32,
+                width: 44,
+                height: 44,
+                marginLeft: -8,
                 borderRadius: radius.full,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 16, color: colors.fgSecondary }}>‹</Text>
+              <Text style={{ fontSize: 18, color: colors.fgSecondary }}>‹</Text>
             </Pressable>
           )}
           <View style={{ minWidth: 0, flex: 1 }}>
@@ -521,11 +523,15 @@ export function BottomTabBar({ items, activeId, onChange }: BottomTabBarProps) {
     >
       {items.map((item) => {
         const active = item.id === activeId;
+        const showBadge =
+          item.badge !== undefined &&
+          (typeof item.badge === "number" ? item.badge > 0 : String(item.badge).trim().length > 0);
         return (
           <Pressable
             key={item.id}
             accessibilityRole="tab"
             accessibilityLabel={item.label}
+            accessibilityState={{ selected: active }}
             onPress={() => onChange(item.id)}
             style={{
               flex: 1,
@@ -556,7 +562,7 @@ export function BottomTabBar({ items, activeId, onChange }: BottomTabBarProps) {
             >
               {item.label}
             </Text>
-            {item.badge !== undefined && Number(item.badge) > 0 && (
+            {showBadge && (
               <View
                 style={{
                   position: "absolute",
@@ -605,16 +611,16 @@ export function ActionSheet({
   onClose,
   title,
   items,
-  cancelLabel = "取消",
+  cancelLabel,
 }: ActionSheetProps) {
-  const { primitives, colors, radius, shadow, isNative } = useWashiApp();
+  const { primitives, colors, radius, shadow, messages, isNative } = useWashiApp();
   const { View, Text, Pressable } = primitives;
   if (!open) return null;
 
   return (
     <View
-      accessibilityRole="dialog"
-      accessibilityLabel={title ?? "操作菜单"}
+      accessibilityRole={isNative ? undefined : "dialog"}
+      accessibilityLabel={title ?? messages.actionMenu}
       style={{
         position: isNative ? "absolute" : "fixed",
         top: 0,
@@ -707,9 +713,237 @@ export function ActionSheet({
             ...(isNative ? shadow.overlay : { boxShadow: "var(--w-shadow-overlay)" }),
           }}
         >
-          <Text style={{ fontSize: 14, fontWeight: "500", color: colors.fg }}>{cancelLabel}</Text>
+          <Text style={{ fontSize: 14, fontWeight: "500", color: colors.fg }}>
+            {cancelLabel ?? messages.cancel}
+          </Text>
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+/* ---------- MobileButton (RN-Safe 44px Touch Target Native Button) ---------- */
+export interface MobileButtonProps {
+  label: string;
+  onPress?: () => void;
+  variant?: "primary" | "secondary" | "ghost" | "danger";
+  size?: "sm" | "md" | "lg";
+  loading?: boolean;
+  disabled?: boolean;
+  fullWidth?: boolean;
+}
+
+export function MobileButton({
+  label,
+  onPress,
+  variant = "primary",
+  size = "md",
+  loading = false,
+  disabled = false,
+  fullWidth = false,
+}: MobileButtonProps) {
+  const { primitives, colors, radius, messages } = useWashiApp();
+  const { Pressable, Text } = primitives;
+  const isDisabled = disabled || loading;
+
+  const height = size === "sm" ? 36 : size === "lg" ? 48 : 44;
+  const palette = {
+    primary: { bg: colors.accent, fg: colors.accentFg, border: colors.accent },
+    secondary: { bg: colors.surface, fg: colors.fg, border: colors.border },
+    ghost: { bg: "transparent", fg: colors.fgSecondary, border: "transparent" },
+    danger: { bg: colors.danger, fg: colors.accentFg, border: colors.danger },
+  }[variant];
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={isDisabled}
+      onPress={onPress}
+      style={{
+        height,
+        width: fullWidth ? "100%" : undefined,
+        paddingLeft: 16,
+        paddingRight: 16,
+        borderRadius: radius.sm,
+        borderWidth: variant === "secondary" ? 1 : 0,
+        borderStyle: "solid",
+        borderColor: palette.border,
+        backgroundColor: palette.bg,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: isDisabled ? 0.55 : 1,
+      }}
+    >
+      <Text style={{ fontSize: size === "sm" ? 13 : 14, fontWeight: "500", color: palette.fg }}>
+        {loading ? messages.loading : label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/* ---------- MobileInput (RN-Safe Controlled Text Input) ---------- */
+export interface MobileInputProps {
+  label?: string;
+  value?: string;
+  onChangeText?: (text: string) => void;
+  placeholder?: string;
+  error?: string;
+  secureTextEntry?: boolean;
+  disabled?: boolean;
+}
+
+export function MobileInput({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  error,
+  secureTextEntry = false,
+  disabled = false,
+}: MobileInputProps) {
+  const { primitives, colors, radius } = useWashiApp();
+  const { View, Text, TextInput } = primitives;
+
+  return (
+    <View style={{ gap: 6, width: "100%" }}>
+      {label && (
+        <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.fg }}>{label}</Text>
+      )}
+      {TextInput ? (
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={colors.fgMuted}
+          secureTextEntry={secureTextEntry}
+          editable={!disabled}
+          accessibilityLabel={label ?? placeholder}
+          style={{
+            height: 44,
+            borderRadius: radius.sm,
+            borderWidth: 1,
+            borderStyle: "solid",
+            borderColor: error ? colors.danger : colors.border,
+            backgroundColor: colors.surface,
+            paddingLeft: 12,
+            paddingRight: 12,
+            fontSize: 14,
+            color: colors.fg,
+            opacity: disabled ? 0.55 : 1,
+          }}
+        />
+      ) : (
+        <View
+          style={{
+            height: 44,
+            borderRadius: radius.sm,
+            borderWidth: 1,
+            borderStyle: "solid",
+            borderColor: error ? colors.danger : colors.border,
+            backgroundColor: colors.surface,
+            paddingLeft: 12,
+            paddingRight: 12,
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ fontSize: 14, color: value ? colors.fg : colors.fgMuted }}>
+            {value || placeholder || ""}
+          </Text>
+        </View>
+      )}
+      {error && (
+        <Text style={{ fontSize: 12, fontWeight: "500", color: colors.dangerFg }}>{error}</Text>
+      )}
+    </View>
+  );
+}
+
+/* ---------- MobileCard & MobileBadge (RN Surface & Status Primitives) ---------- */
+export interface MobileCardProps {
+  title?: string;
+  subtitle?: string;
+  rightSlot?: ReactNode;
+  children: ReactNode;
+}
+
+export function MobileCard({ title, subtitle, rightSlot, children }: MobileCardProps) {
+  const { primitives, colors, radius, shadow, isNative } = useWashiApp();
+  const { View, Text } = primitives;
+
+  return (
+    <View
+      style={{
+        backgroundColor: colors.surface,
+        borderRadius: radius.xl,
+        borderWidth: 1,
+        borderStyle: "solid",
+        borderColor: colors.border,
+        padding: 14,
+        gap: 10,
+        ...(isNative ? shadow.paper : { boxShadow: "var(--w-shadow-paper)" }),
+      }}
+    >
+      {(title || rightSlot) && (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+          }}
+        >
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            {title && (
+              <Text numberOfLines={1} style={{ fontSize: 14.5, fontWeight: "600", color: colors.fg }}>
+                {title}
+              </Text>
+            )}
+            {subtitle && (
+              <Text numberOfLines={1} style={{ fontSize: 12, color: colors.fgMuted }}>
+                {subtitle}
+              </Text>
+            )}
+          </View>
+          {rightSlot}
+        </View>
+      )}
+      {children}
+    </View>
+  );
+}
+
+export interface MobileBadgeProps {
+  label: string | number;
+  tone?: WashiTone;
+}
+
+export function MobileBadge({ label, tone = "neutral" }: MobileBadgeProps) {
+  const { primitives, colors, radius } = useWashiApp();
+  const { View, Text } = primitives;
+
+  const toneMap: Record<WashiTone, { bg: string; fg: string }> = {
+    neutral: { bg: colors.fill, fg: colors.fgSecondary },
+    accent: { bg: colors.accentSoft, fg: colors.accentSoftFg },
+    success: { bg: colors.successSoft, fg: colors.successFg },
+    warning: { bg: colors.warningSoft, fg: colors.warningFg },
+    danger: { bg: colors.dangerSoft, fg: colors.dangerFg },
+  };
+  const t = toneMap[tone];
+
+  return (
+    <View
+      style={{
+        alignSelf: "flex-start",
+        borderRadius: radius.full,
+        backgroundColor: t.bg,
+        paddingLeft: 8,
+        paddingRight: 8,
+        paddingTop: 2,
+        paddingBottom: 2,
+      }}
+    >
+      <Text style={{ fontSize: 11.5, fontWeight: "500", color: t.fg }}>{label}</Text>
     </View>
   );
 }

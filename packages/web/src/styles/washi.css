@@ -124,8 +124,14 @@
   box-shadow: var(--w-shadow-paper);
 }
 
-/* Unified focus & active-selection ring (single standard across all custom controls) */
-.w-focus-ring {
+/* Keyboard focus-visible ring (never painted at rest, never clobbered by button/field box-shadows) */
+.w-focus-ring:focus-visible {
+  outline: 2px solid var(--w-focus);
+  outline-offset: 1px;
+}
+
+/* Explicit open/active-selection ring for stateful surfaces (open combobox, active radio, drop target) */
+.w-active-ring {
   box-shadow: 0 0 0 2px var(--w-focus);
 }
 
@@ -441,7 +447,9 @@ a:hover > .w-nudge-arrow {
 }
 
 [data-theme="dark"][data-palette="washi"] .w-hero-canvas,
-.dark[data-palette="washi"] .w-hero-canvas {
+.dark[data-palette="washi"] .w-hero-canvas,
+[data-theme="dark"] [data-palette="washi"] .w-hero-canvas,
+.dark [data-palette="washi"] .w-hero-canvas {
   background:
     radial-gradient(ellipse 70% 70% at 74% 18%, rgba(85, 132, 214, 0.11) 0%, transparent 66%),
     linear-gradient(180deg, #1a1815 0%, #141311 100%);

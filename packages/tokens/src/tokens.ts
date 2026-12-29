@@ -123,7 +123,7 @@ export const color: { light: Theme; dark: Theme } = {
     fgSecondary: "#A8ACB8",
     fgMuted: "#8D92A0",
     accent: "#2667FF",
-    accentHover: "#407AFF",
+    accentHover: "#1D5AE8", // WCAG AA 5.2:1 with #FFFFFF
     accentFg: "#FFFFFF",
     accentSoft: "rgba(38, 103, 255, 0.16)",
     accentSoftFg: "#8BB5FF",
@@ -251,5 +251,104 @@ export const shadowRN = {
   },
 } as const;
 
-export const tokens = { palette, color, chart, iris, radius, space, font, shadow, shadowRN, motion, size };
+export const optInPalettes = {
+  /** Warm Handmade Paper ([data-palette="washi"]) — all pairs WCAG 2.1 AA >= 4.5:1 */
+  washi: {
+    light: {
+      canvas: "#F5F2EB",
+      surface: "#FFFDF9",
+      surfaceMuted: "#ECE7DC",
+      surfaceHover: "#E3DDD0",
+      overlay: "#FFFDF9",
+      border: "rgba(30, 27, 24, 0.078)",
+      borderStrong: "rgba(30, 27, 24, 0.145)",
+      separator: "rgba(30, 27, 24, 0.062)",
+      fg: "#1E1B18",
+      fgSecondary: "#4D473F",
+      fgMuted: "#6E675D",
+      accent: "#1F4E9E",
+      accentHover: "#183E80",
+      accentFg: "#FFFDF9",
+      accentSoft: "rgba(31, 78, 158, 0.088)",
+      accentSoftFg: "#183E80",
+      success: "#2A7B5F",
+      successSoft: "#E9F3EE",
+      successFg: "#1F5F48",
+      warning: "#C46A20",
+      warningSoft: "#FAF1E6",
+      warningFg: "#8C4812",
+      danger: "#B83227",
+      dangerSoft: "#FAEAE8",
+      dangerFg: "#8C2219",
+      focus: "#1F4E9E",
+      bubble: "#EBE5D9",
+      chart1: "#6E675D",
+      chart2: "#1F4E9E",
+      chart3: "#2A7B5F",
+      chart4: "#1E1B18",
+      chart5: "#C46A20",
+      shadowPaper: "0 0 0 1px rgba(30, 27, 24, 0.062), 0 1px 2px 0 rgba(30, 27, 24, 0.035)",
+      shadowField: "0 0 0 1px rgba(30, 27, 24, 0.11), 0 1px 1.5px 0 rgba(30, 27, 24, 0.03)",
+      shadowRaised: "0 0 0 1px rgba(30, 27, 24, 0.072), 0 6px 18px -6px rgba(30, 27, 24, 0.085)",
+    },
+    dark: {
+      canvas: "#141311",
+      surface: "#1C1A17",
+      surfaceMuted: "#24221E",
+      surfaceHover: "#2D2A25",
+      overlay: "#211F1B",
+      border: "rgba(239, 233, 222, 0.085)",
+      borderStrong: "rgba(239, 233, 222, 0.16)",
+      separator: "rgba(239, 233, 222, 0.068)",
+      fg: "#EFE9DE",
+      fgSecondary: "#B8B0A3",
+      fgMuted: "#938B7F",
+      accent: "#3564B8", // WCAG AA 5.7:1 with #FFFFFF
+      accentHover: "#2B55A3", // WCAG AA 6.9:1 with #FFFFFF
+      accentFg: "#FFFFFF",
+      accentSoft: "rgba(53, 100, 184, 0.2)",
+      accentSoftFg: "#A4C3F7",
+      success: "#20C990",
+      successSoft: "rgba(32, 201, 144, 0.14)",
+      successFg: "#73E6BF",
+      warning: "#F59342",
+      warningSoft: "rgba(245, 147, 66, 0.14)",
+      warningFg: "#FAC08B",
+      danger: "#C9362C", // WCAG AA 5.2:1 with #FFFFFF
+      dangerSoft: "rgba(201, 54, 44, 0.18)",
+      dangerFg: "#F7ABA4",
+      focus: "#5584D6",
+      bubble: "#26231E",
+      chart1: "#A8A093",
+      chart2: "#6F9CEB",
+      chart3: "#35C496",
+      chart4: "#EFE9DE",
+      chart5: "#F59342",
+      shadowPaper: "inset 0 1px 0 rgba(239, 233, 222, 0.06), 0 0 0 1px rgba(239, 233, 222, 0.085), 0 1px 2px 0 rgba(0, 0, 0, 0.48)",
+      shadowField: "inset 0 1px 2px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(239, 233, 222, 0.12)",
+      shadowRaised: "inset 0 1px 0 rgba(239, 233, 222, 0.08), 0 0 0 1px rgba(239, 233, 222, 0.1), 0 10px 26px -6px rgba(0, 0, 0, 0.58)",
+    },
+  },
+  /** Chinese Government Bright Blue ([data-palette="gov-blue"]) — all pairs WCAG 2.1 AA >= 4.5:1 */
+  "gov-blue": {
+    light: {
+      accent: "#1468E0", // crisp gov blue with 5.08:1 white contrast
+      accentHover: "#0E56C2",
+      accentFg: "#FFFFFF",
+      accentSoft: "rgba(20, 104, 224, 0.085)",
+      accentSoftFg: "#0E56C2",
+      focus: "#1468E0",
+    },
+    dark: {
+      accent: "#1A6CE8", // WCAG AA 4.82:1 with #FFFFFF
+      accentHover: "#145CC9", // WCAG AA 6.2:1 with #FFFFFF
+      accentFg: "#FFFFFF",
+      accentSoft: "rgba(26, 108, 232, 0.18)",
+      accentSoftFg: "#93C2FF",
+      focus: "#3B8CFF",
+    },
+  },
+} as const;
+
+export const tokens = { palette, color, optInPalettes, chart, iris, radius, space, font, shadow, shadowRN, motion, size };
 export default tokens;

@@ -543,7 +543,7 @@ export function TreeView({
 
   if (loading) {
     return (
-      <div aria-busy="true" aria-label="加载目录中" className={cn("flex flex-col gap-1.5 py-1", className)}>
+      <div role="status" aria-busy="true" aria-label="加载目录中" className={cn("flex flex-col gap-1.5 py-1", className)}>
         {[0, 14, 28, 28, 14].map((indent, i) => (
           <div key={i} style={{ paddingLeft: `${indent + 8}px` }} className="flex h-7 items-center gap-2 pr-3">
             <span className="w-skeleton size-3.5 shrink-0 rounded" />
@@ -755,9 +755,9 @@ export function Stepper({ steps, activeIndex, onStepClick, className }: StepperP
               aria-current={active ? "step" : undefined}
               onClick={() => onStepClick?.(idx)}
               className={cn(
-                "w-paper flex w-full items-start gap-3 rounded-[12px] p-3.5 text-left transition-shadow",
+                "w-paper w-focus-ring flex w-full items-start gap-3 rounded-[12px] p-3.5 text-left transition-shadow",
                 onStepClick && "cursor-pointer hover:shadow-raised",
-                active && "w-focus-ring"
+                active && "w-active-ring"
               )}
             >
               <span
@@ -857,7 +857,7 @@ export function ChartCard<T extends string = string>({
 
       <div className="w-full">
         {loading ? (
-          <div aria-busy="true" aria-label="图表加载中" className="flex h-40 items-end gap-2.5 pt-4">
+          <div role="status" aria-busy="true" aria-label="图表加载中" className="flex h-40 items-end gap-2.5 pt-4">
             {[42, 68, 54, 82, 61, 90, 72, 48].map((pct, i) => (
               <span
                 key={i}

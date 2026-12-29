@@ -8,7 +8,11 @@ import {
   Button,
   Card,
   CommandMenu,
+  CopyButton,
   DataTable,
+  FacetedFilter,
+  FormField,
+  InlineEdit,
   Input,
   KanbanBoard,
   ListFilterBar,
@@ -16,11 +20,15 @@ import {
   OtpInput,
   Pagination,
   PasswordInput,
+  SkeletonCard,
+  SkeletonTable,
+  SplitButton,
   Stepper,
   TreeView,
+  WashiErrorBoundary,
   WashiProvider,
 } from "@washi/web";
-import { WorkbenchTabs } from "@washi/pc";
+import { ActivityRail, WorkbenchTabs } from "@washi/pc";
 
 describe("Automated Accessibility Audits (vitest-axe / WCAG 2.1)", () => {
   it("core controls, forms, data table, kanban, stepper, desktop tabs, and AI approval card pass axe with 0 violations", async () => {
@@ -30,6 +38,40 @@ describe("Automated Accessibility Audits (vitest-axe / WCAG 2.1)", () => {
           <h1>Washi Accessibility Audit</h1>
           <h2>Controls &amp; Data</h2>
           <Button variant="primary">Submit Action</Button>
+          <SplitButton
+            label="Publish"
+            onPrimaryClick={() => {}}
+            options={[{ id: "d1", label: "Save draft", onSelect: () => {} }]}
+          />
+          <CopyButton value="copy-me" showLabel />
+          <InlineEdit value="Editable Title" onSave={() => {}} />
+          <FormField label="Workspace Slug" required description="Lowercase identifier">
+            {(ctx) => <input id={ctx.id} aria-describedby={ctx.describedBy} />}
+          </FormField>
+          <FormField label="Auto-Wired Field" description="Bound via FormField context" error="Required value">
+            <Input placeholder="Auto-wired input" />
+          </FormField>
+          <FacetedFilter
+            title="Environment"
+            selected={["prod"]}
+            onChange={() => {}}
+            options={[
+              { value: "prod", label: "Production", count: 8 },
+              { value: "staging", label: "Staging", count: 3 },
+            ]}
+          />
+          <ActivityRail
+            activeId="a1"
+            onChange={() => {}}
+            items={[
+              { id: "a1", label: "Explorer", icon: <span aria-hidden="true">E</span> },
+              { id: "a2", label: "Settings", icon: <span aria-hidden="true">S</span> },
+            ]}
+          />
+          <WashiErrorBoundary>
+            <SkeletonCard lines={2} />
+            <SkeletonTable rows={2} columns={2} />
+          </WashiErrorBoundary>
           <Input label="Project Name" placeholder="Enter name" />
           <MultiSelect
             label="Target Platforms"
@@ -78,7 +120,7 @@ describe("Automated Accessibility Audits (vitest-axe / WCAG 2.1)", () => {
             onMoveTask={() => {}}
           />
           <Stepper
-            activeStep={1}
+            activeIndex={1}
             onStepClick={() => {}}
             steps={[
               { id: "st-1", title: "Configure", description: "Select schema" },

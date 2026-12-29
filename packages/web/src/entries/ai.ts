@@ -18,7 +18,15 @@ export {
   type QuestionnaireItem,
   type QuestionnaireOption,
 } from "../components/agent/QuestionnaireCard";
-export { GenerativeUIContainer, type GenerativeUIContainerProps } from "../components/agent/GenerativeUIContainer";
+export {
+  GenerativeUIContainer,
+  GenerativeUIRenderer,
+  createGenerativeRegistry,
+  type GenerativeUIContainerProps,
+  type GenerativeUIRegistryMap,
+  type GenerativeUIRendererProps,
+  type GenerativeWidgetSpec,
+} from "../components/agent/GenerativeUIContainer";
 export { VoiceInputBar, type VoiceInputBarProps } from "../components/agent/VoiceInputBar";
 export { TokenQuotaMeter, type TokenQuotaMeterProps, type TokenSegment } from "../components/agent/TokenQuotaMeter";
 export {

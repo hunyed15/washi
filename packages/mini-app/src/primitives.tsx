@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { getWashiMessages, type WashiLocale, type WashiLocaleMessages } from "@washi/core";
 import { color, radius } from "@washi/tokens";
 
 export type MiniStyle = CSSProperties;
@@ -49,10 +50,10 @@ export interface MiniScrollViewProps {
  * - In Docs / H5 preview: falls back seamlessly without importing `@washi/web` or `react-dom`.
  */
 export interface WashiMiniPrimitives {
-  View: ComponentType<MiniViewProps>;
-  Text: ComponentType<MiniTextProps>;
-  Button: ComponentType<MiniButtonProps>;
-  ScrollView: ComponentType<MiniScrollViewProps>;
+  View: ComponentType<any>;
+  Text: ComponentType<any>;
+  Button: ComponentType<any>;
+  ScrollView: ComponentType<any>;
 }
 
 const FallbackView: ComponentType<MiniViewProps> = ({ className, style, children, onClick }) => (
@@ -135,6 +136,7 @@ export interface WashiMiniColors {
   warningSoft: string;
   warningFg: string;
   danger: string;
+  scrim: string;
   fill: string;
 }
 
@@ -156,6 +158,7 @@ const cssVarMiniColors: WashiMiniColors = {
   warningSoft: "var(--w-warning-soft)",
   warningFg: "var(--w-warning-fg)",
   danger: "var(--w-danger)",
+  scrim: "var(--w-scrim)",
   fill: "var(--fill, var(--w-surface-muted))",
 };
 
@@ -179,6 +182,7 @@ function concreteMiniColors(mode: "light" | "dark"): WashiMiniColors {
     warningSoft: c.warningSoft,
     warningFg: c.warningFg,
     danger: c.danger,
+    scrim: c.scrim,
     fill: c.surfaceMuted,
   };
 }
@@ -187,6 +191,8 @@ export interface WashiMiniContextValue {
   primitives: WashiMiniPrimitives;
   colors: WashiMiniColors;
   radius: typeof radius;
+  locale: WashiLocale;
+  messages: WashiLocaleMessages;
   isTaro: boolean;
 }
 
@@ -194,33 +200,40 @@ const WashiMiniContext = createContext<WashiMiniContextValue>({
   primitives: defaultWebMiniPrimitives,
   colors: cssVarMiniColors,
   radius,
+  locale: "zh-CN",
+  messages: getWashiMessages("zh-CN"),
   isTaro: false,
 });
 
 export interface WashiMiniProviderProps {
   primitives?: WashiMiniPrimitives;
   theme?: "auto" | "light" | "dark";
+  locale?: WashiLocale;
   children: ReactNode;
 }
 
 export function WashiMiniProvider({
   primitives,
   theme = "auto",
+  locale = "zh-CN",
   children,
 }: WashiMiniProviderProps) {
   const value = useMemo<WashiMiniContextValue>(() => {
     const isTaro = Boolean(primitives);
+    // When theme="auto", preserve CSS custom properties (--w-*) so WXSS `.washi-dark` toggles dynamically
     const colors =
-      isTaro || theme !== "auto"
+      theme !== "auto"
         ? concreteMiniColors(theme === "dark" ? "dark" : "light")
         : cssVarMiniColors;
     return {
       primitives: primitives ?? defaultWebMiniPrimitives,
       colors,
       radius,
+      locale,
+      messages: getWashiMessages(locale),
       isTaro,
     };
-  }, [primitives, theme]);
+  }, [primitives, theme, locale]);
 
   return <WashiMiniContext.Provider value={value}>{children}</WashiMiniContext.Provider>;
 }

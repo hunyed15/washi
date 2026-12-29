@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../utils";
+import {
+  isTopOverlay,
+  lockBodyScroll,
+  pushOverlay,
+  removeOverlay,
+  unlockBodyScroll,
+} from "./overlayStack";
+import { useWashi } from "./WashiProvider";
 
 export interface BottomTabItem {
   id: string;
@@ -78,21 +86,29 @@ export function ActionSheet({
   onClose,
   title,
   items,
-  cancelLabel = "取消",
+  cancelLabel,
 }: ActionSheetProps) {
+  const { messages } = useWashi();
+  const overlayId = useId();
+  const [zIndex, setZIndex] = useState(50);
+
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    setZIndex(pushOverlay(overlayId));
+    lockBodyScroll();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && isTopOverlay(overlayId)) {
+        e.stopPropagation();
+        onClose();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      removeOverlay(overlayId);
+      unlockBodyScroll();
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, onClose]);
+  }, [open, overlayId, onClose]);
 
   if (!open || typeof document === "undefined") return null;
 
@@ -100,12 +116,13 @@ export function ActionSheet({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={title ?? "操作菜单"}
-      className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center"
+      aria-label={title ?? messages.actionMenu}
+      style={{ zIndex }}
+      className="fixed inset-0 flex items-end justify-center p-3 sm:items-center"
     >
       <button
         type="button"
-        aria-label="关闭操作面板"
+        aria-label={messages.closeDrawer}
         onClick={onClose}
         className="fixed inset-0 bg-[var(--w-scrim)] backdrop-blur-[2px]"
       />
@@ -125,7 +142,7 @@ export function ActionSheet({
                   item.onPress?.();
                   onClose();
                 }}
-                className="flex w-full cursor-pointer flex-col items-center px-4 py-3 text-center transition-colors hover:bg-surface-muted/60"
+                className="w-focus-ring flex w-full cursor-pointer flex-col items-center px-4 py-3 text-center transition-colors hover:bg-surface-muted/60"
               >
                 <span
                   className={cn(
@@ -146,9 +163,9 @@ export function ActionSheet({
         <button
           type="button"
           onClick={onClose}
-          className="w-overlay h-11 w-full cursor-pointer rounded-[14px] text-[14px] font-medium text-fg transition-colors hover:bg-surface-muted"
+          className="w-overlay w-focus-ring h-11 w-full cursor-pointer rounded-[14px] text-[14px] font-medium text-fg transition-colors hover:bg-surface-muted"
         >
-          {cancelLabel}
+          {cancelLabel ?? messages.cancel}
         </button>
       </div>
     </div>,

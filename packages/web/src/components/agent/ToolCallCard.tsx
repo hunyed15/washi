@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, ChevronDown, CircleExclamation, Terminal } from "@gravity-ui/icons";
 import { cn } from "../../utils";
+import { useWashi } from "../WashiProvider";
 import type { ToolCallItem } from "./types";
 
 export interface ToolCallCardProps {
@@ -12,6 +13,7 @@ export interface ToolCallCardProps {
 }
 
 export function ToolCallCard({ tool, defaultOpen = false, className }: ToolCallCardProps) {
+  const { messages } = useWashi();
   const [open, setOpen] = useState(defaultOpen);
   const expandable = Boolean(tool.input || tool.output);
 
@@ -40,7 +42,7 @@ export function ToolCallCard({ tool, defaultOpen = false, className }: ToolCallC
             <span className="w-num text-[12px] text-fg-muted">{tool.durationMs}ms</span>
           )}
           {tool.status === "running" && (
-            <span className="w-iris-spinner size-3.5 rounded-full" aria-label="运行中" />
+            <span className="w-iris-spinner size-3.5 rounded-full" aria-label={messages.running} />
           )}
           {tool.status === "success" && (
             <span className="flex size-4 items-center justify-center rounded-full bg-success-soft text-success-fg">
@@ -69,7 +71,7 @@ export function ToolCallCard({ tool, defaultOpen = false, className }: ToolCallC
             <div className="space-y-2 border-t border-separator px-3 py-2.5">
               {tool.input && (
                 <div>
-                  <div className="mb-1 text-[11px] font-medium text-fg-muted">输入</div>
+                  <div className="mb-1 text-[11px] font-medium text-fg-muted">{messages.inputLabel}</div>
                   <pre className="overflow-x-auto rounded-[10px] bg-canvas px-2.5 py-2 font-mono text-[12px] leading-[18px] text-fg-secondary">
                     {tool.input}
                   </pre>
@@ -77,7 +79,7 @@ export function ToolCallCard({ tool, defaultOpen = false, className }: ToolCallC
               )}
               {tool.output && (
                 <div>
-                  <div className="mb-1 text-[11px] font-medium text-fg-muted">结果</div>
+                  <div className="mb-1 text-[11px] font-medium text-fg-muted">{messages.outputLabel}</div>
                   <pre className="overflow-x-auto rounded-[10px] bg-canvas px-2.5 py-2 font-mono text-[12px] leading-[18px] text-fg">
                     {tool.output}
                   </pre>

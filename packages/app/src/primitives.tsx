@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { getWashiMessages, type WashiLocale, type WashiLocaleMessages } from "@washi/core";
 import { color, radius, shadowRN } from "@washi/tokens";
 
 export type NativeStyle = CSSProperties & {
@@ -18,11 +19,18 @@ export type NativeStyle = CSSProperties & {
   elevation?: number;
 };
 
+export interface WashiPrimitiveAccessibilityState {
+  selected?: boolean;
+  disabled?: boolean;
+  checked?: boolean | "mixed";
+}
+
 export interface WashiPrimitiveViewProps {
   style?: NativeStyle;
   children?: ReactNode;
   accessibilityRole?: string;
   accessibilityLabel?: string;
+  accessibilityState?: WashiPrimitiveAccessibilityState;
 }
 
 export interface WashiPrimitiveTextProps {
@@ -38,6 +46,7 @@ export interface WashiPrimitivePressableProps {
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityRole?: string;
+  accessibilityState?: WashiPrimitiveAccessibilityState;
 }
 
 export interface WashiPrimitiveScrollViewProps {
@@ -46,16 +55,29 @@ export interface WashiPrimitiveScrollViewProps {
   children?: ReactNode;
 }
 
+export interface WashiPrimitiveTextInputProps {
+  style?: NativeStyle;
+  value?: string;
+  placeholder?: string;
+  placeholderTextColor?: string;
+  secureTextEntry?: boolean;
+  editable?: boolean;
+  accessibilityLabel?: string;
+  onChangeText?: (text: string) => void;
+}
+
 /**
  * Route B Native Primitive Adapter:
- * - In React Native / Expo: pass `{ View, Text, Pressable, ScrollView }` from `"react-native"`
+ * - In React Native / Expo: pass `{ View, Text, Pressable, ScrollView, TextInput }` directly from `"react-native"`
+ *   (typed contravariance-safe so real RN components assign without casts).
  * - In Web preview / SSR: falls back cleanly with zero `@washi/web` or `react-dom` dependency.
  */
 export interface WashiAppPrimitives {
-  View: ComponentType<WashiPrimitiveViewProps>;
-  Text: ComponentType<WashiPrimitiveTextProps>;
-  Pressable: ComponentType<WashiPrimitivePressableProps>;
-  ScrollView: ComponentType<WashiPrimitiveScrollViewProps>;
+  View: ComponentType<any>;
+  Text: ComponentType<any>;
+  Pressable: ComponentType<any>;
+  ScrollView: ComponentType<any>;
+  TextInput?: ComponentType<any>;
 }
 
 function stripNativeOnlyStyle(style?: NativeStyle): CSSProperties | undefined {
@@ -116,12 +138,14 @@ const WebFallbackPressable: ComponentType<WashiPrimitivePressableProps> = ({
   disabled,
   accessibilityLabel,
   accessibilityRole,
+  accessibilityState,
 }) => (
   <button
     type="button"
     disabled={disabled}
     role={accessibilityRole}
     aria-label={accessibilityLabel}
+    aria-selected={accessibilityState?.selected}
     onClick={onPress}
     style={{
       display: "flex",
@@ -155,11 +179,38 @@ const WebFallbackScrollView: ComponentType<WashiPrimitiveScrollViewProps> = ({
   </div>
 );
 
+const WebFallbackTextInput: ComponentType<WashiPrimitiveTextInputProps> = ({
+  style,
+  value,
+  placeholder,
+  secureTextEntry,
+  editable = true,
+  accessibilityLabel,
+  onChangeText,
+}) => (
+  <input
+    type={secureTextEntry ? "password" : "text"}
+    value={value}
+    placeholder={placeholder}
+    disabled={!editable}
+    aria-label={accessibilityLabel}
+    onChange={(e) => onChangeText?.(e.target.value)}
+    style={{
+      width: "100%",
+      outline: "none",
+      boxSizing: "border-box",
+      font: "inherit",
+      ...stripNativeOnlyStyle(style),
+    }}
+  />
+);
+
 export const defaultWebAppPrimitives: WashiAppPrimitives = {
   View: WebFallbackView,
   Text: WebFallbackText,
   Pressable: WebFallbackPressable,
   ScrollView: WebFallbackScrollView,
+  TextInput: WebFallbackTextInput,
 };
 
 export interface WashiAppColors {
@@ -248,6 +299,8 @@ export interface WashiAppContextValue {
   colors: WashiAppColors;
   radius: typeof radius;
   shadow: typeof shadowRN;
+  locale: WashiLocale;
+  messages: WashiLocaleMessages;
   isNative: boolean;
 }
 
@@ -256,18 +309,22 @@ const WashiAppContext = createContext<WashiAppContextValue>({
   colors: cssVarColors,
   radius,
   shadow: shadowRN,
+  locale: "zh-CN",
+  messages: getWashiMessages("zh-CN"),
   isNative: false,
 });
 
 export interface WashiAppProviderProps {
   primitives?: WashiAppPrimitives;
   theme?: "auto" | "light" | "dark";
+  locale?: WashiLocale;
   children: ReactNode;
 }
 
 export function WashiAppProvider({
   primitives,
   theme = "auto",
+  locale = "zh-CN",
   children,
 }: WashiAppProviderProps) {
   const value = useMemo<WashiAppContextValue>(() => {
@@ -276,14 +333,17 @@ export function WashiAppProvider({
       isNative || theme !== "auto"
         ? resolveConcreteColors(theme === "dark" ? "dark" : "light")
         : cssVarColors;
+    // Never inject Web DOM <input> fallback into React Native when caller omitted TextInput
     return {
       primitives: primitives ?? defaultWebAppPrimitives,
       colors,
       radius,
       shadow: shadowRN,
+      locale,
+      messages: getWashiMessages(locale),
       isNative,
     };
-  }, [primitives, theme]);
+  }, [primitives, theme, locale]);
 
   return <WashiAppContext.Provider value={value}>{children}</WashiAppContext.Provider>;
 }

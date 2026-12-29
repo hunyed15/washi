@@ -23,7 +23,7 @@ import {
   toast,
   type DataTableColumn,
   type TreeNodeData,
-} from "@washi/web";
+} from "@washi/web/core";
 import { ActivityRail, ShortcutBadge, SplitPane, StatusBar, WindowTitlebar } from "@washi/pc";
 import { MobileShell, ResultView, SwipeCell } from "@washi/app";
 import { CapsuleNavbar, NoticeBar, PickupCodeCard, SkuActionBar } from "@washi/mini-app";

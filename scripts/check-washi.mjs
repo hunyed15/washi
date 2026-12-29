@@ -36,6 +36,19 @@ const RULES = [
     regex: /from\s+["'](?:@washi\/web|@heroui\/react|react-dom|@gravity-ui\/icons)["']/g,
     onlyFiles: [/^packages\/(?:core|app|mini-app)\/src\//],
   },
+  {
+    id: "optional-peer-lazy-only",
+    message: "可选 peer 铁律：禁止在组件顶层静态导入 katex 或 mermaid（请使用动态 import() 按需加载）",
+    regex: /^\s*import\s+(?!type\b)[^;]*\bfrom\s+["'](?:katex|mermaid)["']/g,
+    onlyFiles: [/^packages\/web\/src\//],
+  },
+  {
+    id: "no-recharts-in-non-chart-module",
+    message: "包体隔离铁律：非图表模块禁止静态导入 recharts（图表组件请放入 Charts.tsx / KpiCard.tsx / DonutChartCard.tsx）",
+    regex: /^\s*import\s+(?!type\b)[^;]*\bfrom\s+["']recharts["']/g,
+    onlyFiles: [/^packages\/web\/src\/components\//],
+    skipFiles: [/Charts\.tsx$/, /KpiCard\.tsx$/, /DonutChartCard\.tsx$/],
+  },
 ];
 
 function walk(dir, acc = []) {

@@ -18,6 +18,7 @@ export interface CommandMenuProps {
   items: CommandItem[];
   placeholder?: string;
   compact?: boolean;
+  shortcutHint?: string;
   onClose?: () => void;
   className?: string;
 }
@@ -26,6 +27,7 @@ export function CommandMenu({
   items,
   placeholder,
   compact = false,
+  shortcutHint = "⌘ K",
   onClose,
   className,
 }: CommandMenuProps) {
@@ -48,7 +50,8 @@ export function CommandMenu({
       arr.push(item);
       map.set(item.group, arr);
     }
-    return { flat: list, grouped: Array.from(map.entries()) };
+    const grouped = Array.from(map.entries());
+    return { flat: grouped.flatMap(([, entries]) => entries), grouped };
   }, [items, query]);
 
   useEffect(() => {
@@ -206,7 +209,7 @@ export function CommandMenu({
 
       <div className="flex items-center justify-between border-t border-separator bg-canvas/55 px-3.5 py-1.5 text-[11px] text-fg-muted">
         <span>{messages.commandHint}</span>
-        <span className="font-mono">⌘ K</span>
+        {shortcutHint && <span className="font-mono">{shortcutHint}</span>}
       </div>
     </div>
   );

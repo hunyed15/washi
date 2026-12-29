@@ -145,7 +145,7 @@ export function MultiSelect({
         }}
         className={cn(
           "w-field-surface flex min-h-[var(--w-h-md)] w-full flex-wrap items-center gap-1.5 rounded-[8px] px-2 py-1 transition-shadow",
-          open && "w-focus-ring",
+          open && "w-active-ring",
           error && "shadow-[0_0_0_1.5px_var(--w-danger)]",
           disabled && "pointer-events-none opacity-50"
         )}
@@ -194,7 +194,10 @@ export function MultiSelect({
           aria-activedescendant={activeOptId}
           aria-autocomplete="list"
           aria-invalid={Boolean(error) || undefined}
-          aria-describedby={error || description ? msgId : undefined}
+          aria-describedby={
+            [description && `${inputId}-desc`, error && msgId].filter(Boolean).join(" ") ||
+            undefined
+          }
           aria-label={!label ? (placeholder ?? messages.searchPlaceholder) : undefined}
           value={query}
           disabled={disabled}
@@ -320,7 +323,7 @@ export function MultiSelect({
         </span>
       ) : (
         description && (
-          <span id={msgId} className="text-[12px] text-fg-muted">
+          <span id={`${inputId}-desc`} className="text-[12px] text-fg-muted">
             {description}
           </span>
         )
@@ -440,7 +443,10 @@ export function PasswordInput({
           disabled={disabled}
           readOnly={readOnly}
           aria-invalid={Boolean(error) || undefined}
-          aria-describedby={error || description ? msgId : undefined}
+          aria-describedby={
+            [description && `${inputId}-desc`, error && msgId].filter(Boolean).join(" ") ||
+            undefined
+          }
           aria-label={!label ? (placeholder ?? messages.passwordPlaceholder) : undefined}
           onBlur={onBlur}
           onChange={(e) => handleChange(e.target.value)}
@@ -497,7 +503,11 @@ export function PasswordInput({
         </div>
       )}
 
-      {description && <span className="text-[12px] text-fg-muted">{description}</span>}
+      {description && (
+        <span id={`${inputId}-desc`} className="text-[12px] text-fg-muted">
+          {description}
+        </span>
+      )}
     </div>
   );
 }

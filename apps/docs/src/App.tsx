@@ -7,7 +7,7 @@ import {
   Sun,
   Xmark,
 } from "@gravity-ui/icons";
-import { Button, Dialog, Spinner, Toast, WashiProvider, cn } from "@washi/web";
+import { Button, Dialog, Spinner, Toast, WashiProvider, cn } from "@washi/web/core";
 import { ShowcaseHomeView } from "./views/ShowcaseHomeView";
 import {
   CATEGORY_LABELS,

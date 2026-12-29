@@ -6,13 +6,50 @@ import { Layers } from "@gravity-ui/icons";
 import { cn } from "../../utils";
 import { Button } from "../Button";
 import { Chip } from "../Chip";
+import { WashiErrorBoundary } from "../Resilience";
+import { useWashi } from "../WashiProvider";
+
+function safeStringify(value: unknown): string {
+  try {
+    const seen = new WeakSet<object>();
+    return JSON.stringify(
+      value ?? null,
+      (_key, v) => {
+        if (typeof v === "bigint") return v.toString();
+        if (typeof v === "object" && v !== null) {
+          if (seen.has(v)) return "[Circular]";
+          seen.add(v);
+        }
+        return v;
+      },
+      2
+    );
+  } catch {
+    return String(value);
+  }
+}
+
+/**
+ * Dedicated child boundary slot so synchronous exceptions thrown inside `renderReady()`
+ * or `spec.render(data)` execute INSIDE `<WashiErrorBoundary>` and are always caught.
+ */
+function ReadySlot({ renderReady, data }: { renderReady?: () => ReactNode; data?: unknown }) {
+  if (!renderReady) {
+    return (
+      <pre className="overflow-x-auto rounded-[8px] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
+        {safeStringify(data)}
+      </pre>
+    );
+  }
+  return <>{renderReady()}</>;
+}
 
 export interface GenerativeUIContainerProps {
   schemaType: string;
   title?: string;
   status: "loading" | "ready" | "error";
   data?: unknown;
-  renderReady: () => ReactNode;
+  renderReady?: () => ReactNode;
   onRetry?: () => void;
   className?: string;
 }
@@ -26,29 +63,69 @@ export function GenerativeUIContainer({
   onRetry,
   className,
 }: GenerativeUIContainerProps) {
+  const { messages } = useWashi();
+
   if (status === "ready") {
     return (
-      <div className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-4", className)}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[12.5px] font-medium text-fg">
-            <Layers className="size-3.5 text-accent" />
-            <span>{title ?? schemaType}</span>
+      <WashiErrorBoundary
+        resetKeys={[schemaType, data]}
+        fallback={({ error, reset }) => (
+          <div
+            role="alert"
+            className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-4", className)}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-medium text-danger-fg">
+                {schemaType}: {error.message}
+              </span>
+              <Button
+                variant="secondary"
+                size="xs"
+                onPress={() => {
+                  reset();
+                  onRetry?.();
+                }}
+              >
+                {messages.retry}
+              </Button>
+            </div>
+            <pre className="overflow-x-auto rounded-[8px] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
+              {safeStringify(data)}
+            </pre>
           </div>
-          <Chip tone="neutral" size="xs">
-            schema:{schemaType}
-          </Chip>
+        )}
+      >
+        <div className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-4", className)}>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[12.5px] font-medium text-fg">
+              <Layers className="size-3.5 text-accent" />
+              <span>{title ?? schemaType}</span>
+            </div>
+            <Chip tone="neutral" size="xs">
+              schema:{schemaType}
+            </Chip>
+          </div>
+          <div>
+            <ReadySlot renderReady={renderReady} data={data} />
+          </div>
         </div>
-        <div>{renderReady()}</div>
-      </div>
+      </WashiErrorBoundary>
     );
   }
 
   if (status === "loading") {
     return (
-      <div className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}>
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={messages.loading}
+        className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}
+      >
         <div className="flex items-center justify-between">
           <Skeleton className="h-4 w-36 rounded-[6px]" />
-          <Chip tone="accent" size="xs">渲染中</Chip>
+          <Chip tone="accent" size="xs">
+            {messages.loading}
+          </Chip>
         </div>
         <Skeleton className="h-20 w-full rounded-[10px]" />
       </div>
@@ -56,20 +133,107 @@ export function GenerativeUIContainer({
   }
 
   return (
-    <div className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-4", className)}>
+    <div
+      role="alert"
+      className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-4", className)}
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-medium text-danger-fg">
-          动态组件降级：{schemaType}
+          {messages.loadFailed} · {schemaType}
         </span>
         {onRetry && (
           <Button variant="secondary" size="xs" onPress={onRetry}>
-            重新渲染
+            {messages.retry}
           </Button>
         )}
       </div>
       <pre className="overflow-x-auto rounded-[8px] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
-        {JSON.stringify(data ?? { error: "schema mismatch" }, null, 2)}
+        {safeStringify(data ?? { error: "schema mismatch" })}
       </pre>
     </div>
+  );
+}
+
+/* ---------- Schema-Driven Generative UI Registry (Isolated ErrorBoundary + Validation) ---------- */
+export interface GenerativeWidgetSpec<T = unknown> {
+  title?: string;
+  /** Optional runtime type guard; invalid payloads degrade gracefully instead of crashing */
+  validate?: (data: unknown) => data is T;
+  render: (data: T) => ReactNode;
+}
+
+export type GenerativeUIRegistryMap = Record<string, GenerativeWidgetSpec<any>>;
+
+export function createGenerativeRegistry<TMap extends GenerativeUIRegistryMap>(
+  specs: TMap
+): TMap {
+  return specs;
+}
+
+export interface GenerativeUIRendererProps<TMap extends GenerativeUIRegistryMap> {
+  registry: TMap;
+  schemaType: string;
+  data: unknown;
+  status?: "loading" | "ready" | "error";
+  title?: string;
+  onRetry?: () => void;
+  className?: string;
+}
+
+export function GenerativeUIRenderer<TMap extends GenerativeUIRegistryMap>({
+  registry,
+  schemaType,
+  data,
+  status = "ready",
+  title,
+  onRetry,
+  className,
+}: GenerativeUIRendererProps<TMap>) {
+  const spec = registry[schemaType];
+  if (status === "loading") {
+    return (
+      <GenerativeUIContainer
+        schemaType={schemaType}
+        title={title ?? spec?.title}
+        status="loading"
+        renderReady={() => null}
+        className={className}
+      />
+    );
+  }
+
+  let valid = false;
+  if (spec) {
+    try {
+      valid = !spec.validate || spec.validate(data);
+    } catch {
+      valid = false;
+    }
+  }
+
+  if (status === "error" || !spec || !valid) {
+    return (
+      <GenerativeUIContainer
+        schemaType={schemaType}
+        title={title ?? spec?.title}
+        status="error"
+        data={data}
+        renderReady={() => null}
+        onRetry={onRetry}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    <GenerativeUIContainer
+      schemaType={schemaType}
+      title={title ?? spec.title}
+      status="ready"
+      data={data}
+      onRetry={onRetry}
+      renderReady={() => spec.render(data)}
+      className={className}
+    />
   );
 }

@@ -92,8 +92,16 @@
 .washi-mini-notice button::after,
 .washi-mini-sku-bar button::after,
 .washi-mini-tabbar button::after,
-.washi-mini-btn::after {
+.washi-mini-btn::after,
+.washi-mini-btn-reset::after {
   border: none;
+}
+
+.washi-mini-btn-reset {
+  margin: 0;
+  padding: 0;
+  line-height: inherit;
+  background-color: transparent;
 }
 
 .washi-mini-btn {
@@ -121,4 +129,31 @@
   font-weight: 600;
   background-color: var(--w-danger);
   color: var(--w-accent-fg);
+}
+
+.washi-mini-cell-group button,
+.washi-mini-popup button {
+  margin: 0;
+  padding: 0;
+  line-height: inherit;
+  background-color: transparent;
+  border-radius: 0;
+}
+
+.washi-mini-cell-group button::after,
+.washi-mini-popup button::after {
+  border: none;
+}
+
+.washi-mini-popup {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: var(--w-scrim);
 }

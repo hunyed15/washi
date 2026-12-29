@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Xmark } from "@gravity-ui/icons";
 import { cn } from "../utils";
 import { Button } from "./Button";
+import { isTopOverlay, pushOverlay, removeOverlay } from "./overlayStack";
+import { useWashi } from "./WashiProvider";
 
 export interface AppShellProps {
   sidebar: ReactNode;
@@ -32,23 +34,49 @@ export function AppShell({
   onMobileInspectorClose,
   className,
 }: AppShellProps) {
+  const { messages } = useWashi();
+  const navOverlayId = useId();
+  const inspectorOverlayId = useId();
+  const [navZ, setNavZ] = useState(50);
+  const [inspectorZ, setInspectorZ] = useState(50);
+
   useEffect(() => {
-    if (!mobileNavOpen && !mobileInspectorOpen) return;
+    if (!mobileNavOpen) return;
+    setNavZ(pushOverlay(navOverlayId));
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (mobileNavOpen) onMobileNavClose?.();
-        if (mobileInspectorOpen) onMobileInspectorClose?.();
+      if (e.key === "Escape" && isTopOverlay(navOverlayId)) {
+        e.stopPropagation();
+        onMobileNavClose?.();
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileNavOpen, mobileInspectorOpen, onMobileNavClose, onMobileInspectorClose]);
+    return () => {
+      removeOverlay(navOverlayId);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileNavOpen, navOverlayId, onMobileNavClose]);
+
+  useEffect(() => {
+    if (!mobileInspectorOpen) return;
+    setInspectorZ(pushOverlay(inspectorOverlayId));
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isTopOverlay(inspectorOverlayId)) {
+        e.stopPropagation();
+        onMobileInspectorClose?.();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      removeOverlay(inspectorOverlayId);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileInspectorOpen, inspectorOverlayId, onMobileInspectorClose]);
 
   return (
     <div className={cn("flex h-dvh w-full overflow-hidden bg-canvas text-fg", className)}>
       {sidebarOpen && (
         <aside
-          aria-label="主导航"
+          aria-label={messages.mainNav}
           className="hidden h-full w-[var(--w-sidebar)] shrink-0 flex-col border-r border-separator bg-canvas md:flex"
         >
           {sidebar}
@@ -56,16 +84,22 @@ export function AppShell({
       )}
 
       {mobileNavOpen && (
-        <div role="dialog" aria-modal="true" aria-label="主导航菜单" className="fixed inset-0 z-50 flex md:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={messages.mainNav}
+          style={{ zIndex: navZ }}
+          className="fixed inset-0 flex md:hidden"
+        >
           <button
             type="button"
-            aria-label="关闭侧栏"
+            aria-label={messages.closeDrawer}
             onClick={onMobileNavClose}
             className="fixed inset-0 bg-[var(--w-scrim)] backdrop-blur-[2px]"
           />
           <aside className="relative z-10 flex h-full w-[272px] max-w-[84vw] flex-col bg-canvas shadow-overlay">
             <div className="flex items-center justify-end px-3 pt-3">
-              <Button variant="ghost" size="sm" iconOnly aria-label="关闭菜单" onPress={onMobileNavClose}>
+              <Button variant="ghost" size="sm" iconOnly aria-label={messages.close} onPress={onMobileNavClose}>
                 <Xmark className="size-4" />
               </Button>
             </div>
@@ -87,7 +121,7 @@ export function AppShell({
 
           {inspector && inspectorOpen && (
             <aside
-              aria-label="检查器"
+              aria-label={messages.inspector}
               className="hidden h-full w-[var(--w-inspector)] shrink-0 pb-4 pr-4 xl:flex"
             >
               <div className="w-paper flex h-full w-full flex-col overflow-hidden rounded-[14px]">
@@ -99,17 +133,23 @@ export function AppShell({
       </div>
 
       {inspector && mobileInspectorOpen && (
-        <div role="dialog" aria-modal="true" aria-label="运行检查器" className="fixed inset-0 z-50 flex justify-end xl:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={messages.inspector}
+          style={{ zIndex: inspectorZ }}
+          className="fixed inset-0 flex justify-end xl:hidden"
+        >
           <button
             type="button"
-            aria-label="关闭检查器"
+            aria-label={messages.closeDrawer}
             onClick={onMobileInspectorClose}
             className="fixed inset-0 bg-[var(--w-scrim)] backdrop-blur-[2px]"
           />
           <aside className="relative z-10 flex h-full w-[356px] max-w-[90vw] flex-col bg-surface shadow-overlay">
             <div className="flex items-center justify-between border-b border-separator px-4 py-3">
-              <span className="text-[13.5px] font-medium text-fg">运行检查器</span>
-              <Button variant="ghost" size="sm" iconOnly aria-label="关闭检查器" onPress={onMobileInspectorClose}>
+              <span className="text-[13.5px] font-medium text-fg">{messages.inspector}</span>
+              <Button variant="ghost" size="sm" iconOnly aria-label={messages.close} onPress={onMobileInspectorClose}>
                 <Xmark className="size-4" />
               </Button>
             </div>

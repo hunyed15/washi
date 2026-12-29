@@ -1,66 +1,52 @@
 ---
 name: washi-ui
-description: Enforce Washi v2.3 design language (Optical Porcelain, Washi Warm Paper & Gov-Blue palettes), WCAG 2.1 AA tokens, official Vue 3 / Element Plus CSS bridge, unslop + CJK typography rules, Route B true multi-platform isolation (Web, Tauri PC, RN App, Taro/WXSS Mini App), specialized engine theming boundaries (X6/CodeMirror/ECharts), 54 curated templates, Registry CLI, and Washi MCP Server v0.4.0.
+description: Authoritative Washi UI v3.0 design system skill: Neutral-Modern default tokens (#F7F7F8 / #FFFFFF / #111214 / #0066FF) + opt-in washi & gov-blue palettes, WCAG 2.1 AA contrast, W3C DTCG export, 180+ AST-indexed components across Web/PC/RN App/Mini App + Vue 3 Element Plus bridge, anti-slop guardrails, and @washi/mcp-server v1.0.0 protocol workflow.
 ---
 
-# Washi UI Skill (v2.3)
+# Washi UI Skill (v3.0)
 
-Whenever you create or modify UI in a project using Washi, follow `DESIGN.md` and `packages/tokens/src/tokens.ts`. When `@washi/mcp-server` (`pnpm mcp`) is connected, prefer calling:
-1. `washi_search_components` (supports `platform` + `group` filters) to locate existing components or templates;
-2. `washi_get_source` (supports modules, exports, and template IDs like `gov-data-hub` / `qdata-studio`) to read real APIs instead of guessing;
-3. `washi_get_tokens` (`json` / `css` / `element-plus` / `wxss` / `rn` / `styles`) for exact tokens or Vue 3 Element Plus bridge CSS;
-4. `washi_audit_code` to self-audit generated TS/TSX snippets before finalizing.
+Build crisp, modern, zero-AI-slop, cross-platform interfaces with **Washi UI**.
 
-## 1. Visual, Multi-Palette, Unslop & CJK Rules
+## 1. MCP-First Protocol (Never Guess Props or Imports)
 
-1. **Three Official Material Palettes (Zero Cold-Gray Template Look)**:
-   - **Optical Porcelain (`data-palette="optical"`, default)**: Cool-porcelain canvas `#F2F5FA` (dark `#090C12`), pure white surface `#FFFFFF` (dark `#101520`), deep navy-ink text `#0E1525`, anodized cobalt accent `#2450FF` (dark `#3B63F6`).
-   - **Washi Warm Paper (`data-palette="washi"`)**: Handmade paper canvas `#F5F2EB` (dark `#141311`), warm ivory surface `#FFFDF9` (dark `#1C1A17`), sumi-ink text `#1E1B18` (dark `#EFE9DE`), deep Japanese indigo accent `#1F4E9E` (dark `#5584D6`), seal vermilion `#B83227`.
-   - **Bright Gov-Blue (`data-palette="gov-blue"`)**: Cool-porcelain canvas paired with Chinese Government bright blue `#1677FF` (dark `#3B8CFF`) so buttons & focus states harmonize cleanly with `.w-gov-blue-header`.
-   - **Party-Government / Gov-Cloud Surfaces**: Never use pitch-black bars for Chinese government/SOE portals. Use `.w-gov-red-bar` / `.w-gov-red-banner` (solemn party crimson `#8F111C → #B31926`), `.w-gov-sky-canvas` / `.w-gov-sky-header` / `.w-gov-azure-topbar` (sky/azure gov blue), `.w-gov-blue-sidebar` (royal gov blue `#0E3882`), or `.w-qdata-sidebar` (DataOps midnight blue `#0B1D3A`).
-2. **Whisper-Tactile Craft (Light Touch, Never Heavy 3D)**:
-   - Use `.w-btn-primary` / `.w-btn-secondary` (delicate `1px` top catchlight + light 2px grounding shadow, no neon halos) and `.w-optical-tray` / `.w-optical-tray-inner` nested bezel frames (`16px` outer / `12px` inner) for hero/component showcases.
-3. **WCAG 2.1 AA Contrast Verified**: `fgMuted` (`#525C70` optical / `#6E675D` washi) and primary accents maintain `≥ 4.5:1` contrast in both light and dark modes.
-4. **Balanced Geometry**: Controls use `8px` corners (`--radius: 0.5rem`), cards/overlays use `14px`. Always merge `className` with `cn()` (`clsx` + `tailwind-merge`).
-5. **Optical Icons (`@gravity-ui/icons`)** on Web/PC only. Never introduce `lucide-react`, never use emoji as UI icons, and avoid `<Sparkles>` decoration on non-AI controls. Never import DOM icon packs inside `@washi/core`, `@washi/app`, or `@washi/mini-app`.
-6. **CJK-First Typography (`Inter Variable` + `Noto Sans SC Variable` + `Geist Mono`)**: Never fall back to `Microsoft YaHei`. Headings use `600` weight with `text-wrap: balance`; body uses `line-break: strict` and `0` letter-spacing (never negative tracking on `≤15px` text, never italic on CJK). Apply `.w-num` (`tabular-nums`) to numbers, metrics, and timestamps.
-7. **Anti-Slop Guardrails** *(adapted from `unslop` by Damir Sokolovsky `@heydamir`, CC BY 4.0)*:
-   - Never add uppercase tracked eyebrow kickers (`DESIGN PHILOSOPHY`, `NAVIGATION`) or floating pill badges above headings.
-   - Never use greeting headlines (`欢迎回来`, `下午好！`) or exclamation marks in operational dashboards.
-   - Never use `transition-all`, `hover:scale` on cards, or looping glow/pulse animations on non-live elements. Name explicit CSS transitions (`transition-colors`, `transition-[width]`).
-   - Avoid the "Template Look" trap: keep chrome quiet, give each key screen **one clear bright focal moment** (a rich live chart, interactive workflow stage, or domain visual) rather than flat monochrome text boxes.
-   - Heroes allow at most 1 primary + 1 secondary CTA button.
-8. **Semantic Tokens Only & Route B Isolation**: Zero hex literals or raw Tailwind palette classes in `.ts`/`.tsx`. `@washi/core`, `@washi/app`, and `@washi/mini-app` MUST NEVER import `@washi/web`, `@heroui/react`, or `react-dom`.
+When `@washi/mcp-server` (`pnpm mcp`, v1.0.0) is connected, follow this deterministic loop:
+1. **Plan**: Call `washi_plan_ui({ prompt, platform })` (or `washi_inspect_project` on an existing workspace) to pick exact components, subpaths, optional peers, and specialized engine boundaries.
+2. **Introspect (Zero Hallucination)**: Call `washi_get_component_api({ name })` to get exact TypeScript AST-extracted Props, types, defaults, and JSX snippets (~10× lighter than reading raw `.tsx`). Use `washi_search_components` to discover components by keyword, category, or prop name.
+3. **Tokens & Contrast**: Call `washi_get_tokens({ format })` (`json` / `dtcg` / `css` / `element-plus` / `wxss` / `rn` / `styles`) or `washi_check_contrast({ brandHex, paletteName })` to generate WCAG 2.1 AA verified Light & Dark palettes.
+4. **Self-Audit Before Finalizing**: Call `washi_audit_code({ code, platform })` — verifies tokens, anti-slop rules, WCAG a11y, Route B native isolation, RN/Mini App host rules, AND rejects hallucinated `@washi/*` imports against `api-index.json`.
 
-## 2. True Multi-Platform Module Matrix (Route B)
+For deep details when MCP is offline, read progressive references:
+- Full AST catalog (180+ exports): `references/api-catalog.md`
+- Cross-platform & Vue 3 bridge rules: `references/cross-platform.md`
+- MCP tools, resources & CLI recipes: `references/mcp-workflow.md`
 
-| Module | Target Runtime | Subpaths / Key Exports |
-|---|---|---|
-| `@washi/tokens` | All (incl. Vue 3) | `.` (TS), `./theme.css` (Web), `./element-plus.css` (Vue 3 / Element Plus zero-JS bridge), `./tokens.json`, `./wxss` (WeChat/uni-app), `./rn` (React Native) |
-| `@washi/core` | All (Zero DOM) | `parseMarkdownBlocks`, `parseSseChunk`, `sanitizeHref`, `generateQrMatrix` (`uqr`), `getDatePresetRange`, `evaluatePasswordStrength`, `getWashiMessages` (`zh-CN`/`zh-TW`/`en-US`), `fromAiSdkMessage` |
-| `@washi/web` | Browser / Next.js RSC | `.` (all), `./core` (`ListFilterBar`, `Pagination` w/ pageSize + quickJumper, tri-state checkable `TreeView` w/ `renderActions`, `ContextMenu`, `FloatingPortal`, TanStack `DataTable`, `@dnd-kit` `KanbanBoard`, `CodeBlock`), `./charts`, `./ai` (`useWashiChat`, `StreamingMarkdown`, `ComposerPanel`, `ApprovalCard`), `./styles.css`, `./ai.css`; `katex`/`mermaid`/`recharts`/`shiki` are optional peer deps |
-| `@washi/pc` | Tauri / Electron | Re-exports `@washi/web` (incl. `ContextMenu`) + `WindowTitlebar` (`data-tauri-drag-region`), `ActivityRail`, `WorkbenchTabs`, `SplitPane` (pointer-drag), `StatusBar`, `ShortcutBadge` |
-| `@washi/app` | React Native / Expo / Web preview | `WashiAppProvider` (inject `{ View, Text, Pressable, ScrollView }` from `react-native`) + `MobileShell`, `MobileListGroup`, `SwipeCell`, `PullToRefresh`, `ResultView`, `BottomTabBar`, `ActionSheet` |
-| `@washi/mini-app` | Taro 4 / WeChat WXSS / uni-app | `WashiMiniProvider` (inject `{ View, Text, Button, ScrollView }` from `@tarojs/components`) + `CapsuleNavbar`, `NoticeBar`, `GridMenu`, `PickupCodeCard`, `SkuActionBar`, `CascaderPicker`, `MiniTabBar` + `./wxss` |
+## 2. Visual System & WCAG 2.1 AA Guardrails
 
-## 3. Vue 3 Bridge & Specialized Engine Boundaries
+1. **Neutral-Modern Default (Zero Tint, Zero Decorative Slop)**:
+   - **Light**: canvas `#F7F7F8`, surface `#FFFFFF`, muted `#EFEFF2`, text `#111214` / secondary `#424550` / muted `#5A5E6B`, accent `#0066FF` (hover `#0052D9`), danger `#D92D3E`.
+   - **Dark (`[data-theme="dark"]` or `.dark`)**: canvas `#0B0C0E`, surface `#131418`, muted `#191B20`, text `#F4F5F7` / muted `#8D92A0`, accent `#2667FF` (soft link `#8BB5FF`), danger `#D92D3E`, with `1px` anodized top rim-light on elevated surfaces.
+   - **Opt-In Palettes Only**: Apply `data-palette="washi"` (warm paper `#F5F2EB` / indigo `#1F4E9E`, dark AA `#3564B8` / `#C9362C`) or `data-palette="gov-blue"` (Chinese gov blue `#1468E0`, dark AA `#1A6CE8`) ONLY when explicitly requested. Never default to cream backgrounds or serif titles.
+2. **Geometry, Micro-Craft & Motion**:
+   - Controls use `8px` radius (`--radius: 0.5rem`), cards/overlays use `14px`, compact desktop mode (`data-density="compact"`) aligns `Button` (`var(--w-h-sm/md/lg)`) flush with `Input`/`Select`.
+   - Pure sans-serif stack (`Inter Variable` + `PingFang SC / Noto Sans SC` + `Geist Mono`); forbid `Microsoft YaHei`; enforce `>= 11px` floor and `.w-num` (`tabular-nums`) on all metrics, prices, counts, and timestamps.
+   - Motion uses exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`), `active:translate-y-[0.5px]` tactile press, `.w-focus-ring` unified keyboard focus, and honors `prefers-reduced-motion`.
+3. **Anti-Slop Rules** *(adapted from `unslop` & `impeccable`)*:
+   - Never hardcode hex values or raw Tailwind palette classes (`bg-blue-500`, `text-gray-500`) in `.ts`/`.tsx`.
+   - Never use arbitrary spacing (`p-[7px]`), `transition-all`, `hover:scale` card bounce, uppercase tracked eyebrows, greeting headlines (`欢迎回来`, `下午好！`), emoji UI icons, or decorative `<Sparkles>` on non-AI controls.
+   - Keep at most 1 solid primary CTA per viewport; pair every interactive state with keyboard + ARIA support (`WashiErrorBoundary` + loading skeleton + retry recovery on async views).
 
-- **Existing Vue 3 + Element Plus Projects (Route A)**: Do NOT rewrite mature Vue 3 business apps to React just to adopt Washi. Import `element-plus/dist/index.css`, `@washi/tokens/theme.css`, and `@washi/tokens/element-plus.css` (plus `@washi/core` for shared TS utilities), and toggle `data-palette="gov-blue" | "optical" | "washi"` + `data-theme="dark"` + `data-density="compact"`.
-- **Specialized Engines (Chrome-Only Theming)**: Never replace **AntV X6 / Dagre** (DAG & lineage canvases), **CodeMirror 6 / Monaco** (editable SQL/code IDEs), **ECharts** (heavy BI/map visualizations), or **Excel-grade inline-editable grids / schema form validators** with Washi display primitives. Keep the specialized engine and style its chrome, borders, toolbars, drawers, and chart palettes with `--w-*` tokens.
-- **Offline / Intranet Bundles**: Do NOT bundle `@fontsource-variable/noto-sans-sc` (docs-only) into intranet apps; rely on system `PingFang SC / HarmonyOS Sans SC / Noto Sans CJK SC` + local `Inter Variable` / `Geist Mono`, and only install optional peers (`katex`, `mermaid`, `recharts`, `shiki`) if actually used.
+## 3. Cross-Platform & Packaging Rules (Route B)
 
-## 4. Distribution & AI Agent Workflow
+- **Subpath Hygiene (`@washi/web`)**: Import lightweight controls from `@washi/web/core` (zero `recharts`/`katex`/`mermaid`/`shiki` static overhead), charts from `@washi/web/charts`, AI Agent workflows from `@washi/web/ai` (optional peer `katex` & `mermaid` load lazily on demand).
+- **Theme Management**: Wrap Web/PC roots in `<WashiProvider theme="system" palette="default" locale="zh-CN">`. Use `useWashi()` for reactive theme/palette/density/locale and `useIsDarkMode()` for custom dark-reactive canvases.
+- **Route B Native Isolation**: `@washi/core`, `@washi/app` (React Native / Expo), and `@washi/mini-app` (Taro 4 / WeChat WXSS) MUST NEVER import `@washi/web`, `@heroui/react`, `react-dom`, or `@gravity-ui/icons`.
+  - In `@washi/app`: always use string `fontWeight` (`"500"`), `shadowRN` (never `boxShadow`), and zero `color` on `<View>`.
+  - In `@washi/mini-app`: always pair `flexDirection: "row"` with explicit `display: "flex"` on `<View>` and import `@washi/mini-app/wxss`.
+- **Vue 3 / Element Plus (Route A)**: Never rewrite mature Vue 3 apps to React. Import `element-plus/dist/index.css`, `@washi/tokens/theme.css`, and `@washi/tokens/element-plus.css` + optional `@washi/core`.
+- **Specialized Engine Boundaries**: Keep **AntV X6/Dagre** (DAG/lineage), **CodeMirror 6/Monaco** (editable SQL/code IDE), and **ECharts** (maps/heavy BI) — theme only their chrome/tokens via `--w-*`.
 
-- **Copy-to-project Registry CLI** (54 curated zero-duplicate templates + 6 modules; auto-resolves dependencies & rewrites `@washi/*` imports):
-  ```bash
-  pnpm registry
-  pnpm washi:add <module|item|template-id> --to <target-dir> [--alias @/components/washi]
-  ```
-- **Live MCP Server (`@washi/mcp-server` v0.4.0)**: `pnpm mcp` (`packages/mcp-server/src/index.mjs`) — 6 tools (`washi_list_modules`, `washi_search_components`, `washi_get_source`, `washi_get_tokens` incl. `element-plus`, `washi_get_guidelines`, `washi_audit_code`) + 5 MCP resources (`washi://design-spec`, `washi://skill`, `washi://llms`, `washi://tokens/css`, `washi://tokens/element-plus`).
+## 4. Mandatory Verification Gate
 
-## 5. Mandatory Verification
-
-1. `pnpm tokens && pnpm registry`
-2. `pnpm check:washi` (0 drift issues + Route B isolation check)
-3. `pnpm test && pnpm typecheck && pnpm build`
-4. Visually verify light mode, dark mode, both palettes (`optical` / `washi`), and `390px` mobile width with `0px` horizontal overflow.
+1. `pnpm tokens && pnpm registry` (rebuilds CSS/DTCG/WXSS/RN tokens + AST `api-index.json` + `registry.json`)
+2. `pnpm check:washi` (0 token drift, Route B isolation, optional-peer purity)
+3. `pnpm typecheck && pnpm test && pnpm build` (0 TS errors, 0 `vitest-axe` WCAG violations, clean dist)

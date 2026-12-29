@@ -48,13 +48,24 @@ export function ContextMenu({ sections, onAction, children, className }: Context
   const [activeIdx, setActiveIdx] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
   const flatEnabled = useMemo(
     () => sections.flatMap((s) => s.items).filter((it) => !it.disabled),
     [sections]
   );
 
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
   const closeMenu = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
     removeOverlay(overlayId);
     const restore = previousFocusRef.current;
     previousFocusRef.current = null;
@@ -66,7 +77,8 @@ export function ContextMenu({ sections, onAction, children, className }: Context
       return;
     }
     setExiting(true);
-    window.setTimeout(() => {
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
       setAnchor(null);
       setCoords(null);
       setExiting(false);
@@ -76,6 +88,10 @@ export function ContextMenu({ sections, onAction, children, className }: Context
 
   const handleContextMenu = (e: ReactMouseEvent<HTMLDivElement>) => {
     e.preventDefault();
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     setExiting(false);
     setZIndex(pushOverlay(overlayId));

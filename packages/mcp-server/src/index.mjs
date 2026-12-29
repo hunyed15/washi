@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * @washi/mcp-server — Zero-dependency MCP (Model Context Protocol) stdio server
- * exposing live Washi v2.2 design tokens, dual palettes (optical / washi),
- * 6 multi-platform modules, component & 54 template sources, DESIGN.md / SKILL.md
- * guardrails, MCP resources, and an interactive unslop/token code auditor.
+ * @washi/mcp-server v1.0.0 — Zero-dependency MCP (Model Context Protocol) stdio server
+ * Powered by live TypeScript AST API introspection (180+ public symbols),
+ * WCAG 2.1 contrast & accessible palette generation, multi-platform UI planning,
+ * anti-hallucination import & a11y code auditing, project inspection,
+ * 7 live MCP resources, and 4 guided MCP prompts.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -12,45 +13,248 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../../..");
+const bundledAssetsDir = path.resolve(__dirname, "../assets");
+
+const ASSET_FALLBACK_MAP = {
+  "DESIGN.md": "DESIGN.md",
+  "llms.txt": "llms.txt",
+  "skills/washi-ui/SKILL.md": "SKILL.md",
+  "packages/registry/api-index.json": "api-index.json",
+  "packages/registry/registry.json": "registry.json",
+  "packages/tokens/dist/theme.css": "tokens/theme.css",
+  "packages/tokens/dist/element-plus.css": "tokens/element-plus.css",
+  "packages/tokens/dist/tokens.json": "tokens/tokens.json",
+  "packages/tokens/dist/tokens.dtcg.json": "tokens/tokens.dtcg.json",
+  "packages/tokens/dist/tokens.wxss": "tokens/tokens.wxss",
+  "packages/tokens/dist/tokens.rn.ts": "tokens/tokens.rn.ts",
+  "packages/web/src/styles/washi.css": "styles/washi.css",
+};
+
+function resolveDataFile(rel) {
+  const monorepoFull = path.join(rootDir, rel);
+  if (fs.existsSync(monorepoFull)) return monorepoFull;
+  const mapped = ASSET_FALLBACK_MAP[rel];
+  if (mapped) {
+    const bundledFull = path.join(bundledAssetsDir, mapped);
+    if (fs.existsSync(bundledFull)) return bundledFull;
+  }
+  return null;
+}
 
 function readJson(rel) {
-  const full = path.join(rootDir, rel);
-  return fs.existsSync(full) ? JSON.parse(fs.readFileSync(full, "utf8")) : null;
+  const full = resolveDataFile(rel);
+  return full ? JSON.parse(fs.readFileSync(full, "utf8")) : null;
 }
 
 function readText(rel) {
-  const full = path.join(rootDir, rel);
-  return fs.existsSync(full) ? fs.readFileSync(full, "utf8") : "";
+  const full = resolveDataFile(rel);
+  return full ? fs.readFileSync(full, "utf8") : "";
 }
 
+/* ---------- Pure Zero-Dep WCAG 2.1 Contrast & Brand Palette Math ---------- */
+function parseHex(hex) {
+  const clean = String(hex ?? "").trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+    return {
+      r: parseInt(clean[0] + clean[0], 16),
+      g: parseInt(clean[1] + clean[1], 16),
+      b: parseInt(clean[2] + clean[2], 16),
+    };
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return {
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16),
+    };
+  }
+  return null;
+}
+
+function rgbToHex({ r, g, b }) {
+  const c = (n) => Math.max(0, Math.min(255, Math.round(n)));
+  return (
+    "#" +
+    [c(r), c(g), c(b)]
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase()
+  );
+}
+
+function rgbToHsl({ r, g, b }) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return { h: h * 60, s, l };
+}
+
+function hslToRgb(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const hp = (((h % 360) + 360) % 360) / 60;
+  const x = c * (1 - Math.abs((hp % 2) - 1));
+  let r1 = 0;
+  let g1 = 0;
+  let b1 = 0;
+  if (hp < 1) [r1, g1, b1] = [c, x, 0];
+  else if (hp < 2) [r1, g1, b1] = [x, c, 0];
+  else if (hp < 3) [r1, g1, b1] = [0, c, x];
+  else if (hp < 4) [r1, g1, b1] = [0, x, c];
+  else if (hp < 5) [r1, g1, b1] = [x, 0, c];
+  else [r1, g1, b1] = [c, 0, x];
+  const m = l - c / 2;
+  return {
+    r: Math.round((r1 + m) * 255),
+    g: Math.round((g1 + m) * 255),
+    b: Math.round((b1 + m) * 255),
+  };
+}
+
+function relLuminance(hex) {
+  const rgb = parseHex(hex);
+  if (!rgb) return 0;
+  const lin = (v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(rgb.r) + 0.7152 * lin(rgb.g) + 0.0722 * lin(rgb.b);
+}
+
+function contrastRatio(fgHex, bgHex) {
+  const l1 = relLuminance(fgHex);
+  const l2 = relLuminance(bgHex);
+  return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100;
+}
+
+function solveContrastHex(hex, bgHex, minRatio = 4.5, preferDir) {
+  const rgb = parseHex(hex);
+  if (!rgb) return null;
+  if (contrastRatio(hex, bgHex) >= minRatio) return rgbToHex(rgb);
+  const { h, s, l } = rgbToHsl(rgb);
+  const dir = preferDir ?? (relLuminance(bgHex) > 0.5 ? "darker" : "lighter");
+  const step = dir === "darker" ? -0.01 : 0.01;
+  let curL = l;
+  for (let i = 0; i < 100; i++) {
+    curL = Math.max(0.03, Math.min(0.97, curL + step));
+    const cand = rgbToHex(hslToRgb(h, s, curL));
+    if (contrastRatio(cand, bgHex) >= minRatio) return cand;
+  }
+  return dir === "darker" ? "#111214" : "#F4F5F7";
+}
+
+function buildBrandPalette(brandHex, paletteName = "brand") {
+  const safeName = String(paletteName).replace(/[^a-zA-Z0-9_-]/g, "") || "brand";
+  const rgb = parseHex(brandHex);
+  if (!rgb) return null;
+  const { h, s, l } = rgbToHsl(rgb);
+
+  const lightAccent = solveContrastHex(rgbToHex(rgb), "#FFFFFF", 4.6, "darker");
+  const lightRgb = parseHex(lightAccent);
+  const lightHsl = rgbToHsl(lightRgb);
+  const lightHover = rgbToHex(hslToRgb(lightHsl.h, lightHsl.s, Math.max(0.12, lightHsl.l - 0.06)));
+  const lightSoftFg = solveContrastHex(lightHover, "#FFFFFF", 5.2, "darker");
+
+  const darkSeed = rgbToHex(hslToRgb(h, Math.min(0.95, s + 0.04), Math.min(0.56, Math.max(0.42, l))));
+  const darkAccent = solveContrastHex(darkSeed, "#FFFFFF", 4.6, "darker");
+  const darkRgb = parseHex(darkAccent);
+  const darkHsl = rgbToHsl(darkRgb);
+  const darkHover = solveContrastHex(
+    rgbToHex(hslToRgb(darkHsl.h, darkHsl.s, Math.max(0.14, darkHsl.l - 0.05))),
+    "#FFFFFF",
+    4.6,
+    "darker"
+  );
+  const darkSoftFg = solveContrastHex(
+    rgbToHex(hslToRgb(h, Math.min(0.95, s), 0.74)),
+    "#131418",
+    7.0,
+    "lighter"
+  );
+
+  const lightSoft = `rgba(${lightRgb.r}, ${lightRgb.g}, ${lightRgb.b}, 0.085)`;
+  const darkSoft = `rgba(${darkRgb.r}, ${darkRgb.g}, ${darkRgb.b}, 0.16)`;
+
+  const css = `[data-palette="${safeName}"] {\n  --w-accent: ${lightAccent};\n  --w-accent-hover: ${lightHover};\n  --w-accent-fg: #FFFFFF;\n  --w-accent-soft: ${lightSoft};\n  --w-accent-soft-fg: ${lightSoftFg};\n  --w-focus: ${lightAccent};\n}\n\n[data-theme="dark"][data-palette="${safeName}"],\n.dark[data-palette="${safeName}"],\n[data-theme="dark"] [data-palette="${safeName}"],\n.dark [data-palette="${safeName}"] {\n  --w-accent: ${darkAccent};\n  --w-accent-hover: ${darkHover};\n  --w-accent-fg: #FFFFFF;\n  --w-accent-soft: ${darkSoft};\n  --w-accent-soft-fg: ${darkSoftFg};\n  --w-focus: ${darkAccent};\n}`;
+
+  return {
+    name: safeName,
+    inputHex: rgbToHex(rgb),
+    light: {
+      accent: lightAccent,
+      accentHover: lightHover,
+      accentSoft: lightSoft,
+      accentSoftFg: lightSoftFg,
+      buttonContrast: contrastRatio("#FFFFFF", lightAccent),
+      linkContrast: contrastRatio(lightSoftFg, "#FFFFFF"),
+    },
+    dark: {
+      accent: darkAccent,
+      accentHover: darkHover,
+      accentSoft: darkSoft,
+      accentSoftFg: darkSoftFg,
+      buttonContrast: contrastRatio("#FFFFFF", darkAccent),
+      linkContrast: contrastRatio(darkSoftFg, "#131418"),
+    },
+    css,
+  };
+}
+
+/* ---------- MCP Resources ---------- */
 const RESOURCES = [
   {
     uri: "washi://design-spec",
-    name: "Washi DESIGN.md",
-    description: "Authoritative Washi v2.2 design specification, dual palettes (optical / washi), and CJK typography rules.",
+    name: "Washi DESIGN.md (v3.0)",
+    description:
+      "Authoritative Washi v3.0 design specification: Neutral-Modern default, opt-in washi & gov-blue palettes, WCAG AA rules, and specialized engine boundaries.",
     mimeType: "text/markdown",
     file: "DESIGN.md",
   },
   {
     uri: "washi://skill",
-    name: "Washi Agent SKILL.md",
-    description: "Executable AI Agent guardrails combining Washi tokens, Route B isolation, and unslop rules.",
+    name: "Washi Agent SKILL.md (v3.0)",
+    description:
+      "Executable AI coding agent skill with MCP-first workflow, anti-slop guardrails, and Route B cross-platform isolation rules.",
     mimeType: "text/markdown",
     file: "skills/washi-ui/SKILL.md",
   },
   {
     uri: "washi://llms",
-    name: "Washi llms.txt",
-    description: "Compact LLM index of all Washi modules, subpaths, exports, and tooling commands.",
+    name: "Washi llms.txt (v3.0)",
+    description: "Compact LLM index of all Washi modules, subpaths, 180+ exports, and tooling commands.",
     mimeType: "text/plain",
     file: "llms.txt",
   },
   {
+    uri: "washi://api-index",
+    name: "Washi AST Public API Index (JSON)",
+    description:
+      "TypeScript Compiler AST-extracted schema of every exported component, hook, utility, props type, default, and subpath across all Washi packages.",
+    mimeType: "application/json",
+    file: "packages/registry/api-index.json",
+  },
+  {
     uri: "washi://tokens/css",
     name: "Washi CSS Tokens (theme.css)",
-    description: "Compiled CSS custom properties for light, dark, optical, washi, and gov-blue palettes.",
+    description: "Compiled CSS custom properties for default neutral-modern, dark, washi, and gov-blue palettes.",
     mimeType: "text/css",
     file: "packages/tokens/dist/theme.css",
+  },
+  {
+    uri: "washi://tokens/dtcg",
+    name: "Washi W3C DTCG Design Tokens (tokens.dtcg.json)",
+    description: "W3C Design Tokens Community Group interoperable JSON for Figma Tokens Studio, Style Dictionary v4, and Terrazzo.",
+    mimeType: "application/json",
+    file: "packages/tokens/dist/tokens.dtcg.json",
   },
   {
     uri: "washi://tokens/element-plus",
@@ -61,25 +265,80 @@ const RESOURCES = [
   },
 ];
 
+/* ---------- MCP Prompts ---------- */
+const PROMPTS = [
+  {
+    name: "build-washi-screen",
+    description: "Design and implement a production UI screen using Washi components without guessing APIs.",
+    arguments: [
+      { name: "feature", description: "Feature or screen description (e.g. 'API Keys management page')", required: true },
+      { name: "platform", description: "Target platform: web | pc | app | mini-app | vue-element-plus", required: false },
+    ],
+  },
+  {
+    name: "audit-washi-ui",
+    description: "Audit existing frontend code for Washi token hygiene, anti-slop discipline, WCAG a11y, and Route B isolation.",
+    arguments: [
+      { name: "platform", description: "Target platform: web | pc | app | mini-app | vue", required: false },
+    ],
+  },
+  {
+    name: "create-brand-palette",
+    description: "Generate a WCAG 2.1 AA verified Light & Dark [data-palette] override from a brand hex color.",
+    arguments: [
+      { name: "brandHex", description: "Brand accent hex color (e.g. '#0EA5E9')", required: true },
+      { name: "paletteName", description: "Custom data-palette attribute name (e.g. 'acme')", required: false },
+    ],
+  },
+  {
+    name: "migrate-vue-element-plus",
+    description: "Apply Washi tokens and Element Plus bridge CSS to an existing Vue 3 project without rewriting business logic.",
+    arguments: [
+      { name: "palette", description: "Preferred palette: default | gov-blue | washi", required: false },
+    ],
+  },
+];
+
+/* ---------- MCP Tools (10 Powerhouse Tools) ---------- */
 const TOOLS = [
   {
     name: "washi_list_modules",
     description:
-      "List all 6 Washi multi-platform modules (tokens, core, web, pc, app, mini-app), registry items, palettes (optical / washi), and 54 template summaries.",
+      "List all 6 Washi multi-platform modules (tokens, core, web, pc, app, mini-app), default & opt-in palettes, live AST symbol counts by category, and installable items.",
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "washi_search_components",
     description:
-      "Search Washi components, modules, or 54 templates by keyword, optional platform filter (web, pc, app, mini-app), and optional template group (gov, admin, saas, marketing, desktop, mobile, style).",
+      "Search across ALL 180+ AST-indexed Washi components, hooks, utilities, prop names, modules, and templates by keyword, category, platform, or template group.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Keyword to search in component/template names, groups, and exports" },
+        query: { type: "string", description: "Keyword to search in component names, prop names, descriptions, or templates" },
         platform: {
           type: "string",
-          enum: ["all", "web", "pc", "app", "mini-app"],
+          enum: ["all", "web", "pc", "app", "mini-app", "core"],
           description: "Optional platform filter",
+        },
+        category: {
+          type: "string",
+          enum: [
+            "all",
+            "primitives",
+            "forms",
+            "data",
+            "overlay",
+            "navigation",
+            "feedback",
+            "charts",
+            "ai",
+            "desktop",
+            "mobile",
+            "mini-app",
+            "core-logic",
+            "heroui-bridge",
+          ],
+          description: "Optional component category filter",
         },
         group: {
           type: "string",
@@ -90,16 +349,40 @@ const TOOLS = [
     },
   },
   {
+    name: "washi_get_component_api",
+    description:
+      "Return the exact TypeScript AST-extracted Props schema (name, type, required, defaultValue, description), subpath import, optional peer dependencies, and minimal JSX usage snippet for any Washi component, hook, or utility. Prefer this over dumping raw source files.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: {
+          type: "string",
+          description: "Exported component/hook/utility name (e.g. 'DataTable', 'SplitButton', 'CommandDialog', 'MobileButton', 'useGlobalShortcut')",
+        },
+        platform: {
+          type: "string",
+          enum: ["web", "pc", "app", "mini-app", "core"],
+          description: "Optional platform disambiguator when a component exists on multiple platforms (e.g. 'ActionSheet' or 'BottomTabBar')",
+        },
+      },
+      required: ["name"],
+    },
+  },
+  {
     name: "washi_get_source",
     description:
-      "Read live source code of any Washi module, registry item, template id (e.g. 'gov-data-hub', 'qdata-studio', 'template-crm-pipeline'), or relative file under packages/ or apps/docs/src/views/templates/.",
+      "Read live source code of any Washi component/hook/utility, module, registry item, template id, or safe relative file under packages/ or apps/docs/src/views/templates/.",
     inputSchema: {
       type: "object",
       properties: {
         idOrPath: {
           type: "string",
-          description:
-            "Module/item/template id (e.g. 'mini-app', 'ContextMenu', 'gov-data-hub', 'qdata-studio') or safe relative source path",
+          description: "Export name (e.g. 'DataTable', 'SplitButton'), module/item/template id, or safe relative path",
+        },
+        platform: {
+          type: "string",
+          enum: ["web", "pc", "app", "mini-app", "core"],
+          description: "Optional platform filter when resolving ambiguous symbol names",
         },
       },
       required: ["idOrPath"],
@@ -108,43 +391,86 @@ const TOOLS = [
   {
     name: "washi_get_tokens",
     description:
-      "Fetch live Washi design tokens in json, css, element-plus (Vue 3 / Element Plus CSS bridge), wxss (Mini App), rn (React Native), or styles (full washi.css including optical/washi palettes and gov surface utilities).",
+      "Fetch live Washi design tokens in json, dtcg (W3C Design Tokens JSON), css, element-plus (Vue 3 / Element Plus CSS bridge), wxss (Mini App), rn (React Native), or styles (washi.css).",
     inputSchema: {
       type: "object",
       properties: {
         format: {
           type: "string",
-          enum: ["json", "css", "element-plus", "wxss", "rn", "styles"],
+          enum: ["json", "dtcg", "css", "element-plus", "wxss", "rn", "styles"],
           description: "Target token or stylesheet output format",
         },
       },
     },
   },
   {
+    name: "washi_check_contrast",
+    description:
+      "Evaluate WCAG 2.1 contrast ratio for any foreground/background hex pair (with nearest compliant suggestion if failing), OR generate a complete WCAG AA verified Light & Dark [data-palette] CSS override from a single brandHex.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        foreground: { type: "string", description: "Foreground hex color (e.g. '#5A5E6B')" },
+        background: { type: "string", description: "Background hex color (e.g. '#FFFFFF')" },
+        brandHex: { type: "string", description: "Optional brand accent hex to generate a complete AA Light+Dark [data-palette] CSS override" },
+        paletteName: { type: "string", description: "Optional custom palette attribute name (default 'brand')" },
+      },
+    },
+  },
+  {
+    name: "washi_plan_ui",
+    description:
+      "Plan a UI feature or screen: maps requirements and target platform to exact Washi components, optimal subpath imports, optional peers, specialized engine boundaries (X6/CodeMirror/ECharts), and install commands.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        prompt: { type: "string", description: "Description of the screen, workflow, or UI problem" },
+        platform: {
+          type: "string",
+          enum: ["web", "pc", "app", "mini-app", "vue-element-plus"],
+          description: "Target platform (default: web)",
+        },
+      },
+      required: ["prompt"],
+    },
+  },
+  {
     name: "washi_get_guidelines",
     description:
-      "Return the authoritative Washi v2.2 DESIGN.md and skills/washi-ui/SKILL.md rules (including unslop + CJK guardrails) for AI coding agents.",
+      "Return the authoritative Washi v3.0 DESIGN.md and skills/washi-ui/SKILL.md rules for AI coding agents.",
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "washi_audit_code",
     description:
-      "Run Washi static guardrail + unslop + Route B isolation audit on a TypeScript/TSX code snippet before committing.",
+      "Run deep Washi static audit on TS/TSX/Vue code: token hygiene, anti-slop rules, WCAG a11y checks, Route B isolation, RN StyleSheet / Mini App Flex hygiene, and anti-hallucination verification of @washi/* imports against the live AST API index.",
     inputSchema: {
       type: "object",
       properties: {
-        code: { type: "string", description: "TS/TSX source code snippet to audit" },
+        code: { type: "string", description: "Source code snippet to audit" },
         platform: {
           type: "string",
-          enum: ["web", "pc", "app", "mini-app", "core"],
-          description: "Target Washi platform (default: web)",
+          enum: ["web", "pc", "app", "mini-app", "core", "vue"],
+          description: "Target platform (default: web)",
         },
       },
       required: ["code"],
     },
   },
+  {
+    name: "washi_inspect_project",
+    description:
+      "Inspect a local project directory (package.json & lockfiles) to detect framework (React/Next/Vite/Vue/Tauri/RN/Taro), Tailwind v4, Element Plus, and existing @washi/* setup, returning exact integration steps.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectDir: { type: "string", description: "Absolute or relative directory path to inspect (defaults to Washi workspace root)" },
+      },
+    },
+  },
 ];
 
+/* ---------- Deep Multi-Platform Code Auditor ---------- */
 const AUDIT_RULES = [
   {
     id: "no-raw-tailwind-palette",
@@ -155,7 +481,7 @@ const AUDIT_RULES = [
   {
     id: "no-hex-in-tsx",
     severity: "error",
-    message: "禁止在 TSX/TS 中硬编码十六进制色值（请使用 --w-* 语义令牌或 tokens.ts）",
+    message: "禁止在组件代码中硬编码十六进制色值（请使用 --w-* 语义令牌或 @washi/tokens）",
     regex: /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g,
   },
   {
@@ -163,6 +489,24 @@ const AUDIT_RULES = [
     severity: "error",
     message: "禁止任意像素内外边距（如 p-[7px]），请使用 4px 间距阶梯",
     regex: /\b[pm][xytrbl]?-\[\d+px\]/g,
+  },
+  {
+    id: "a11y-clickable-div",
+    severity: "warning",
+    message: "WCAG 2.1.1: 避免在 <div>/<span> 上直接绑定 onClick，请改用 <button> 或补充 role 与键盘事件",
+    regex: /<(?:div|span)\b(?![^>]*\b(?:role=|onKeyDown=))[^>]*\bonClick=/g,
+  },
+  {
+    id: "a11y-img-missing-alt",
+    severity: "error",
+    message: "WCAG 1.1.1: <img> 必须提供 alt 属性（装饰图使用 alt=\"\"）",
+    regex: /<img\b(?![^>]*\balt=)[^>]*>/g,
+  },
+  {
+    id: "a11y-outline-none-without-focus-ring",
+    severity: "warning",
+    message: "WCAG 2.4.7: 使用 outline-none 时必须搭配 .w-focus-ring 或显式 focus-visible 焦点样式",
+    regex: /\boutline-none\b(?![^"']*(?:focus-visible:|w-focus-ring|focus:ring|focus:shadow))/g,
   },
   {
     id: "unslop-no-transition-all",
@@ -190,14 +534,41 @@ const AUDIT_RULES = [
   },
 ];
 
-function auditSnippet(code, platform = "web") {
+function getValidSymbolsByPackage(apiIndex) {
+  const map = new Map();
+  for (const sym of apiIndex?.symbols ?? []) {
+    if (!map.has(sym.package)) map.set(sym.package, new Set());
+    map.get(sym.package).add(sym.name);
+    if (sym.subpath && sym.subpath !== sym.package) {
+      if (!map.has(sym.subpath)) map.set(sym.subpath, new Set());
+      map.get(sym.subpath).add(sym.name);
+    }
+  }
+  // @washi/pc re-exports @washi/web/core & @washi/core (never pulls charts/ai optional peers)
+  const pcSet = map.get("@washi/pc") ?? new Set();
+  for (const s of map.get("@washi/web/core") ?? []) pcSet.add(s);
+  for (const s of map.get("@washi/core") ?? []) pcSet.add(s);
+  map.set("@washi/pc", pcSet);
+  // @washi/app and @washi/mini-app re-export @washi/core
+  for (const p of ["@washi/app", "@washi/mini-app"]) {
+    const set = map.get(p) ?? new Set();
+    for (const s of map.get("@washi/core") ?? []) set.add(s);
+    map.set(p, set);
+  }
+  return map;
+}
+
+function auditSnippet(code, platform = "web", apiIndex = null) {
   const findings = [];
-  const lines = String(code ?? "").split(/\r?\n/);
+  const raw = String(code ?? "");
+  const lines = raw.split(/\r?\n/);
   const isNative = platform === "core" || platform === "app" || platform === "mini-app";
+  const validByPkg = getValidSymbolsByPackage(apiIndex);
 
   lines.forEach((line, idx) => {
     if (line.includes("washi-ignore")) return;
     for (const rule of AUDIT_RULES) {
+      if (platform === "vue" && rule.id === "a11y-clickable-div") continue;
       const m = line.match(rule.regex);
       if (m) {
         findings.push({
@@ -209,8 +580,12 @@ function auditSnippet(code, platform = "web") {
         });
       }
     }
+
+    // Route B isolation
     if (isNative) {
-      const domImport = line.match(/from\s+["'](?:@washi\/web|@heroui\/react|react-dom|@gravity-ui\/icons)["']/);
+      const domImport = line.match(
+        /from\s+["'](?:@washi\/web(?:\/[^"']*)?|@heroui\/react|react-dom|@gravity-ui\/icons)["']/
+      );
       if (domImport) {
         findings.push({
           line: idx + 1,
@@ -221,7 +596,106 @@ function auditSnippet(code, platform = "web") {
         });
       }
     }
+
+    // React Native StyleSheet checks
+    if (platform === "app") {
+      const numFw = line.match(/\bfontWeight\s*:\s*\d{3}\b/);
+      if (numFw) {
+        findings.push({
+          line: idx + 1,
+          rule: "rn-string-font-weight",
+          severity: "error",
+          match: numFw[0],
+          message: 'React Native 要求 fontWeight 为字符串（如 fontWeight: "500"），数字字重会在真机报红屏',
+        });
+      }
+      const boxShadow = line.match(/\bboxShadow\s*:/);
+      if (boxShadow) {
+        findings.push({
+          line: idx + 1,
+          rule: "rn-no-box-shadow",
+          severity: "error",
+          match: boxShadow[0],
+          message: "React Native ViewStyle 不支持 CSS boxShadow，请使用 @washi/tokens 的 shadowRN",
+        });
+      }
+    }
+
+    // WeChat Mini App flex check
+    if (platform === "mini-app") {
+      if (/flexDirection\s*:\s*["']row["']/.test(line) && !/display\s*:\s*["'](?:inline-)?flex["']/.test(line)) {
+        const ctxBlock = lines.slice(Math.max(0, idx - 3), Math.min(lines.length, idx + 4)).join(" ");
+        if (!/display\s*:\s*["'](?:inline-)?flex["']/.test(ctxBlock)) {
+          findings.push({
+            line: idx + 1,
+            rule: "mini-app-explicit-flex",
+            severity: "warning",
+            match: 'flexDirection: "row"',
+            message: '微信小程序 <view> 默认 display: block，使用 flexDirection: "row" 时务必显式声明 display: "flex"',
+          });
+        }
+      }
+    }
+
   });
+
+  // Multi-line anti-hallucination @washi/* import verifier (handles Prettier multiline imports + unknown subpaths)
+  if (apiIndex) {
+    const knownSubpaths = new Set([
+      ...validByPkg.keys(),
+      "@washi/tokens/theme.css",
+      "@washi/tokens/element-plus.css",
+      "@washi/tokens/tokens.json",
+      "@washi/tokens/dtcg",
+      "@washi/tokens/wxss",
+      "@washi/tokens/rn",
+      "@washi/web/styles.css",
+      "@washi/web/ai.css",
+      "@washi/pc/styles.css",
+      "@washi/app/primitives",
+      "@washi/mini-app/primitives",
+      "@washi/mini-app/css",
+      "@washi/mini-app/wxss",
+    ]);
+    const multiImpRe = /import\s+(?!type\b)\{([^}]*)\}\s+from\s+["'](@washi\/[^"']+)["']/g;
+    let impMatch;
+    while ((impMatch = multiImpRe.exec(raw)) !== null) {
+      const lineNum = raw.slice(0, impMatch.index).split(/\r?\n/).length;
+      const pkg = impMatch[2];
+      const validSet = validByPkg.get(pkg);
+      if (!validSet) {
+        if (!knownSubpaths.has(pkg)) {
+          findings.push({
+            line: lineNum,
+            rule: "washi-invalid-import",
+            severity: "error",
+            match: pkg,
+            message: `未知的 Washi 子路径 "${pkg}"，请调用 washi_list_modules 核对合法子路径`,
+          });
+        }
+        continue;
+      }
+      const specifiers = impMatch[1]
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .filter((s) => !s.startsWith("type "));
+      for (const spec of specifiers) {
+        const importedName = spec.split(/\s+as\s+/)[0].trim();
+        if (!importedName || validSet.has(importedName)) continue;
+        const alt = (apiIndex.symbols ?? []).find((sym) => sym.name === importedName);
+        findings.push({
+          line: lineNum,
+          rule: "washi-invalid-import",
+          severity: "error",
+          match: `${importedName} from "${pkg}"`,
+          message: alt
+            ? `"${importedName}" 不在 "${pkg}" 中导出，实际位于 "${alt.subpath}"`
+            : `"${importedName}" 不是 Washi 公共导出符号，请先调用 washi_search_components 核对真实组件名`,
+        });
+      }
+    }
+  }
 
   const errorCount = findings.filter((f) => f.severity === "error").length;
   const warningCount = findings.filter((f) => f.severity === "warning").length;
@@ -234,11 +708,205 @@ function auditSnippet(code, platform = "web") {
   };
 }
 
+/* ---------- Intelligent Multi-Platform UI Planner ---------- */
+const INTENT_RULES = [
+  { match: /table|grid|list|crud|台账|列表|表格|筛选|分页/i, web: ["ListFilterBar", "FacetedFilter", "DataTable", "Pagination"], vue: ["el-table + .w-gov-table", "el-pagination", "ListFilterBar pattern"] },
+  { match: /form|login|setting|表单|登录|密码|设置|配置/i, web: ["FormField", "Input", "Select", "MultiSelect", "PasswordInput", "DatePicker", "Switch", "Button"], vue: ["el-form", "el-input", "el-select", "element-plus.css"] },
+  { match: /command|shortcut|search|搜索|快捷键|命令/i, web: ["CommandDialog", "CommandMenu", "SearchField"], pc: ["WindowTitlebar", "useGlobalShortcut", "CommandDialog"] },
+  { match: /ai|agent|chat|llm|对话|智能体|工作台|流式/i, web: ["useWashiChat", "AutoScrollContainer", "AssistantMessage", "UserMessage", "StreamingMarkdown", "ReasoningPanel", "ToolCallCard", "ApprovalCard", "ComposerPanel", "GenerativeUIRenderer", "TokenQuotaMeter"] },
+  { match: /chart|kpi|dashboard|analytics|看板|统计|报表|图表|指标/i, web: ["KpiCard", "AreaChartCard", "BarChartCard", "LineChartCard", "ComboChartCard", "DonutChartCard", "BarList", "Tracker", "CategoryBar"] },
+  { match: /tree|rbac|role|permission|目录|权限|分类树/i, web: ["TreeView", "InlineEdit", "SplitButton"] },
+  { match: /kanban|board|task|看板|任务|拖拽/i, web: ["KanbanBoard", "Drawer", "InlineEdit"] },
+  { match: /code|sql|diff|log|代码|差异|快照/i, web: ["CodeBlock", "DiffViewer", "CopyButton"] },
+  { match: /modal|dialog|drawer|confirm|delete|弹窗|抽屉|删除|确认/i, web: ["Dialog", "Drawer", "AlertDialog", "SplitButton"] },
+  { match: /error|loading|skeleton|容错|骨架|降级/i, web: ["WashiErrorBoundary", "SkeletonCard", "SkeletonTable", "EmptyState"] },
+  { match: /desktop|tauri|electron|ide|桌面|分栏/i, pc: ["WindowTitlebar", "ActivityRail", "WorkbenchTabs", "SplitPane", "StatusBar", "useGlobalShortcut"] },
+  { match: /mobile|ios|android|expo|rn|移动/i, app: ["WashiAppProvider", "MobileShell", "MobileCard", "MobileButton", "MobileInput", "MobileListGroup", "SwipeCell", "BottomTabBar", "ActionSheet"] },
+  { match: /mini|wechat|taro|uni-app|小程序|核销|商城/i, mini: ["WashiMiniProvider", "CapsuleNavbar", "NoticeBar", "GridMenu", "MiniCellGroup", "MiniButton", "MiniPopup", "PickupCodeCard", "SkuActionBar", "MiniTabBar"] },
+];
+
+const ENGINE_BOUNDARIES = [
+  { match: /dag|canvas|lineage|flow|画布|拓扑|血缘|流程图/i, engine: "AntV X6 / Dagre / React Flow", rule: "保留专业图形画布内核，仅用 --w-surface / --w-border-strong / --w-accent 统一外壳与抽屉样式" },
+  { match: /sql.*ide|code.*editor|monaco|codemirror|在线编辑/i, engine: "CodeMirror 6 / Monaco Editor", rule: "Washi CodeBlock 仅用于只读代码展示；在线可编辑 IDE 请保留专业编辑器并绑定 --w-font-mono 与 --w-shadow-field" },
+  { match: /map|geo|地图|大屏|echarts/i, engine: "ECharts / Mapbox", rule: "重型地图与多维 BI 保留 ECharts，色序依次绑定 --w-chart-1 -> --w-accent -> --w-success/warning/danger" },
+];
+
+function planUi(prompt, platform = "web", apiIndex) {
+  const text = String(prompt ?? "");
+  const recommendedNames = new Set();
+  const engineNotes = [];
+
+  for (const rule of ENGINE_BOUNDARIES) {
+    if (rule.match.test(text)) {
+      engineNotes.push({ engine: rule.engine, guidance: rule.rule });
+    }
+  }
+
+  if (platform === "vue-element-plus") {
+    const vueParts = new Set(["@washi/tokens/theme.css", "@washi/tokens/element-plus.css"]);
+    for (const r of INTENT_RULES) {
+      if (r.match.test(text) && r.vue) r.vue.forEach((v) => vueParts.add(v));
+    }
+    return {
+      platform,
+      recommendedApproach: "Route A (Vue 3 + Element Plus zero-JS CSS Bridge)",
+      imports: [
+        'import "element-plus/dist/index.css";',
+        'import "@washi/tokens/theme.css";',
+        'import "@washi/tokens/element-plus.css";',
+      ],
+      recommendedPatterns: Array.from(vueParts),
+      specializedEngineBoundaries: engineNotes,
+      nextStep: "Set data-palette='gov-blue' | 'washi' (or omit for Neutral-Modern default) and data-density='compact' on <html>.",
+    };
+  }
+
+  for (const r of INTENT_RULES) {
+    if (!r.match.test(text)) continue;
+    if (platform === "app" && r.app) r.app.forEach((n) => recommendedNames.add(n));
+    else if (platform === "mini-app" && r.mini) r.mini.forEach((n) => recommendedNames.add(n));
+    else if (platform === "pc") {
+      (r.pc ?? r.web ?? []).forEach((n) => recommendedNames.add(n));
+    } else if (r.web) {
+      r.web.forEach((n) => recommendedNames.add(n));
+    }
+  }
+
+  if (recommendedNames.size === 0) {
+    if (platform === "app") ["WashiAppProvider", "MobileShell", "MobileCard", "MobileButton"].forEach((n) => recommendedNames.add(n));
+    else if (platform === "mini-app") ["WashiMiniProvider", "CapsuleNavbar", "MiniCellGroup", "MiniButton"].forEach((n) => recommendedNames.add(n));
+    else if (platform === "pc") ["WindowTitlebar", "ActivityRail", "WorkbenchTabs", "SplitPane", "StatusBar"].forEach((n) => recommendedNames.add(n));
+    else ["WashiProvider", "AppShell", "Card", "Button", "WashiErrorBoundary"].forEach((n) => recommendedNames.add(n));
+  }
+
+  const symbols = apiIndex?.symbols ?? [];
+  const matchedSymbols = Array.from(recommendedNames)
+    .map((name) =>
+      symbols.find((s) => s.name === name && (s.platform === platform || s.platform === "all" || (platform === "pc" && s.platform === "web"))) ??
+      symbols.find((s) => s.name === name)
+    )
+    .filter(Boolean);
+
+  const importGroups = new Map();
+  const peerDeps = new Set();
+  for (const sym of matchedSymbols) {
+    const targetPkg = platform === "pc" && sym.subpath === "@washi/web/core" ? "@washi/pc" : sym.subpath;
+    if (!importGroups.has(targetPkg)) importGroups.set(targetPkg, []);
+    importGroups.get(targetPkg).push(sym.name);
+    for (const p of sym.peerDeps ?? []) peerDeps.add(p);
+  }
+
+  const importStatements = Array.from(importGroups.entries()).map(
+    ([pkg, names]) => `import { ${names.join(", ")} } from "${pkg}";`
+  );
+
+  return {
+    platform,
+    components: matchedSymbols.map((s) => ({
+      name: s.name,
+      subpath: s.subpath,
+      category: s.category,
+      requiredProps: s.props.filter((p) => p.required).map((p) => `${p.name}: ${p.type}`),
+    })),
+    importStatements,
+    optionalPeersNeeded: Array.from(peerDeps),
+    specializedEngineBoundaries: engineNotes,
+    installCommand:
+      platform === "web"
+        ? "pnpm washi:add web --to src/washi"
+        : `pnpm washi:add ${platform} --to src/washi`,
+    nextStep: "Call washi_get_component_api({ name }) for exact props before writing JSX, then verify with washi_audit_code.",
+  };
+}
+
+function inspectProjectDir(projectDir) {
+  const target = projectDir ? path.resolve(projectDir) : rootDir;
+  if (!fs.existsSync(target)) {
+    return { error: `Directory does not exist: ${target}` };
+  }
+  const pkgPath = path.join(target, "package.json");
+  const pkg = fs.existsSync(pkgPath) ? JSON.parse(fs.readFileSync(pkgPath, "utf8")) : null;
+  const allDeps = {
+    ...(pkg?.dependencies ?? {}),
+    ...(pkg?.devDependencies ?? {}),
+    ...(pkg?.peerDependencies ?? {}),
+  };
+
+  let packageManager = "pnpm";
+  if (fs.existsSync(path.join(target, "bun.lock")) || fs.existsSync(path.join(target, "bun.lockb"))) packageManager = "bun";
+  else if (fs.existsSync(path.join(target, "yarn.lock"))) packageManager = "yarn";
+  else if (fs.existsSync(path.join(target, "package-lock.json"))) packageManager = "npm";
+
+  const frameworks = [];
+  if (allDeps.next) frameworks.push("next");
+  if (allDeps.vite) frameworks.push("vite");
+  if (allDeps.react) frameworks.push(`react@${allDeps.react}`);
+  if (allDeps.vue) frameworks.push(`vue@${allDeps.vue}`);
+  if (allDeps["element-plus"]) frameworks.push(`element-plus@${allDeps["element-plus"]}`);
+  if (allDeps["react-native"] || allDeps.expo) frameworks.push("react-native");
+  if (allDeps["@tarojs/taro"] || allDeps["@tarojs/components"]) frameworks.push("taro");
+  if (allDeps["@tauri-apps/api"] || fs.existsSync(path.join(target, "src-tauri"))) frameworks.push("tauri");
+  if (allDeps.electron) frameworks.push("electron");
+  if (allDeps.tailwindcss) frameworks.push(`tailwindcss@${allDeps.tailwindcss}`);
+
+  const installedWashi = Object.keys(allDeps).filter((k) => k.startsWith("@washi/"));
+  const recommendedPlatform = allDeps["@tarojs/taro"]
+    ? "mini-app"
+    : allDeps["react-native"] || allDeps.expo
+      ? "app"
+      : allDeps["@tauri-apps/api"] || allDeps.electron
+        ? "pc"
+        : allDeps.vue && allDeps["element-plus"]
+          ? "vue-element-plus"
+          : "web";
+
+  const setupByPlatform = {
+    "vue-element-plus": [
+      'import "element-plus/dist/index.css";',
+      'import "@washi/tokens/theme.css";',
+      'import "@washi/tokens/element-plus.css";',
+    ],
+    app: [
+      "Copy via CLI: pnpm washi:add app --to src/washi",
+      'Wrap root in <WashiAppProvider primitives={{ View, Text, Pressable, ScrollView, TextInput }} theme="light"> (Route B zero-DOM)',
+    ],
+    "mini-app": [
+      "Copy via CLI: pnpm washi:add mini-app --to src/washi",
+      'Import @washi/tokens/wxss & @washi/mini-app/wxss, and wrap root in <WashiMiniProvider primitives={{ View, Text, Button, ScrollView }}> (Route B zero-DOM)',
+    ],
+    pc: [
+      "Copy via CLI: pnpm washi:add pc --to src/washi",
+      'Wrap app root in <WashiProvider theme="system" density="compact" locale="zh-CN">...</WashiProvider>',
+    ],
+    web: [
+      "Copy via CLI: pnpm washi:add web --to src/washi",
+      'Wrap app root in <WashiProvider theme="system" locale="zh-CN">...</WashiProvider>',
+    ],
+  };
+
+  return {
+    directory: target,
+    projectName: pkg?.name ?? path.basename(target),
+    packageManager,
+    frameworks,
+    installedWashi,
+    recommendedPlatform,
+    recommendedSetup: setupByPlatform[recommendedPlatform] ?? setupByPlatform.web,
+  };
+}
+
+/* ---------- Tool Call Router ---------- */
 function handleToolCall(name, args = {}) {
   const registry = readJson("packages/registry/registry.json") ?? {
     modules: [],
     items: [],
     templateItems: [],
+  };
+  const apiIndex = readJson("packages/registry/api-index.json") ?? {
+    totalSymbols: 0,
+    countsByPackage: {},
+    countsByCategory: {},
+    symbols: [],
   };
 
   if (name === "washi_list_modules") {
@@ -249,11 +917,28 @@ function handleToolCall(name, args = {}) {
           text: JSON.stringify(
             {
               version: registry.version,
+              serverVersion: "1.0.0",
               platforms: registry.platforms,
+              totalPublicSymbols: apiIndex.totalSymbols,
+              countsByPackage: apiIndex.countsByPackage,
+              countsByCategory: apiIndex.countsByCategory,
               palettes: [
-                { id: "optical", attr: 'data-palette="optical"', summary: "Cool-porcelain #F2F5FA + cobalt #2450FF (default)" },
-                { id: "washi", attr: 'data-palette="washi"', summary: "Warm handmade paper #F5F2EB + deep indigo #1F4E9E" },
-                { id: "gov-blue", attr: 'data-palette="gov-blue"', summary: "Cool-porcelain #F2F5FA + Chinese Gov bright blue #1677FF" },
+                {
+                  id: "default",
+                  attr: "(default — no data-palette needed)",
+                  summary:
+                    "Neutral-Modern Enterprise: #F7F7F8 canvas / #FFFFFF surface / #111214 fg / #0066FF accent / #D92D3E danger (Dark: #0B0C0E / #131418 / #2667FF with 1px anodized top rim-light)",
+                },
+                {
+                  id: "washi",
+                  attr: 'data-palette="washi"',
+                  summary: "Opt-in Warm Handmade Paper #F5F2EB + deep indigo #1F4E9E (Dark AA-verified #3564B8 / #C9362C)",
+                },
+                {
+                  id: "gov-blue",
+                  attr: 'data-palette="gov-blue"',
+                  summary: "Opt-in Chinese Gov Bright Blue #1468E0 (Dark AA-verified #1A6CE8) for government / SOE portals",
+                },
               ],
               modules: registry.modules.map((m) => ({
                 id: m.id,
@@ -263,11 +948,7 @@ function handleToolCall(name, args = {}) {
                 fileCount: m.files.length,
                 registryDependencies: m.registryDependencies,
               })),
-              items: registry.items.map((it) => ({
-                id: it.id,
-                module: it.module,
-                exports: it.exports,
-              })),
+              itemCount: (registry.items ?? []).length,
               templateCount: (registry.templateItems ?? []).length,
             },
             null,
@@ -281,7 +962,28 @@ function handleToolCall(name, args = {}) {
   if (name === "washi_search_components") {
     const q = String(args.query ?? "").trim().toLowerCase();
     const plat = args.platform && args.platform !== "all" ? args.platform : null;
+    const cat = args.category && args.category !== "all" ? args.category : null;
     const grp = args.group && args.group !== "all" ? args.group : null;
+
+    const matchedSymbols = (apiIndex.symbols ?? []).filter((sym) => {
+      if (plat && sym.platform !== plat && !(plat === "core" && sym.package === "@washi/core")) {
+        return false;
+      }
+      if (cat && sym.category !== cat) return false;
+      if (!q) return true;
+      return (
+        sym.name.toLowerCase().includes(q) ||
+        sym.category.toLowerCase().includes(q) ||
+        (sym.description ?? "").toLowerCase().includes(q) ||
+        (sym.props ?? []).some((p) => p.name.toLowerCase().includes(q))
+      );
+    });
+
+    const matchedModules = (registry.modules ?? []).filter((m) => {
+      if (plat && m.platform !== "all" && m.platform !== plat && m.id !== plat) return false;
+      if (!q) return true;
+      return m.id.toLowerCase().includes(q) || m.description.toLowerCase().includes(q);
+    });
 
     const matchedItems = (registry.items ?? []).filter((it) => {
       if (plat && it.module !== plat) return false;
@@ -289,15 +991,6 @@ function handleToolCall(name, args = {}) {
       return (
         it.id.toLowerCase().includes(q) ||
         it.exports.some((e) => e.toLowerCase().includes(q))
-      );
-    });
-
-    const matchedModules = (registry.modules ?? []).filter((m) => {
-      if (plat && m.platform !== "all" && m.platform !== plat) return false;
-      if (!q) return true;
-      return (
-        m.id.toLowerCase().includes(q) ||
-        m.description.toLowerCase().includes(q)
       );
     });
 
@@ -323,9 +1016,23 @@ function handleToolCall(name, args = {}) {
           type: "text",
           text: JSON.stringify(
             {
-              modules: matchedModules.map((m) => ({ id: m.id, package: m.package, description: m.description })),
-              items: matchedItems,
-              templates: matchedTemplates.slice(0, 25),
+              symbols: matchedSymbols.slice(0, 35).map((s) => ({
+                name: s.name,
+                kind: s.kind,
+                subpath: s.subpath,
+                platform: s.platform,
+                category: s.category,
+                propCount: s.props.length,
+                peerDeps: s.peerDeps,
+                ...(s.description ? { description: s.description } : {}),
+              })),
+              modules: matchedModules.map((m) => ({
+                id: m.id,
+                package: m.package,
+                description: m.description,
+              })),
+              items: matchedItems.slice(0, 20),
+              templates: matchedTemplates.slice(0, 20),
             },
             null,
             2
@@ -335,43 +1042,86 @@ function handleToolCall(name, args = {}) {
     };
   }
 
+  if (name === "washi_get_component_api") {
+    const queryName = String(args.name ?? "").trim();
+    const qLower = queryName.toLowerCase();
+    const plat = args.platform ?? null;
+
+    let matches = (apiIndex.symbols ?? []).filter(
+      (s) => s.name.toLowerCase() === qLower && (!plat || s.platform === plat || (plat === "core" && s.package === "@washi/core"))
+    );
+    if (matches.length === 0) {
+      matches = (apiIndex.symbols ?? []).filter(
+        (s) => s.name.toLowerCase().includes(qLower) && (!plat || s.platform === plat)
+      );
+    }
+
+    if (matches.length === 0) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text",
+            text: `No public Washi symbol matched "${queryName}". Call washi_search_components first to list exact symbol names.`,
+          },
+        ],
+      };
+    }
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(matches.length === 1 ? matches[0] : matches.slice(0, 5), null, 2),
+        },
+      ],
+    };
+  }
+
   if (name === "washi_get_source") {
     const key = String(args.idOrPath ?? "").trim();
     const keyLower = key.toLowerCase();
+    const plat = args.platform ?? null;
+
+    const sym = (apiIndex.symbols ?? []).find(
+      (s) => s.name.toLowerCase() === keyLower && (!plat || s.platform === plat)
+    );
     const mod = (registry.modules ?? []).find((m) => m.id === key || m.package === key);
     const item = (registry.items ?? []).find(
       (it) => it.id === key || (it.exports ?? []).some((e) => e.toLowerCase() === keyLower)
     );
     const tpl = (registry.templateItems ?? []).find(
-      (t) =>
-        t.id === key ||
-        t.templateId === key ||
-        t.templateId.toLowerCase() === keyLower
+      (t) => t.id === key || t.templateId === key || t.templateId.toLowerCase() === keyLower
     );
 
-    let files = mod?.files ?? item?.files ?? (tpl ? [tpl.files[0]] : []);
+    let files = sym
+      ? [sym.file]
+      : mod?.files ?? item?.files ?? (tpl ? [tpl.files[0]] : []);
 
     if (
       files.length === 0 &&
       (key.startsWith("packages/") || key.startsWith("apps/docs/src/views/templates/"))
     ) {
       const normalized = path.posix.normalize(key);
-      if (!normalized.includes("..")) files = [normalized];
+      if (!normalized.includes("..") && resolveDataFile(normalized)) {
+        files = [normalized];
+      }
     }
 
-    if (files.length === 0) {
+    const existingFiles = files.filter((rel) => Boolean(resolveDataFile(rel)));
+    if (existingFiles.length === 0) {
       return {
         isError: true,
         content: [
           {
             type: "text",
-            text: `No Washi module, item, template, or source file matched "${key}".`,
+            text: `No Washi symbol, module, item, template, or existing source file matched "${key}".`,
           },
         ],
       };
     }
 
-    const chunks = files.slice(0, 8).map((rel) => {
+    const chunks = existingFiles.slice(0, 8).map((rel) => {
       const text = readText(rel);
       return `// === ${rel} ===\n${text}`;
     });
@@ -384,6 +1134,7 @@ function handleToolCall(name, args = {}) {
     const fmt = args.format ?? "json";
     const fileMap = {
       json: "packages/tokens/dist/tokens.json",
+      dtcg: "packages/tokens/dist/tokens.dtcg.json",
       css: "packages/tokens/dist/theme.css",
       "element-plus": "packages/tokens/dist/element-plus.css",
       wxss: "packages/tokens/dist/tokens.wxss",
@@ -394,6 +1145,64 @@ function handleToolCall(name, args = {}) {
     const text = readText(rel);
     return {
       content: [{ type: "text", text: text || `Token artifact missing: ${rel}. Run pnpm tokens.` }],
+    };
+  }
+
+  if (name === "washi_check_contrast") {
+    const result = {};
+    if (args.foreground && args.background) {
+      if (!parseHex(args.foreground) || !parseHex(args.background)) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: "Invalid hex color. Expected #RGB or #RRGGBB." }],
+        };
+      }
+      const ratio = contrastRatio(args.foreground, args.background);
+      const aaNormal = ratio >= 4.5;
+      const aaLarge = ratio >= 3.0;
+      const aaaNormal = ratio >= 7.0;
+      result.evaluation = {
+        foreground: args.foreground.toUpperCase(),
+        background: args.background.toUpperCase(),
+        ratio,
+        aaNormal,
+        aaLarge,
+        aaaNormal,
+        grade: aaaNormal ? "AAA" : aaNormal ? "AA" : aaLarge ? "AA-Large" : "Fail",
+        ...(aaNormal
+          ? {}
+          : { suggestedForeground: solveContrastHex(args.foreground, args.background, 4.55) }),
+      };
+    }
+    if (args.brandHex) {
+      const palette = buildBrandPalette(args.brandHex, args.paletteName ?? "brand");
+      if (!palette) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Invalid brandHex "${args.brandHex}". Expected #RGB or #RRGGBB.` }],
+        };
+      }
+      result.generatedPalette = palette;
+    }
+    if (!result.evaluation && !result.generatedPalette) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: "Provide either (foreground + background) or brandHex." }],
+      };
+    }
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+    };
+  }
+
+  if (name === "washi_plan_ui") {
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(planUi(args.prompt, args.platform ?? "web", apiIndex), null, 2),
+        },
+      ],
     };
   }
 
@@ -409,9 +1218,20 @@ function handleToolCall(name, args = {}) {
   }
 
   if (name === "washi_audit_code") {
-    const report = auditSnippet(args.code, args.platform ?? "web");
+    const report = auditSnippet(args.code, args.platform ?? "web", apiIndex);
     return {
       content: [{ type: "text", text: JSON.stringify(report, null, 2) }],
+    };
+  }
+
+  if (name === "washi_inspect_project") {
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(inspectProjectDir(args.projectDir), null, 2),
+        },
+      ],
     };
   }
 
@@ -419,6 +1239,76 @@ function handleToolCall(name, args = {}) {
     isError: true,
     content: [{ type: "text", text: `Unknown tool: ${name}` }],
   };
+}
+
+function handlePromptGet(name, args = {}) {
+  if (name === "build-washi-screen") {
+    const feature = args.feature ?? "workspace screen";
+    const platform = args.platform ?? "web";
+    return {
+      description: `Build "${feature}" on ${platform} with Washi UI v3.0`,
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Build "${feature}" targeting platform "${platform}" using Washi UI v3.0.\nMandatory workflow:\n1. Call washi_plan_ui({ prompt: "${feature}", platform: "${platform}" }).\n2. For each selected component, call washi_get_component_api({ name }) to verify exact prop names & subpath imports.\n3. Implement with semantic tokens only (no raw Tailwind palette colors, no hardcoded hex, no AI slop).\n4. Before responding, call washi_audit_code({ code, platform: "${platform}" }) and resolve all errors/warnings.`,
+          },
+        },
+      ],
+    };
+  }
+
+  if (name === "audit-washi-ui") {
+    const platform = args.platform ?? "web";
+    return {
+      description: `Audit ${platform} code against Washi v3.0 standards`,
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Audit the active ${platform} UI code by running washi_audit_code({ code, platform: "${platform}" }) and cross-checking all @washi/* imports with washi_get_component_api. Fix every token drift, WCAG a11y issue, Route B isolation breach, and unslop finding.`,
+          },
+        },
+      ],
+    };
+  }
+
+  if (name === "create-brand-palette") {
+    const brandHex = args.brandHex ?? "#0066FF";
+    const paletteName = args.paletteName ?? "brand";
+    return {
+      description: `Generate WCAG AA brand palette "${paletteName}" from ${brandHex}`,
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Call washi_check_contrast({ brandHex: "${brandHex}", paletteName: "${paletteName}" }) and integrate the returned Light & Dark [data-palette="${paletteName}"] CSS block cleanly into the app's stylesheet.`,
+          },
+        },
+      ],
+    };
+  }
+
+  if (name === "migrate-vue-element-plus") {
+    const palette = args.palette ?? "gov-blue";
+    return {
+      description: `Migrate Vue 3 + Element Plus styling to Washi (${palette})`,
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Apply Washi to the existing Vue 3 + Element Plus app via Route A (do not rewrite business views to React). Call washi_get_tokens({ format: "element-plus" }), import theme.css + element-plus.css after element-plus/dist/index.css, and configure data-palette="${palette}" on <html>.`,
+          },
+        },
+      ],
+    };
+  }
+
+  return null;
 }
 
 function send(msg) {
@@ -429,7 +1319,8 @@ export function handleJsonRpcMessage(req) {
   if (!req || typeof req !== "object") return null;
   const { id, method, params } = req;
 
-  if (method === "notifications/initialized") {
+  // JSON-RPC 2.0: Notifications (no `id` property) must NEVER receive a response or error
+  if (id === undefined || method === "notifications/initialized") {
     return null;
   }
 
@@ -439,8 +1330,8 @@ export function handleJsonRpcMessage(req) {
       id,
       result: {
         protocolVersion: "2024-11-05",
-        capabilities: { tools: {}, resources: {} },
-        serverInfo: { name: "washi-mcp-server", version: "0.4.0" },
+        capabilities: { tools: {}, resources: {}, prompts: {} },
+        serverInfo: { name: "washi-mcp-server", version: "1.0.0" },
       },
     };
   }
@@ -498,6 +1389,22 @@ export function handleJsonRpcMessage(req) {
     };
   }
 
+  if (method === "prompts/list") {
+    return { jsonrpc: "2.0", id, result: { prompts: PROMPTS } };
+  }
+
+  if (method === "prompts/get") {
+    const prompt = handlePromptGet(params?.name, params?.arguments);
+    if (!prompt) {
+      return {
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32602, message: `Prompt not found: ${params?.name}` },
+      };
+    }
+    return { jsonrpc: "2.0", id, result: prompt };
+  }
+
   return {
     jsonrpc: "2.0",
     id,
@@ -505,8 +1412,17 @@ export function handleJsonRpcMessage(req) {
   };
 }
 
-// Start stdio loop when executed directly
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Start stdio loop when executed directly (including symlinked npm/pnpm `washi-mcp` bin invocations)
+function isDirectEntry() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isDirectEntry()) {
   const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
   rl.on("line", (line) => {
     const trimmed = line.trim();

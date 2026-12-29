@@ -193,7 +193,7 @@ function DroppableColumn({
       ref={setNodeRef}
       className={cn(
         "flex flex-col gap-2 rounded-[14px] bg-fill p-2.5 transition-shadow",
-        isOver && "w-focus-ring"
+        isOver && "w-active-ring"
       )}
     >
       <div className="flex items-center justify-between px-1.5 py-0.5">

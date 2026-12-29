@@ -1,9 +1,13 @@
 {
   "name": "@washi/core",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": false,
   "type": "module",
   "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -20,7 +24,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/fix-esm-extensions.mjs dist",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

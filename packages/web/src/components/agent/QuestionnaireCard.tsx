@@ -5,6 +5,7 @@ import { Check, ChevronLeft, ChevronRight, Layers } from "@gravity-ui/icons";
 import { cn } from "../../utils";
 import { Button } from "../Button";
 import { Chip } from "../Chip";
+import { useWashi } from "../WashiProvider";
 
 export interface QuestionnaireOption {
   id: string;
@@ -35,6 +36,7 @@ export function QuestionnaireCard({
   onSkip,
   className,
 }: QuestionnaireCardProps) {
+  const { messages } = useWashi();
   const [step, setStep] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [answers, setAnswers] = useState<
@@ -136,19 +138,19 @@ export function QuestionnaireCard({
           {step > 0 && (
             <Button variant="ghost" size="xs" onPress={() => setStep((s) => s - 1)}>
               <ChevronLeft className="size-3.5" />
-              <span>上一题</span>
+              <span>{messages.prevStep}</span>
             </Button>
           )}
           {onSkip && (
             <Button variant="ghost" size="xs" onPress={onSkip}>
-              跳过
+              {messages.skip}
             </Button>
           )}
         </div>
 
         {step < questions.length - 1 ? (
           <Button variant="primary" size="xs" onPress={() => setStep((s) => s + 1)}>
-            <span>下一题</span>
+            <span>{messages.nextStep}</span>
             <ChevronRight className="size-3.5" />
           </Button>
         ) : (
@@ -161,7 +163,7 @@ export function QuestionnaireCard({
             }}
           >
             <Check className="size-3.5" />
-            <span>提交全部</span>
+            <span>{messages.submitAll}</span>
           </Button>
         )}
       </div>

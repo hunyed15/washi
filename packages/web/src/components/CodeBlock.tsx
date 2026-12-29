@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Check, Code, Copy } from "@gravity-ui/icons";
 import type { HighlighterCore, LanguageRegistration, ThemedToken } from "shiki/core";
 import { cn } from "../utils";
-import { useWashi } from "./WashiProvider";
+import { useIsDarkMode, useWashi } from "./WashiProvider";
 
 export interface CodeBlockProps {
   code: string;
@@ -118,6 +118,7 @@ function normalizeLang(lang: string): FineLangKey | null {
 
 let highlighterPromise: Promise<HighlighterCore> | null = null;
 const loadedLangs = new Set<FineLangKey>();
+const loadingLangPromises = new Map<FineLangKey, Promise<void>>();
 
 async function getFineHighlighter(lang: FineLangKey): Promise<HighlighterCore> {
   if (!highlighterPromise) {
@@ -126,19 +127,34 @@ async function getFineHighlighter(lang: FineLangKey): Promise<HighlighterCore> {
       import("shiki/engine/javascript"),
       import("shiki/themes/github-light-default.mjs"),
       import("shiki/themes/github-dark-default.mjs"),
-    ]).then(([{ createHighlighterCore }, { createJavaScriptRegexEngine }, light, dark]) =>
-      createHighlighterCore({
-        themes: [light.default, dark.default],
-        langs: [],
-        engine: createJavaScriptRegexEngine(),
-      })
-    );
+    ])
+      .then(([{ createHighlighterCore }, { createJavaScriptRegexEngine }, light, dark]) =>
+        createHighlighterCore({
+          themes: [light.default, dark.default],
+          langs: [],
+          engine: createJavaScriptRegexEngine(),
+        })
+      )
+      .catch((err) => {
+        highlighterPromise = null;
+        throw err;
+      });
   }
   const hl = await highlighterPromise;
   if (!loadedLangs.has(lang)) {
-    const mod = await LANG_LOADERS[lang]();
-    await hl.loadLanguage(mod.default);
-    loadedLangs.add(lang);
+    let pending = loadingLangPromises.get(lang);
+    if (!pending) {
+      pending = LANG_LOADERS[lang]()
+        .then((mod) => hl.loadLanguage(mod.default))
+        .then(() => {
+          loadedLangs.add(lang);
+        })
+        .finally(() => {
+          loadingLangPromises.delete(lang);
+        });
+      loadingLangPromises.set(lang, pending);
+    }
+    await pending;
   }
   return hl;
 }
@@ -152,10 +168,18 @@ export function CodeBlock({
   className,
 }: CodeBlockProps) {
   const { messages } = useWashi();
+  const isDark = useIsDarkMode();
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
   const [shikiLines, setShikiLines] = useState<ThemedToken[][] | null>(null);
   const cleanCode = code.replace(/\n$/, "");
   const lines = cleanCode.split("\n");
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const lang = normalizeLang(language);
@@ -165,7 +189,6 @@ export function CodeBlock({
     }
 
     let cancelled = false;
-    const isDark = document.documentElement.dataset.theme === "dark";
 
     getFineHighlighter(lang)
       .then((hl) => {
@@ -183,12 +206,17 @@ export function CodeBlock({
     return () => {
       cancelled = true;
     };
-  }, [cleanCode, language]);
+  }, [cleanCode, language, isDark]);
 
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(code).catch(() => {});
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard?.writeText(code);
+      setCopied(true);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Ignore clipboard permission errors
+    }
   };
 
   return (

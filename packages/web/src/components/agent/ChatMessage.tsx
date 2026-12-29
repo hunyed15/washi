@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ArrowRotateLeft, Check, Copy, ThumbsUp } from "@gravity-ui/icons";
 import { cn } from "../../utils";
+import { useWashi } from "../WashiProvider";
 import { AgentAvatar } from "./AgentAvatar";
 
 export interface UserMessageProps {
@@ -54,6 +55,7 @@ export function AssistantMessage({
   children,
   className,
 }: AssistantMessageProps) {
+  const { messages } = useWashi();
   const [copied, setCopied] = useState(false);
   const [liked, setLiked] = useState(false);
 
@@ -85,20 +87,20 @@ export function AssistantMessage({
               <button
                 type="button"
                 onClick={handleCopy}
-                aria-label="复制回复"
-                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2 text-[12px] transition-colors hover:bg-fill hover:text-fg"
+                aria-label={messages.copy}
+                className="w-focus-ring inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2 text-[12px] transition-colors hover:bg-fill hover:text-fg"
               >
                 {copied ? <Check className="size-3.5 text-success-fg" /> : <Copy className="size-3.5" />}
-                {copied && <span>已复制</span>}
+                {copied && <span>{messages.copied}</span>}
               </button>
             )}
             <button
               type="button"
               onClick={() => setLiked((v) => !v)}
-              aria-label="标记有帮助"
+              aria-label={messages.helpful}
               aria-pressed={liked}
               className={cn(
-                "inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-fill",
+                "w-focus-ring inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-fill",
                 liked ? "text-accent" : "hover:text-fg"
               )}
             >
@@ -108,8 +110,8 @@ export function AssistantMessage({
               <button
                 type="button"
                 onClick={onRegenerate}
-                aria-label="重新生成"
-                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-fill hover:text-fg"
+                aria-label={messages.regenerate}
+                className="w-focus-ring inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-fill hover:text-fg"
               >
                 <ArrowRotateLeft className="size-3.5" />
               </button>

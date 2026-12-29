@@ -3,10 +3,55 @@
 import { Fragment, useEffect, useId, useMemo, useState } from "react";
 import { CodeFork, Globe, Xmark } from "@gravity-ui/icons";
 import { parseMarkdownBlocks, sanitizeHref } from "@washi/core";
-import katex from "katex";
 import { cn } from "../../utils";
 import { CodeBlock } from "../CodeBlock";
+import { useIsDarkMode, useWashi } from "../WashiProvider";
 import type { SourceItem } from "./types";
+
+type KatexApi = {
+  renderToString: (
+    tex: string,
+    opts?: { displayMode?: boolean; throwOnError?: boolean; strict?: boolean; trust?: boolean }
+  ) => string;
+};
+
+let katexCache: KatexApi | null = null;
+let katexPromise: Promise<KatexApi | null> | null = null;
+
+function loadKatex(): Promise<KatexApi | null> {
+  if (katexCache) return Promise.resolve(katexCache);
+  if (!katexPromise) {
+    katexPromise = import("katex")
+      .then((mod) => {
+        const api = (mod.default ?? mod) as unknown as KatexApi;
+        katexCache = api;
+        return api;
+      })
+      .catch(() => {
+        // Reset so transient chunk failures can retry on subsequent renders
+        katexPromise = null;
+        return null;
+      });
+  }
+  return katexPromise;
+}
+
+let mermaidQueue: Promise<void> = Promise.resolve();
+
+function useOptionalKatex(needed: boolean): KatexApi | null {
+  const [api, setApi] = useState<KatexApi | null>(() => katexCache);
+  useEffect(() => {
+    if (!needed || api) return;
+    let cancelled = false;
+    loadKatex().then((loaded) => {
+      if (!cancelled && loaded) setApi(loaded);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [needed, api]);
+  return api;
+}
 
 export interface StreamingMarkdownProps {
   content: string;
@@ -16,10 +61,11 @@ export interface StreamingMarkdownProps {
   className?: string;
 }
 
-function MathBlock({ tex }: { tex: string }) {
+function MathBlock({ tex, katexApi }: { tex: string; katexApi: KatexApi | null }) {
   const html = useMemo(() => {
+    if (!katexApi) return null;
     try {
-      return katex.renderToString(tex, {
+      return katexApi.renderToString(tex, {
         displayMode: true,
         throwOnError: false,
         strict: false,
@@ -28,7 +74,7 @@ function MathBlock({ tex }: { tex: string }) {
     } catch {
       return null;
     }
-  }, [tex]);
+  }, [tex, katexApi]);
 
   return (
     <div
@@ -45,20 +91,22 @@ function MathBlock({ tex }: { tex: string }) {
   );
 }
 
-function MermaidDiagramBlock({ code }: { code: string }) {
+function MermaidDiagramBlock({ code, streaming }: { code: string; streaming?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const isDark = useIsDarkMode();
   const [svg, setSvg] = useState<string | null>(null);
 
   useEffect(() => {
-    // Only attempt real Mermaid SVG render in real browser canvas (skip minimal jsdom)
+    // Wait until streaming settles & skip minimal jsdom environment
+    if (streaming) return;
     if (typeof window === "undefined" || typeof document.createElementNS !== "function") return;
     if (navigator.userAgent?.includes("jsdom")) return;
 
     let cancelled = false;
-    const isDark = document.documentElement.dataset.theme === "dark";
-
-    import("mermaid")
-      .then(async (mod) => {
+    const renderJob = mermaidQueue.then(async () => {
+      if (cancelled) return;
+      try {
+        const mod = await import("mermaid");
         const mermaid = mod.default;
         mermaid.initialize({
           startOnLoad: false,
@@ -66,17 +114,18 @@ function MermaidDiagramBlock({ code }: { code: string }) {
           theme: isDark ? "dark" : "neutral",
           fontFamily: "Inter Variable, Noto Sans SC Variable, sans-serif",
         });
-        const rendered = await mermaid.render(`washi-mmd-${uid}`, code);
+        const rendered = await mermaid.render(`washi-mmd-${uid}-${isDark ? "d" : "l"}`, code);
         if (!cancelled) setSvg(rendered.svg);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setSvg(null);
-      });
+      }
+    });
+    mermaidQueue = renderJob.catch(() => {});
 
     return () => {
       cancelled = true;
     };
-  }, [code, uid]);
+  }, [code, uid, isDark, streaming]);
 
   const parsedEdges = useMemo(
     () =>
@@ -93,7 +142,7 @@ function MermaidDiagramBlock({ code }: { code: string }) {
       <div className="flex items-center justify-between border-b border-separator bg-surface-muted/50 px-3 py-1.5 text-[11.5px]">
         <span className="inline-flex items-center gap-1.5 font-medium text-fg">
           <CodeFork className="size-3.5 text-accent" />
-          Mermaid 流程图
+          Mermaid
         </span>
         <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
           {svg ? "svg" : "diagram"}
@@ -132,6 +181,34 @@ function MermaidDiagramBlock({ code }: { code: string }) {
   );
 }
 
+const INLINE_MATH_RE = /\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g;
+
+function isValidInlineMath(inner: string): boolean {
+  const trimmed = inner.trim();
+  if (!trimmed) return false;
+  // Reject bare currency amounts or currency range fragments ($10-, $10, $1,200.50)
+  if (/^\d[\d.,]*\s*[-–—~,/(\s]*$/.test(trimmed)) return false;
+  // Reject prose between two prices unless explicit math symbols/operators are present
+  if (
+    /^\d[\d.,]*\s*(?:\)|[,;:]|\s+(?:to|and|or|per|vs|of|in|for|at|by|from|between|through|each|more|less)\b)/i.test(
+      trimmed
+    ) &&
+    !/[=<>^_\\]/.test(trimmed)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function hasInlineMathToken(content: string): boolean {
+  INLINE_MATH_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = INLINE_MATH_RE.exec(content)) !== null) {
+    if (isValidInlineMath(m[1])) return true;
+  }
+  return false;
+}
+
 export function StreamingMarkdown({
   content,
   streaming = false,
@@ -139,13 +216,19 @@ export function StreamingMarkdown({
   onCitationClick,
   className,
 }: StreamingMarkdownProps) {
+  const { messages } = useWashi();
   const [activeCit, setActiveCit] = useState<{ idx: number; source: SourceItem } | null>(null);
   const blocks = parseMarkdownBlocks(content);
+  const hasMath = useMemo(
+    () => blocks.some((b) => b.type === "math") || hasInlineMathToken(content),
+    [blocks, content]
+  );
+  const katexApi = useOptionalKatex(hasMath);
 
   const renderInline = (text: string) => {
-    // Supports bold, italic, strikethrough, inline code, inline $math$, safe [label](url), and [n] citations
+    // Supports bold, italic, strikethrough, inline code, inline $math$ (safe against currency ranges like $10-$20 or ($10) and ($20)), safe [label](url), and [n] citations
     const parts = text.split(
-      /(\*\*[^*]+\*\*|\*[^*]+\*|~~[^~]+~~|`[^`]+`|\$[^$\n]+\$|\[[^\]]+\]\([^)]+\)|\[\d+\])/g
+      /(\*\*[^*]+\*\*|\*[^*]+\*|~~[^~]+~~|`[^`]+`|\$(?!\s)[^$\n]+?(?<!\s)\$(?!\d)|\[[^\]]+\]\([^)]+\)|\[\d+\])/g
     );
     return parts.map((part, idx) => {
       if (part.startsWith("**") && part.endsWith("**")) {
@@ -179,23 +262,31 @@ export function StreamingMarkdown({
           </code>
         );
       }
-      if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
+      if (
+        part.startsWith("$") &&
+        part.endsWith("$") &&
+        part.length > 2 &&
+        isValidInlineMath(part.slice(1, -1))
+      ) {
         const tex = part.slice(1, -1);
-        try {
-          const html = katex.renderToString(tex, {
-            displayMode: false,
-            throwOnError: false,
-            strict: false,
-            trust: false,
-          });
-          return <span key={idx} dangerouslySetInnerHTML={{ __html: html }} />;
-        } catch {
-          return (
-            <code key={idx} className="font-mono text-[12px]">
-              {tex}
-            </code>
-          );
+        if (katexApi) {
+          try {
+            const html = katexApi.renderToString(tex, {
+              displayMode: false,
+              throwOnError: false,
+              strict: false,
+              trust: false,
+            });
+            return <span key={idx} dangerouslySetInnerHTML={{ __html: html }} />;
+          } catch {
+            // Fall through to mono display
+          }
         }
+        return (
+          <code key={idx} className="font-mono text-[12px]">
+            {tex}
+          </code>
+        );
       }
       const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
@@ -217,17 +308,26 @@ export function StreamingMarkdown({
       if (citMatch) {
         const num = Number(citMatch[1]);
         const src = sources[num - 1];
+        if (!src) {
+          return (
+            <span
+              key={idx}
+              className="w-num mx-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-fill px-1 align-baseline font-mono text-[11px] font-medium text-fg-muted"
+            >
+              {num}
+            </span>
+          );
+        }
         return (
           <button
             key={idx}
             type="button"
+            aria-label={`[${num}] ${src.title}`}
             onClick={() => {
-              if (src) {
-                setActiveCit((cur) => (cur?.idx === num ? null : { idx: num, source: src }));
-                onCitationClick?.(src, num);
-              }
+              setActiveCit((cur) => (cur?.idx === num ? null : { idx: num, source: src }));
+              onCitationClick?.(src, num);
             }}
-            className="w-num mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-[4px] bg-accent-soft px-1 align-baseline font-mono text-[11px] font-medium text-accent-soft-fg transition-colors hover:bg-accent hover:text-accent-fg"
+            className="w-num w-focus-ring mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-[4px] bg-accent-soft px-1 align-baseline font-mono text-[11px] font-medium text-accent-soft-fg transition-colors hover:bg-accent hover:text-accent-fg"
           >
             {num}
           </button>
@@ -288,15 +388,17 @@ export function StreamingMarkdown({
           );
         }
         if (blk.type === "mermaid") {
-          return <MermaidDiagramBlock key={idx} code={blk.text} />;
+          return <MermaidDiagramBlock key={idx} code={blk.text} streaming={streaming && isLast} />;
         }
         if (blk.type === "math") {
-          return <MathBlock key={idx} tex={blk.text} />;
+          return <MathBlock key={idx} tex={blk.text} katexApi={katexApi} />;
         }
         if (blk.type === "heading") {
           return (
             <div
               key={idx}
+              role="heading"
+              aria-level={Math.min(6, Math.max(1, blk.level ?? 3))}
               className={cn(
                 "font-medium tracking-[-0.015em] text-fg",
                 blk.level === 1
@@ -369,9 +471,9 @@ export function StreamingMarkdown({
           </div>
           <button
             type="button"
-            aria-label="关闭引用预览"
+            aria-label={messages.close}
             onClick={() => setActiveCit(null)}
-            className="cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+            className="w-focus-ring cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
           >
             <Xmark className="size-3.5" />
           </button>

@@ -2,7 +2,77 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Magnifier, Plus, Xmark } from "@gravity-ui/icons";
-import { cn } from "@washi/web";
+import { cn } from "@washi/web/core";
+
+/* ---------- useGlobalShortcut (Cross-OS Desktop Hotkey Hook) ---------- */
+export interface GlobalShortcutOptions {
+  /** Enable/disable listener dynamically (default true) */
+  enabled?: boolean;
+  /** Allow firing while focus is inside input/textarea/contentEditable (default false) */
+  allowInInput?: boolean;
+  /** Call event.preventDefault() when matched (default true) */
+  preventDefault?: boolean;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+/**
+ * Normalizes desktop hotkeys across macOS (`metaKey`) and Windows/Linux (`ctrlKey`)
+ * using `"Mod+K"`, `"Mod+Shift+P"`, `"Alt+1"`, `"Escape"`, etc.
+ */
+export function useGlobalShortcut(
+  combo: string,
+  handler: (event: KeyboardEvent) => void,
+  options: GlobalShortcutOptions = {}
+) {
+  const { enabled = true, allowInInput = false, preventDefault = true } = options;
+  const handlerRef = useRef(handler);
+  handlerRef.current = handler;
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    const normalized = combo.trim().toLowerCase();
+    // Preserve trailing "+" in combos like "Mod++"
+    const endsWithPlus = normalized.endsWith("++") || normalized === "+";
+    const rawParts = endsWithPlus
+      ? [...normalized.slice(0, -1).split("+").filter(Boolean), "+"]
+      : normalized
+          .split("+")
+          .map((p) => p.trim())
+          .filter(Boolean);
+    const keyPart = rawParts[rawParts.length - 1];
+    if (!keyPart) return;
+    const mods = rawParts.slice(0, -1);
+    const needMod = mods.includes("mod");
+    const needCtrl = mods.includes("ctrl") || mods.includes("control");
+    const needMeta = mods.includes("meta") || mods.includes("cmd");
+    const needShift = mods.includes("shift");
+    const needAlt = mods.includes("alt") || mods.includes("option");
+    const isShiftedPunctuation = keyPart.length === 1 && !/[a-z0-9]/.test(keyPart);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.defaultPrevented) return;
+      if (!allowInInput && isEditableTarget(e.target)) return;
+      const modPressed = e.metaKey || e.ctrlKey;
+      if (needMod && !modPressed) return;
+      if (!needMod && !needCtrl && !needMeta && (e.ctrlKey || e.metaKey)) return;
+      if (needCtrl && !e.ctrlKey) return;
+      if (needMeta && !e.metaKey) return;
+      if (!isShiftedPunctuation && needShift !== e.shiftKey) return;
+      if (needAlt !== e.altKey) return;
+      if (e.key.toLowerCase() !== keyPart) return;
+      if (preventDefault) e.preventDefault();
+      handlerRef.current(e);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [combo, enabled, allowInInput, preventDefault]);
+}
 
 const dragRegionStyle = { WebkitAppRegion: "drag" } as CSSProperties;
 const noDragRegionStyle = { WebkitAppRegion: "no-drag" } as CSSProperties;
@@ -190,6 +260,19 @@ export function ActivityRail({
   footerSlot,
   className,
 }: ActivityRailProps) {
+  const btnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const activeIdx = Math.max(
+    0,
+    items.findIndex((item) => item.id === activeId)
+  );
+
+  const moveFocus = (idx: number) => {
+    const target = items[idx];
+    if (!target) return;
+    onChange(target.id);
+    btnRefs.current[idx]?.focus();
+  };
+
   return (
     <aside
       aria-label="桌面主导航"
@@ -199,16 +282,36 @@ export function ActivityRail({
       )}
     >
       <div className="flex flex-col items-center gap-1.5">
-        {items.map((item) => {
+        {items.map((item, idx) => {
           const active = item.id === activeId;
           return (
             <button
               key={item.id}
+              ref={(el) => {
+                btnRefs.current[idx] = el;
+              }}
               type="button"
               title={item.label}
               aria-label={item.label}
               aria-current={active ? "page" : undefined}
+              tabIndex={idx === activeIdx ? 0 : -1}
               onClick={() => onChange(item.id)}
+              onKeyDown={(e) => {
+                if (items.length === 0) return;
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  moveFocus((idx + 1) % items.length);
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  moveFocus((idx - 1 + items.length) % items.length);
+                } else if (e.key === "Home") {
+                  e.preventDefault();
+                  moveFocus(0);
+                } else if (e.key === "End") {
+                  e.preventDefault();
+                  moveFocus(items.length - 1);
+                }
+              }}
               className={cn(
                 "w-focus-ring relative flex size-9 cursor-pointer items-center justify-center rounded-[9px] transition-colors [&_svg]:size-4",
                 active
@@ -217,11 +320,14 @@ export function ActivityRail({
               )}
             >
               {item.icon}
-              {item.badge !== undefined && Number(item.badge) > 0 && (
-                <span className="w-num absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-[15px] font-medium text-accent-fg">
-                  {item.badge}
-                </span>
-              )}
+              {item.badge !== undefined &&
+                (typeof item.badge === "number"
+                  ? item.badge > 0
+                  : String(item.badge).trim().length > 0) && (
+                  <span className="w-num absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-[15px] font-medium text-accent-fg">
+                    {item.badge}
+                  </span>
+                )}
             </button>
           );
         })}
@@ -318,6 +424,8 @@ export function WorkbenchTabs({
                   focusTab(tabs.length - 1);
                 } else if ((e.key === "Delete" || e.key === "Backspace") && onClose) {
                   e.preventDefault();
+                  const nextIdx = idx < tabs.length - 1 ? idx + 1 : idx - 1;
+                  if (nextIdx >= 0) tabRefs.current[nextIdx]?.focus();
                   onClose(tab.id);
                 } else if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();

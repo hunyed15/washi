@@ -32,6 +32,32 @@ function makeId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function dispatchSseEvents(
+  events: Array<{ event: string; data: string }>,
+  ctx: WashiChatTransportContext
+): boolean {
+  for (const ev of events) {
+    if (ev.data === "[DONE]") return true;
+    try {
+      const json = JSON.parse(ev.data) as {
+        delta?: string;
+        text?: string;
+        reasoning?: string;
+        tool?: NormalizedWashiMessage["tools"][number];
+        source?: NormalizedWashiMessage["sources"][number];
+      };
+      if (json.delta) ctx.appendText(json.delta);
+      else if (json.text) ctx.appendText(json.text);
+      if (json.reasoning) ctx.appendReasoning(json.reasoning);
+      if (json.tool) ctx.upsertTool(json.tool);
+      if (json.source) ctx.addSource(json.source);
+    } catch {
+      ctx.appendText(ev.data);
+    }
+  }
+  return false;
+}
+
 async function defaultSseTransport(
   endpoint: string,
   headers: Record<string, string> | undefined,
@@ -66,25 +92,14 @@ async function defaultSseTransport(
     buffer += decoder.decode(value, { stream: true });
     const parsed = parseSseChunk(buffer);
     buffer = parsed.rest;
-    for (const ev of parsed.events) {
-      if (ev.data === "[DONE]") return;
-      try {
-        const json = JSON.parse(ev.data) as {
-          delta?: string;
-          text?: string;
-          reasoning?: string;
-          tool?: NormalizedWashiMessage["tools"][number];
-          source?: NormalizedWashiMessage["sources"][number];
-        };
-        if (json.delta) ctx.appendText(json.delta);
-        else if (json.text) ctx.appendText(json.text);
-        if (json.reasoning) ctx.appendReasoning(json.reasoning);
-        if (json.tool) ctx.upsertTool(json.tool);
-        if (json.source) ctx.addSource(json.source);
-      } catch {
-        ctx.appendText(ev.data);
-      }
-    }
+    if (dispatchSseEvents(parsed.events, ctx)) return;
+  }
+
+  // Flush final UTF-8 bytes & trailing SSE frame without terminating \n\n
+  buffer += decoder.decode();
+  if (buffer.trim()) {
+    const finalParsed = parseSseChunk(buffer + "\n\n");
+    dispatchSseEvents(finalParsed.events, ctx);
   }
 }
 
@@ -100,12 +115,20 @@ export function useWashiChat({
   const [status, setStatus] = useState<WashiChatStatus>("ready");
   const [error, setError] = useState<Error | null>(null);
   const [queue, setQueue] = useState<QueuedPrompt[]>([]);
+  /** Stores alternative assistant branches keyed by user message ID */
+  const [branches, setBranches] = useState<Record<string, NormalizedWashiMessage[]>>({});
 
   const abortRef = useRef<AbortController | null>(null);
   const messagesRef = useRef<NormalizedWashiMessage[]>(messages);
   messagesRef.current = messages;
   const statusRef = useRef<WashiChatStatus>(status);
   statusRef.current = status;
+  const stoppedManuallyRef = useRef(false);
+  const lastFailedPromptRef = useRef<{
+    prompt: string;
+    base: NormalizedWashiMessage[];
+    reuseUserMsg?: NormalizedWashiMessage;
+  } | null>(null);
 
   useEffect(() => {
     return () => {
@@ -114,8 +137,17 @@ export function useWashiChat({
   }, []);
 
   const runPrompt = useCallback(
-    async (text: string, baseMessages: NormalizedWashiMessage[]) => {
-      const userMsg: NormalizedWashiMessage = {
+    async (
+      text: string,
+      baseMessages: NormalizedWashiMessage[],
+      reuseUserMsg?: NormalizedWashiMessage
+    ) => {
+      // Abort any overlapping active request defensively and mark streaming synchronously
+      abortRef.current?.abort();
+      stoppedManuallyRef.current = false;
+      statusRef.current = "streaming";
+
+      const userMsg: NormalizedWashiMessage = reuseUserMsg ?? {
         id: makeId("usr"),
         role: "user",
         text,
@@ -124,7 +156,7 @@ export function useWashiChat({
         sources: [],
       };
       const assistantId = makeId("ast");
-      const assistantMsg: NormalizedWashiMessage = {
+      let latestAssistant: NormalizedWashiMessage = {
         id: assistantId,
         role: "assistant",
         text: "",
@@ -133,16 +165,23 @@ export function useWashiChat({
         sources: [],
       };
 
-      const nextHistory = [...baseMessages, userMsg, assistantMsg];
+      const nextHistory = [...baseMessages, userMsg, latestAssistant];
+      messagesRef.current = nextHistory;
       setMessages(nextHistory);
       setStatus("streaming");
       setError(null);
+      lastFailedPromptRef.current = { prompt: text, base: baseMessages, reuseUserMsg };
 
       const ac = new AbortController();
       abortRef.current = ac;
 
-      const patchAssistant = (updater: (cur: NormalizedWashiMessage) => NormalizedWashiMessage) => {
-        setMessages((prev) => prev.map((m) => (m.id === assistantId ? updater(m) : m)));
+      // Update latestAssistant synchronously BEFORE setMessages so React 19 batching never leaves stale branches
+      const patchAssistant = (
+        updater: (cur: NormalizedWashiMessage) => NormalizedWashiMessage
+      ) => {
+        latestAssistant = updater(latestAssistant);
+        const snapshot = latestAssistant;
+        setMessages((prev) => prev.map((m) => (m.id === assistantId ? snapshot : m)));
       };
 
       const ctx: WashiChatTransportContext = {
@@ -175,13 +214,30 @@ export function useWashiChat({
         } else {
           ctx.appendText(`已收到指令：${text}`);
         }
+        if (ac.signal.aborted) {
+          statusRef.current = "ready";
+          setStatus("ready");
+          return;
+        }
+        lastFailedPromptRef.current = null;
+        const finalSnapshot = latestAssistant;
+        setBranches((prev) => {
+          const existing = prev[userMsg.id] ?? [];
+          const merged = existing.some((b) => b.id === finalSnapshot.id)
+            ? existing.map((b) => (b.id === finalSnapshot.id ? finalSnapshot : b))
+            : [...existing, finalSnapshot];
+          return { ...prev, [userMsg.id]: merged };
+        });
+        statusRef.current = "ready";
         setStatus("ready");
       } catch (err) {
         if (ac.signal.aborted) {
+          statusRef.current = "ready";
           setStatus("ready");
         } else {
           const e = err instanceof Error ? err : new Error(String(err));
           setError(e);
+          statusRef.current = "error";
           setStatus("error");
           onError?.(e);
         }
@@ -194,9 +250,9 @@ export function useWashiChat({
     [endpoint, headers, transport, onError]
   );
 
-  // Automatically flush queued prompts after a stream finishes
+  // Automatically flush queued prompts after a stream finishes normally (never after manual Stop)
   useEffect(() => {
-    if (status === "ready" && queue.length > 0) {
+    if (status === "ready" && !stoppedManuallyRef.current && queue.length > 0) {
       const [next, ...rest] = queue;
       setQueue(rest);
       void runPrompt(next.text, messagesRef.current);
@@ -219,7 +275,9 @@ export function useWashiChat({
   );
 
   const stop = useCallback(() => {
+    stoppedManuallyRef.current = true;
     abortRef.current?.abort();
+    statusRef.current = "ready";
     setStatus("ready");
   }, []);
 
@@ -228,16 +286,69 @@ export function useWashiChat({
     const list = messagesRef.current;
     const lastUserIdx = [...list].map((m) => m.role).lastIndexOf("user");
     if (lastUserIdx === -1) return;
-    const prompt = list[lastUserIdx].text;
+    const userMsg = list[lastUserIdx];
+    const existingAssistant = list[lastUserIdx + 1];
+    if (existingAssistant && existingAssistant.role === "assistant") {
+      setBranches((prev) => {
+        const cur = prev[userMsg.id] ?? [];
+        if (cur.some((b) => b.id === existingAssistant.id)) return prev;
+        return { ...prev, [userMsg.id]: [...cur, existingAssistant] };
+      });
+    }
     const beforeUser = list.slice(0, lastUserIdx);
-    await runPrompt(prompt, beforeUser);
+    await runPrompt(userMsg.text, beforeUser, userMsg);
   }, [runPrompt]);
 
+  const editAndResend = useCallback(
+    async (userMessageId: string, nextText: string) => {
+      if (statusRef.current === "streaming") return;
+      const trimmed = nextText.trim();
+      if (!trimmed) return;
+      const list = messagesRef.current;
+      const idx = list.findIndex((m) => m.id === userMessageId && m.role === "user");
+      if (idx === -1) return;
+      const beforeUser = list.slice(0, idx);
+      await runPrompt(trimmed, beforeUser);
+    },
+    [runPrompt]
+  );
+
+  const retryLastError = useCallback(async () => {
+    if (statusRef.current === "streaming") return;
+    const pending = lastFailedPromptRef.current;
+    if (!pending) return;
+    await runPrompt(pending.prompt, pending.base, pending.reuseUserMsg);
+  }, [runPrompt]);
+
+  const switchBranch = useCallback(
+    (userMessageId: string, oneBasedIndex: number) => {
+      const list = branches[userMessageId];
+      if (!list || oneBasedIndex < 1 || oneBasedIndex > list.length) return;
+      const chosen = list[oneBasedIndex - 1];
+      setMessages((prev) => {
+        const userIdx = prev.findIndex((m) => m.id === userMessageId);
+        if (userIdx === -1) return prev;
+        const next = [...prev];
+        if (next[userIdx + 1]?.role === "assistant") {
+          next[userIdx + 1] = chosen;
+        } else {
+          next.splice(userIdx + 1, 0, chosen);
+        }
+        return next;
+      });
+    },
+    [branches]
+  );
+
   const clear = useCallback(() => {
+    stoppedManuallyRef.current = true;
     abortRef.current?.abort();
     setMessages([]);
     setQueue([]);
+    setBranches({});
     setError(null);
+    lastFailedPromptRef.current = null;
+    statusRef.current = "ready";
     setStatus("ready");
   }, []);
 
@@ -253,9 +364,13 @@ export function useWashiChat({
     status,
     error,
     queue,
+    branches,
     send,
     stop,
     regenerate,
+    editAndResend,
+    retryLastError,
+    switchBranch,
     clear,
     removeQueued,
   };

@@ -1,7 +1,31 @@
 export { cn } from "../utils";
-export { WashiProvider, useWashi, type WashiContextValue, type WashiProviderProps } from "../components/WashiProvider";
+export {
+  WashiProvider,
+  useWashi,
+  useIsDarkMode,
+  type WashiContextValue,
+  type WashiDensity,
+  type WashiPalette,
+  type WashiProviderProps,
+  type WashiThemePreference,
+} from "../components/WashiProvider";
 export { AppShell, type AppShellProps } from "../components/AppShell";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "../components/Button";
+export { SplitButton, type SplitButtonOption, type SplitButtonProps } from "../components/SplitButton";
+export { CopyButton, InlineEdit, type CopyButtonProps, type InlineEditProps } from "../components/InteractivePrimitives";
+export { FormField, useFormField, type FormFieldContextValue, type FormFieldProps } from "../components/FormField";
+export { FacetedFilter, type FacetedFilterOption, type FacetedFilterProps } from "../components/FacetedFilter";
+export {
+  SkeletonBlock,
+  SkeletonCard,
+  SkeletonTable,
+  WashiErrorBoundary,
+  type SkeletonBlockProps,
+  type SkeletonCardProps,
+  type SkeletonTableProps,
+  type WashiErrorBoundaryFallbackProps,
+  type WashiErrorBoundaryProps,
+} from "../components/Resilience";
 export { Card, type CardElevation, type CardProps } from "../components/Card";
 export { Chip, TrendChip, type ChipProps, type ChipTone, type TrendChipProps } from "../components/Chip";
 export { Segment, type SegmentOption, type SegmentProps } from "../components/Segment";
@@ -84,5 +108,55 @@ export {
   type BottomTabItem,
 } from "../components/MobilePrimitives";
 export { CommandMenu, type CommandItem, type CommandMenuProps } from "../components/pro/CommandMenu";
+export { CommandDialog, type CommandDialogProps } from "../components/pro/CommandDialog";
 export { KanbanBoard, type KanbanBoardProps, type KanbanColumn, type KanbanTask } from "../components/pro/KanbanBoard";
 export { ScheduleCard, type ScheduleCardProps, type ScheduleEvent } from "../components/pro/ScheduleCard";
+export {
+  AnnouncementBar,
+  ImageZoom,
+  Marquee,
+  NumberTicker,
+  PackageManagerCode,
+  QRCodeCard,
+  type AnnouncementBarProps,
+  type ImageZoomProps,
+  type MarqueeProps,
+  type NumberTickerProps,
+  type PackageManagerCodeProps,
+  type PackageManagerCommand,
+  type QRCodeCardProps,
+} from "../components/CommunityData";
+
+// Official HeroUI v3 primitives (automatically bridged to @washi/tokens, zero chart/AI peers)
+export {
+  Badge,
+  ButtonGroup,
+  Description,
+  Dropdown,
+  FieldError,
+  InputGroup,
+  Kbd,
+  Label,
+  ListBox,
+  Menu,
+  Meter,
+  Modal,
+  Popover,
+  ProgressCircle,
+  Radio,
+  Separator,
+  Sheet,
+  Skeleton,
+  Slider,
+  Spinner,
+  Surface,
+  Table,
+  Tabs,
+  Tag,
+  TagGroup,
+  TextField,
+  Toast,
+  toast,
+  toastQueue,
+  Tooltip,
+} from "@heroui/react";

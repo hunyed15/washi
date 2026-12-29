@@ -1,4 +1,4 @@
-// Generates dist/theme.css, dist/element-plus.css, dist/tokens.json, dist/tokens.wxss, and dist/tokens.rn.ts from src/tokens.ts.
+// Generates dist/theme.css, dist/element-plus.css, dist/tokens.json, dist/tokens.dtcg.json, dist/tokens.wxss, and dist/tokens.rn.ts from src/tokens.ts.
 // Run: pnpm tokens  (node --experimental-strip-types)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -9,8 +9,17 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "dist");
 mkdirSync(out, { recursive: true });
 
-const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
-const { color, chart, iris, radius, font, shadow, motion, size } = tokens;
+const kebab = (s: string) =>
+  s
+    .replace(/([a-z])(\d)/g, "$1-$2")
+    .replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+const { color, optInPalettes, chart, iris, radius, font, shadow, motion, size } = tokens;
+
+function varsFromRecord(rec: Record<string, string>) {
+  return Object.entries(rec)
+    .map(([k, v]) => `    --w-${kebab(k)}: ${v};`)
+    .join("\n");
+}
 
 function themeBlock(mode: "light" | "dark") {
   const c = color[mode];
@@ -39,7 +48,7 @@ function themeBlock(mode: "light" | "dark") {
     "accent-soft": "var(--w-accent-soft)",
     "accent-soft-foreground": "var(--w-accent-soft-fg)",
     success: "var(--w-success)",
-    "success-foreground": "#FFFFFF",
+    "success-foreground": "#042F1E",
     "success-soft": "var(--w-success-soft)",
     "success-soft-foreground": "var(--w-success-fg)",
     warning: "var(--w-warning)",
@@ -144,100 +153,30 @@ ${themeBlock("dark").split("\n").map((l) => "  " + l).join("\n")}
 ${compact.split("\n").map((l) => "  " + l).join("\n")}
   }
 
-  /* Official Warm Handmade Paper Palette ([data-palette="washi"]) */
+  /* Official Warm Handmade Paper Palette ([data-palette="washi"]) — single-sourced from optInPalettes.washi */
   [data-palette="washi"] {
-    --w-canvas: #f5f2eb;
-    --w-surface: #fffdf9;
-    --w-surface-muted: #ece7dc;
-    --w-surface-hover: #e3ddd0;
-    --w-overlay: #fffdf9;
-    --w-border: rgba(30, 27, 24, 0.078);
-    --w-border-strong: rgba(30, 27, 24, 0.145);
-    --w-separator: rgba(30, 27, 24, 0.062);
-    --w-fg: #1e1b18;
-    --w-fg-secondary: #4d473f;
-    --w-fg-muted: #6e675d;
-    --w-accent: #1f4e9e;
-    --w-accent-hover: #183e80;
-    --w-accent-fg: #fffdf9;
-    --w-accent-soft: rgba(31, 78, 158, 0.088);
-    --w-accent-soft-fg: #183e80;
-    --w-success: #2a7b5f;
-    --w-success-soft: #e9f3ee;
-    --w-success-fg: #1f5f48;
-    --w-warning: #c46a20;
-    --w-warning-soft: #faf1e6;
-    --w-warning-fg: #8c4812;
-    --w-danger: #b83227;
-    --w-danger-soft: #faeae8;
-    --w-danger-fg: #8c2219;
-    --w-focus: #1f4e9e;
-    --w-bubble: #ebe5d9;
-    --w-chart-1: #6e675d;
-    --w-chart-2: #1f4e9e;
-    --w-chart-3: #2a7b5f;
-    --w-chart-4: #1e1b18;
-    --w-chart-5: #c46a20;
-    --w-shadow-paper: 0 0 0 1px rgba(30, 27, 24, 0.062), 0 1px 2px 0 rgba(30, 27, 24, 0.035);
-    --w-shadow-field: 0 0 0 1px rgba(30, 27, 24, 0.11), 0 1px 1.5px 0 rgba(30, 27, 24, 0.03);
-    --w-shadow-raised: 0 0 0 1px rgba(30, 27, 24, 0.072), 0 6px 18px -6px rgba(30, 27, 24, 0.085);
+${varsFromRecord(optInPalettes.washi.light)}
+    --success-foreground: #FFFFFF;
   }
 
   [data-theme="dark"][data-palette="washi"],
-  .dark[data-palette="washi"] {
-    --w-canvas: #141311;
-    --w-surface: #1c1a17;
-    --w-surface-muted: #24221e;
-    --w-surface-hover: #2d2a25;
-    --w-overlay: #211f1b;
-    --w-border: rgba(239, 233, 222, 0.085);
-    --w-border-strong: rgba(239, 233, 222, 0.16);
-    --w-separator: rgba(239, 233, 222, 0.068);
-    --w-fg: #efe9de;
-    --w-fg-secondary: #b8b0a3;
-    --w-fg-muted: #938b7f;
-    --w-accent: #5584d6;
-    --w-accent-hover: #6c97e0;
-    --w-accent-fg: #ffffff;
-    --w-accent-soft: rgba(85, 132, 214, 0.16);
-    --w-accent-soft-fg: #a4c3f7;
-    --w-danger: #de5d52;
-    --w-danger-soft: rgba(222, 93, 82, 0.16);
-    --w-danger-fg: #f7aba4;
-    --w-focus: #5584d6;
-    --w-bubble: #26231e;
+  .dark[data-palette="washi"],
+  [data-theme="dark"] [data-palette="washi"],
+  .dark [data-palette="washi"] {
+${varsFromRecord(optInPalettes.washi.dark)}
+    --success-foreground: #042F1E;
   }
 
-  /* Bright Gov-Blue Accent Preset ([data-palette="gov-blue"]) for Chinese Gov / SOE portals */
+  /* Bright Gov-Blue Accent Preset ([data-palette="gov-blue"]) — WCAG 2.1 AA >= 4.5:1 */
   [data-palette="gov-blue"] {
-    --w-accent: #1677ff;
-    --w-accent-hover: #0e5cd6;
-    --w-accent-fg: #ffffff;
-    --w-accent-soft: rgba(22, 119, 255, 0.085);
-    --w-accent-soft-fg: #0e5cd6;
-    --w-focus: #1677ff;
-    --accent: #1677ff;
-    --accent-hover: #0e5cd6;
-    --accent-soft: rgba(22, 119, 255, 0.085);
-    --accent-soft-foreground: #0e5cd6;
-    --focus: #1677ff;
-    --link: #1677ff;
+${varsFromRecord(optInPalettes["gov-blue"].light)}
   }
 
   [data-theme="dark"][data-palette="gov-blue"],
-  .dark[data-palette="gov-blue"] {
-    --w-accent: #3b8cff;
-    --w-accent-hover: #5ca0ff;
-    --w-accent-fg: #ffffff;
-    --w-accent-soft: rgba(59, 140, 255, 0.16);
-    --w-accent-soft-fg: #9cc4ff;
-    --w-focus: #3b8cff;
-    --accent: #3b8cff;
-    --accent-hover: #5ca0ff;
-    --accent-soft: rgba(59, 140, 255, 0.16);
-    --accent-soft-foreground: #9cc4ff;
-    --focus: #3b8cff;
-    --link: #3b8cff;
+  .dark[data-palette="gov-blue"],
+  [data-theme="dark"] [data-palette="gov-blue"],
+  .dark [data-palette="gov-blue"] {
+${varsFromRecord(optInPalettes["gov-blue"].dark)}
   }
 }
 `;
@@ -249,7 +188,7 @@ ${compact.split("\n").map((l) => "  " + l).join("\n")}
 //   import "@washi/tokens/element-plus.css";
 const elementPlusCss = `/* AUTO-GENERATED by @washi/tokens — Official Element Plus (Vue 3) Washi Design Bridge
  * Supports light / dark ([data-theme="dark"] or .dark),
- * optical (default) / washi ([data-palette="washi"]) / gov-blue ([data-palette="gov-blue"]),
+ * neutral-modern (default) / washi ([data-palette="washi"]) / gov-blue ([data-palette="gov-blue"]),
  * and compact density ([data-density="compact"]). Zero JS & zero Tailwind required. */
 
 :root,
@@ -363,6 +302,15 @@ body {
   border-radius: 12px;
   background-color: var(--w-canvas);
   box-shadow: inset 0 1px 1.5px rgba(14, 21, 37, 0.03);
+}
+
+[data-theme="dark"] .w-optical-tray,
+.dark .w-optical-tray {
+  background-color: color-mix(in srgb, var(--w-surface) 88%, var(--w-canvas));
+  box-shadow:
+    0 0 0 1px var(--w-border),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px -10px rgba(0, 0, 0, 0.5);
 }
 
 /* Washi Government & DataOps Surface Primitives */
@@ -739,9 +687,75 @@ export const getWashiNativeTheme = (mode: WashiThemeMode = "light") => ({
 });
 `;
 
+// W3C Design Tokens Community Group (DTCG 2025.10) interoperable JSON
+function buildDtcgGroup(rec: Record<string, string | number>, type: string, unit = "") {
+  const result: Record<string, { $value: string; $type: string }> = {};
+  for (const [k, v] of Object.entries(rec)) {
+    result[k] = { $value: `${v}${unit}`, $type: type };
+  }
+  return result;
+}
+
+function filterColorOnly(rec: Record<string, string>) {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(rec)) {
+    if (!k.startsWith("shadow")) out[k] = v;
+  }
+  return out;
+}
+
+const dtcg = {
+  $description: "Washi UI Design Tokens — W3C DTCG interoperable format (Figma Tokens Studio / Style Dictionary v4 / Terrazzo)",
+  color: {
+    $type: "color",
+    light: buildDtcgGroup(color.light as unknown as Record<string, string>, "color"),
+    dark: buildDtcgGroup(color.dark as unknown as Record<string, string>, "color"),
+    palettes: {
+      washi: {
+        light: buildDtcgGroup(filterColorOnly(optInPalettes.washi.light as unknown as Record<string, string>), "color"),
+        dark: buildDtcgGroup(filterColorOnly(optInPalettes.washi.dark as unknown as Record<string, string>), "color"),
+      },
+      "gov-blue": {
+        light: buildDtcgGroup(filterColorOnly(optInPalettes["gov-blue"].light as unknown as Record<string, string>), "color"),
+        dark: buildDtcgGroup(filterColorOnly(optInPalettes["gov-blue"].dark as unknown as Record<string, string>), "color"),
+      },
+    },
+  },
+  radius: buildDtcgGroup(radius as unknown as Record<string, number>, "dimension", "px"),
+  spacing: buildDtcgGroup(tokens.space as unknown as Record<string, number>, "dimension", "px"),
+  duration: buildDtcgGroup(motion.duration as unknown as Record<string, number>, "duration", "ms"),
+  fontFamily: {
+    sans: { $value: font.sans, $type: "fontFamily" },
+    mono: { $value: font.mono, $type: "fontFamily" },
+  },
+};
+
 writeFileSync(join(out, "theme.css"), css);
 writeFileSync(join(out, "element-plus.css"), elementPlusCss);
 writeFileSync(join(out, "tokens.json"), JSON.stringify(tokens, null, 2));
+writeFileSync(join(out, "tokens.dtcg.json"), JSON.stringify(dtcg, null, 2));
 writeFileSync(join(out, "tokens.wxss"), wxss);
 writeFileSync(join(out, "tokens.rn.ts"), rnTs);
-console.log("tokens → dist/theme.css, dist/element-plus.css, dist/tokens.json, dist/tokens.wxss, dist/tokens.rn.ts");
+
+// Also emit compiled ESM JS + d.ts for @washi/tokens/rn so Node/Metro/npm publish works cleanly
+const rnJs = rnTs
+  .replace(/\s+as const;/g, ";")
+  .replace(/export type WashiThemeMode = "light" \| "dark";\n/, "")
+  .replace(/\(mode: WashiThemeMode = "light"\)/, '(mode = "light")');
+const rnDts = `export declare const washiColor: typeof import("./tokens.js").color;
+export declare const washiRadius: typeof import("./tokens.js").radius;
+export declare const washiSpace: typeof import("./tokens.js").space;
+export declare const washiSize: typeof import("./tokens.js").size;
+export declare const washiShadowRN: typeof import("./tokens.js").shadowRN;
+export type WashiThemeMode = "light" | "dark";
+export declare const getWashiNativeTheme: (mode?: WashiThemeMode) => {
+  color: (typeof washiColor)[WashiThemeMode];
+  radius: typeof washiRadius;
+  space: typeof washiSpace;
+  size: typeof washiSize;
+  shadow: typeof washiShadowRN;
+};
+`;
+writeFileSync(join(out, "tokens.rn.js"), rnJs);
+writeFileSync(join(out, "tokens.rn.d.ts"), rnDts);
+console.log("tokens → dist/theme.css, dist/element-plus.css, dist/tokens.json, dist/tokens.dtcg.json, dist/tokens.wxss, dist/tokens.rn.{ts,js,d.ts}");

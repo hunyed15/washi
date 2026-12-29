@@ -1,0 +1,3 @@
+/* Tailwind CSS v4 source directive for @washi/pc desktop workbench utilities */
+@source "./";
+@source "../dist";

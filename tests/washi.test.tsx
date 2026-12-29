@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { color } from "@washi/tokens";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { color, optInPalettes } from "@washi/tokens";
 import {
+  adjustHexLightnessForContrast,
   computeQuotaPercent,
+  evaluateContrast,
   evaluatePasswordStrength,
   formatDurationTimer,
   fromAiSdkMessage,
+  generateAccessibleBrandPalette,
   generateQrMatrix,
+  getContrastRatio,
   getDatePresetRange,
   getWashiMessages,
   parseMarkdownBlocks,
@@ -22,26 +26,46 @@ import {
   BarList,
   Button,
   ComboChartCard,
+  CommandDialog,
   CommandMenu,
   ComposerPanel,
   ContextMenu,
+  CopyButton,
   DataTable,
+  FacetedFilter,
+  FormField,
+  GenerativeUIContainer,
+  GenerativeUIRenderer,
+  InlineEdit,
+  Input,
   KanbanBoard,
   KpiCard,
   LineChartCard,
   ListFilterBar,
   MultiSelect,
   Pagination,
+  PasswordInput,
+  SkeletonCard,
+  SkeletonTable,
+  SplitButton,
   StreamingMarkdown,
   TreeView,
+  WashiErrorBoundary,
   WashiProvider,
   cn,
+  createGenerativeRegistry,
+  useFormField,
+  useWashi,
   useWashiChat,
 } from "@washi/web";
-import { SplitPane, WindowTitlebar, WorkbenchTabs } from "@washi/pc";
+import { ActivityRail, SplitPane, WindowTitlebar, WorkbenchTabs, useGlobalShortcut } from "@washi/pc";
 import {
   ActionSheet as NativeActionSheet,
   BottomTabBar as NativeBottomTabBar,
+  MobileBadge,
+  MobileButton,
+  MobileCard,
+  MobileInput,
   MobileShell,
   ResultView,
   WashiAppProvider,
@@ -50,6 +74,9 @@ import {
 import {
   CapsuleNavbar,
   GridMenu,
+  MiniButton,
+  MiniCellGroup,
+  MiniPopup,
   PickupCodeCard,
   WashiMiniProvider,
   type WashiMiniPrimitives,
@@ -74,7 +101,7 @@ function contrastRatio(a: string, b: string) {
 }
 
 describe("@washi/tokens WCAG 2.1 AA contrast", () => {
-  it("meets >= 4.5:1 for light & dark muted text and primary buttons", () => {
+  it("meets >= 4.5:1 for light & dark muted text, primary buttons, and ALL opt-in palettes", () => {
     expect(contrastRatio(color.light.fgMuted, color.light.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.light.fgMuted, color.light.canvas)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.light.fgMuted, color.light.surfaceMuted)).toBeGreaterThanOrEqual(4.5);
@@ -86,6 +113,26 @@ describe("@washi/tokens WCAG 2.1 AA contrast", () => {
     expect(contrastRatio(color.dark.accentFg, color.dark.accent)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio("#FFFFFF", color.dark.danger)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.dark.accentSoftFg, color.dark.surface)).toBeGreaterThanOrEqual(4.5);
+
+    // Opt-in washi & gov-blue palettes (light + dark) must also meet WCAG AA >= 4.5:1
+    expect(contrastRatio(optInPalettes.washi.light.accentFg, optInPalettes.washi.light.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(optInPalettes.washi.light.fgMuted, optInPalettes.washi.light.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#FFFFFF", optInPalettes.washi.light.danger)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(optInPalettes.washi.dark.accentFg, optInPalettes.washi.dark.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#FFFFFF", optInPalettes.washi.dark.danger)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(optInPalettes["gov-blue"].light.accentFg, optInPalettes["gov-blue"].light.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(optInPalettes["gov-blue"].dark.accentFg, optInPalettes["gov-blue"].dark.accent)).toBeGreaterThanOrEqual(4.5);
+
+    // @washi/core WCAG contrast & accessible brand palette generator
+    expect(getContrastRatio("#111214", "#FFFFFF")).toBeGreaterThan(18);
+    expect(evaluateContrast("#888888", "#FFFFFF").aaNormal).toBe(false);
+    const fixed = adjustHexLightnessForContrast("#888888", "#FFFFFF", 4.5);
+    expect(getContrastRatio(fixed, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    const brand = generateAccessibleBrandPalette("#38BDF8", "sky");
+    expect(brand.light.buttonContrast).toBeGreaterThanOrEqual(4.5);
+    expect(brand.dark.buttonContrast).toBeGreaterThanOrEqual(4.5);
+    expect(brand.dark.linkContrast).toBeGreaterThanOrEqual(4.5);
+    expect(brand.css).toContain('[data-palette="sky"]');
   });
 });
 
@@ -364,11 +411,13 @@ describe("@washi/web production fixes & interactions", () => {
     expect(screen.getByText("Detail for ap-east-1")).toBeInTheDocument();
   });
 
-  it("StreamingMarkdown renders real KaTeX HTML for display and inline math", () => {
+  it("StreamingMarkdown lazily loads KaTeX for display and inline math without static import", async () => {
     const { container } = render(
       <StreamingMarkdown content={"Inline $E = mc^2$\n\n$$\n\\sum_{i=1}^n i\n$$"} />
     );
-    expect(container.querySelectorAll(".katex").length).toBeGreaterThanOrEqual(2);
+    await waitFor(() => {
+      expect(container.querySelectorAll(".katex").length).toBeGreaterThanOrEqual(2);
+    });
   });
 
   it("Charts family (Area/Bar/Line/Combo/BarList) & dnd-kit KanbanBoard render and interact cleanly", () => {
@@ -886,5 +935,484 @@ describe("@washi/pc, @washi/app & @washi/mini-app Route B cross-platform", () =>
     expect(screen.getByRole("alert")).toHaveTextContent("权限接口 503");
     fireEvent.click(screen.getByRole("button", { name: "重试" }));
     expect(onRetryTree).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Washi v3.0 flagship Web, AI & Cross-Platform primitives", () => {
+  it("WashiProvider manages theme & palette reactively on documentElement", () => {
+    function ThemeControl() {
+      const { resolvedTheme, palette, setTheme, setPalette } = useWashi();
+      return (
+        <div>
+          <span data-testid="state">{`${resolvedTheme}:${palette}`}</span>
+          <button type="button" onClick={() => setTheme("dark")}>
+            Dark
+          </button>
+          <button type="button" onClick={() => setPalette("gov-blue")}>
+            Gov
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <WashiProvider theme="light" palette="default">
+        <ThemeControl />
+      </WashiProvider>
+    );
+    expect(screen.getByTestId("state")).toHaveTextContent("light:default");
+    fireEvent.click(screen.getByText("Dark"));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    fireEvent.click(screen.getByText("Gov"));
+    expect(document.documentElement.dataset.palette).toBe("gov-blue");
+    // Reset documentElement attributes cleanly after test
+    document.documentElement.dataset.theme = "light";
+    document.documentElement.classList.remove("dark");
+    delete document.documentElement.dataset.palette;
+  });
+
+  it("CommandDialog opens via Ctrl+K shortcut, selects item, and closes cleanly", () => {
+    const onRun = vi.fn();
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <CommandDialog
+        open={false}
+        onOpenChange={onOpenChange}
+        items={[{ id: "deploy", group: "Ops", label: "Deploy Release", onSelect: onRun }]}
+      />
+    );
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+
+    rerender(
+      <CommandDialog
+        open
+        onOpenChange={onOpenChange}
+        items={[{ id: "deploy", group: "Ops", label: "Deploy Release", onSelect: onRun }]}
+      />
+    );
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Deploy Release"));
+    expect(onRun).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("FormField, CopyButton, InlineEdit, SplitButton, FacetedFilter, and Skeleton presets interact cleanly", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    const onPrimary = vi.fn();
+    const onDraft = vi.fn();
+    const onFilter = vi.fn();
+
+    function BoundInput() {
+      const ctx = useFormField();
+      return <input id={ctx?.id} aria-describedby={ctx?.describedBy} aria-invalid={ctx?.invalid} />;
+    }
+
+    render(
+      <WashiProvider locale="en-US">
+        <FormField label="Service Name" required description="Unique slug" error="Required field">
+          <BoundInput />
+        </FormField>
+        <CopyButton value="washi_key_123" showLabel />
+        <InlineEdit value="Initial Title" onSave={onSave} />
+        <SplitButton
+          label="Publish"
+          onPrimaryClick={onPrimary}
+          options={[{ id: "draft", label: "Save as draft", onSelect: onDraft }]}
+        />
+        <FacetedFilter
+          title="Status"
+          selected={["open"]}
+          onChange={onFilter}
+          options={[
+            { value: "open", label: "Open", count: 12 },
+            { value: "closed", label: "Closed", count: 4 },
+          ]}
+        />
+        <SkeletonCard lines={2} />
+        <SkeletonTable rows={2} columns={2} />
+      </WashiProvider>
+    );
+
+    // FormField semantic association & alert
+    expect(screen.getByLabelText(/Service Name/)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("alert")).toHaveTextContent("Required field");
+
+    // InlineEdit click -> type -> Enter commits async save
+    fireEvent.click(screen.getByRole("button", { name: /Edit: Initial Title/ }));
+    const editBox = screen.getByDisplayValue("Initial Title");
+    fireEvent.change(editBox, { target: { value: "Updated Title" } });
+    fireEvent.keyDown(editBox, { key: "Enter" });
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith("Updated Title"));
+
+    // SplitButton primary click + dropdown menu option
+    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+    expect(onPrimary).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Save as draft" }));
+    expect(onDraft).toHaveBeenCalledTimes(1);
+
+    // FacetedFilter toggle & clear
+    fireEvent.click(screen.getByRole("button", { name: /Status/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Closed/ }));
+    expect(onFilter).toHaveBeenCalledWith(["open", "closed"]);
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(onFilter).toHaveBeenLastCalledWith([]);
+  });
+
+  it("WashiErrorBoundary & createGenerativeRegistry isolate widget crashes with graceful recovery", () => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      let shouldThrow = true;
+      function FragileWidget() {
+        if (shouldThrow) throw new Error("Boom payload");
+        return <div>Recovered cleanly</div>;
+      }
+
+      const registry = createGenerativeRegistry({
+        metric: {
+          title: "Live Metric",
+          validate: (d): d is { value: number } =>
+            typeof d === "object" && d !== null && typeof (d as { value?: unknown }).value === "number",
+          render: (d) => <span>Metric={d.value}</span>,
+        },
+        broken: {
+          render: () => <FragileWidget />,
+        },
+      });
+
+      render(
+        <WashiProvider locale="en-US">
+          <WashiErrorBoundary>
+            <FragileWidget />
+          </WashiErrorBoundary>
+          <GenerativeUIRenderer registry={registry} schemaType="metric" data={{ value: 42 }} />
+          <GenerativeUIRenderer registry={registry} schemaType="metric" data={{ bad: true }} />
+          <GenerativeUIRenderer registry={registry} schemaType="broken" data={{}} />
+        </WashiProvider>
+      );
+
+      expect(screen.getByText("Metric=42")).toBeInTheDocument();
+      expect(screen.getByText(/Failed to load data · metric/)).toBeInTheDocument();
+      expect(screen.getByText(/broken: Boom payload/)).toBeInTheDocument();
+
+      shouldThrow = false;
+      fireEvent.click(screen.getAllByRole("button", { name: "Retry" })[0]);
+      expect(screen.getByText("Recovered cleanly")).toBeInTheDocument();
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  it("useWashiChat supports branches, switchBranch, editAndResend, and retryLastError", async () => {
+    let callNum = 0;
+    const { result } = renderHook(() =>
+      useWashiChat({
+        transport: async ({ prompt, appendText }) => {
+          callNum++;
+          if (prompt === "fail-once" && callNum === 1) {
+            throw new Error("Temporary 503");
+          }
+          appendText(`v${callNum}:${prompt}`);
+        },
+      })
+    );
+
+    await act(async () => {
+      await result.current.send("fail-once");
+    });
+    expect(result.current.status).toBe("error");
+
+    await act(async () => {
+      await result.current.retryLastError();
+    });
+    expect(result.current.status).toBe("ready");
+    expect(result.current.messages[1].text).toBe("v2:fail-once");
+
+    await act(async () => {
+      await result.current.regenerate();
+    });
+    const userId = result.current.messages[0].id;
+    expect(result.current.branches[userId].length).toBeGreaterThanOrEqual(2);
+    expect(result.current.messages[1].text).toBe("v3:fail-once");
+
+    act(() => {
+      result.current.switchBranch(userId, 1);
+    });
+    expect(result.current.messages[1].text).toBe("v2:fail-once");
+
+    await act(async () => {
+      await result.current.editAndResend(userId, "edited-prompt");
+    });
+    expect(result.current.messages[0].text).toBe("edited-prompt");
+    expect(result.current.messages[1].text).toBe("v4:edited-prompt");
+  });
+
+  it("@washi/pc useGlobalShortcut & ActivityRail keyboard nav, @washi/app MobileButton/Input, and @washi/mini-app MiniButton/Popup work cleanly", () => {
+    const onShortcut = vi.fn();
+    const onRailChange = vi.fn();
+    function ShortcutHost() {
+      useGlobalShortcut("Mod+K", onShortcut);
+      return <input aria-label="TextBox" />;
+    }
+    render(
+      <>
+        <ShortcutHost />
+        <ActivityRail
+          activeId="files"
+          onChange={onRailChange}
+          items={[
+            { id: "files", label: "Files", icon: <span>F</span> },
+            { id: "search", label: "Search", icon: <span>S</span> },
+          ]}
+        />
+      </>
+    );
+    // Ignores shortcut while typing inside input
+    fireEvent.keyDown(screen.getByLabelText("TextBox"), { key: "k", ctrlKey: true });
+    expect(onShortcut).not.toHaveBeenCalled();
+    // Fires shortcut on window
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(onShortcut).toHaveBeenCalledTimes(1);
+
+    const filesBtn = screen.getByRole("button", { name: "Files" });
+    fireEvent.keyDown(filesBtn, { key: "ArrowDown" });
+    expect(onRailChange).toHaveBeenCalledWith("search");
+
+    // @washi/app new native primitives hygiene
+    const rnViewStyles: Array<Record<string, unknown>> = [];
+    const rnTextStyles: Array<Record<string, unknown>> = [];
+    const onRnChange = vi.fn();
+    const rnPrims: WashiAppPrimitives = {
+      View: ({ children, style }) => {
+        if (style) rnViewStyles.push(style as Record<string, unknown>);
+        return <rn-view>{children}</rn-view> as any;
+      },
+      Text: ({ children, style }) => {
+        if (style) rnTextStyles.push(style as Record<string, unknown>);
+        return <rn-text>{children}</rn-text> as any;
+      },
+      Pressable: ({ children, onPress }) => (
+        <rn-pressable onClick={onPress}>{children}</rn-pressable>
+      ) as any,
+      ScrollView: ({ children }) => <rn-scroll>{children}</rn-scroll> as any,
+      TextInput: ({ value, onChangeText, accessibilityLabel }) => (
+        <rn-input
+          aria-label={accessibilityLabel}
+          value={value}
+          onInput={(e: any) => onChangeText?.(e.target.value)}
+        />
+      ) as any,
+    };
+    const { container: rnContainer } = render(
+      <WashiAppProvider primitives={rnPrims} theme="dark" locale="en-US">
+        <MobileCard title="Account" rightSlot={<MobileBadge label="Pro" tone="accent" />}>
+          <MobileInput label="Email" value="a@b.com" onChangeText={onRnChange} />
+          <MobileButton label="Save Changes" fullWidth />
+        </MobileCard>
+      </WashiAppProvider>
+    );
+    expect(rnContainer.querySelector("div")).toBeNull();
+    for (const s of rnViewStyles) {
+      expect(s.boxShadow).toBeUndefined();
+      expect(s.color).toBeUndefined();
+    }
+    for (const s of rnTextStyles) {
+      if (s.fontWeight !== undefined) expect(typeof s.fontWeight).toBe("string");
+    }
+
+    // @washi/mini-app new native primitives hygiene
+    const taroStyles: Array<Record<string, unknown>> = [];
+    const taroPrims: WashiMiniPrimitives = {
+      View: ({ children, style, onClick }) => {
+        if (style) taroStyles.push(style as Record<string, unknown>);
+        return <taro-view onClick={onClick}>{children}</taro-view> as any;
+      },
+      Text: ({ children }) => <taro-text>{children}</taro-text> as any,
+      Button: ({ children, onClick }) => <taro-button onClick={onClick}>{children}</taro-button> as any,
+      ScrollView: ({ children }) => <taro-scroll>{children}</taro-scroll> as any,
+    };
+    const { container: miniContainer } = render(
+      <WashiMiniProvider primitives={taroPrims} theme="light">
+        <MiniCellGroup title="设置" items={[{ id: "c1", label: "通知", value: "已开启", onPress: () => {} }]} />
+        <MiniButton label="立即确认" block />
+        <MiniPopup open onClose={() => {}} title="选择规格">
+          <taro-text>标准版</taro-text>
+        </MiniPopup>
+      </WashiMiniProvider>
+    );
+    expect(miniContainer.querySelector("div")).toBeNull();
+    for (const s of taroStyles) {
+      if (s.flexDirection === "row") expect(s.display).toBe("flex");
+    }
+  });
+
+  it("Round 6 convergence regression: WCAG dark hovers, core security/parsers, ErrorBoundary sync throw, FormField auto-wiring, currency math, and RN native crash guards", async () => {
+    // 1. WCAG AA >= 4.5:1 on all dark accentHover + brand palette dark hover + dark success-fg
+    expect(contrastRatio(color.dark.accentFg, color.dark.accentHover)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(optInPalettes.washi.dark.accentFg, optInPalettes.washi.dark.accentHover)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(optInPalettes["gov-blue"].dark.accentFg, optInPalettes["gov-blue"].dark.accentHover)).toBeGreaterThanOrEqual(4.5);
+    expect(optInPalettes.washi.dark.success).toBe("#20C990");
+    expect(contrastRatio("#042F1E", color.light.success)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#042F1E", color.dark.success)).toBeGreaterThanOrEqual(4.5);
+
+    const cyanBrand = generateAccessibleBrandPalette("#0EA5E9");
+    expect(getContrastRatio(cyanBrand.light.accentFg, cyanBrand.light.accentHover)).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio(cyanBrand.dark.accentFg, cyanBrand.dark.accentHover)).toBeGreaterThanOrEqual(4.5);
+
+    // 2. Core security & parsers: protocol-relative href rejection, short password cap, markdown edge cases, AI SDK v4 + circular args
+    expect(sanitizeHref("//evil.com/phish")).toBeNull();
+    expect(sanitizeHref("\\\\evil.com\\phish")).toBeNull();
+    expect(sanitizeHref("/docs/guide")).toBe("/docs/guide");
+    expect(evaluatePasswordStrength("Ab1!").score).toBeLessThanOrEqual(1);
+    expect(evaluatePasswordStrength("Ab1!").tone).toBe("danger");
+
+    const fencedBlocks = parseMarkdownBlocks("````md\n```ts\nconst x = 1;\n```\n````\nIntro line\n| A | B |\n| - | - |\n| 1 | 2 |\n>\n> quoted");
+    expect(fencedBlocks.some((b) => b.type === "code" && (b.text ?? "").includes("```ts"))).toBe(true);
+    expect(fencedBlocks.some((b) => b.type === "table")).toBe(true);
+    expect(fencedBlocks.some((b) => b.type === "quote")).toBe(true);
+
+    const circular: Record<string, unknown> = { count: 1n };
+    circular.self = circular;
+    const v4Msg = fromAiSdkMessage({
+      id: "v4-1",
+      role: "assistant",
+      parts: [
+        { type: "tool-invocation", toolInvocation: { toolCallId: "tc1", toolName: "query", state: "result", args: circular, result: { ok: true } } },
+        { type: "source-url", sourceId: "s1", url: "//evil.com/bad", title: "Bad" },
+      ],
+    });
+    expect(v4Msg.tools[0].name).toBe("query");
+    expect(v4Msg.tools[0].status).toBe("success");
+    expect(v4Msg.sources).toHaveLength(0);
+
+    // 3. GenerativeUIContainer catches synchronous renderReady throw & handles circular/BigInt data
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <WashiProvider locale="en-US">
+          <GenerativeUIContainer
+            schemaType="sync-crash"
+            status="ready"
+            data={circular}
+            renderReady={() => {
+              throw new Error("sync boom");
+            }}
+          />
+          <GenerativeUIContainer schemaType="big-fallback" status="ready" data={circular} />
+        </WashiProvider>
+      );
+      expect(screen.getByText(/sync-crash: sync boom/)).toBeInTheDocument();
+      expect(screen.getAllByText(/\[Circular\]/).length).toBe(2);
+    } finally {
+      errSpy.mockRestore();
+    }
+
+    // 4. FormField auto-wires aria-invalid & aria-describedby into Washi Input + StreamingMarkdown currency safety
+    render(
+      <WashiProvider locale="en-US">
+        <FormField label="Billing Email" error="Invalid address">
+          <Input placeholder="ops@example.com" />
+        </FormField>
+        <StreamingMarkdown content="Price rose from $10 to $20 today and total is $$$$." />
+      </WashiProvider>
+    );
+    const billingInput = screen.getByPlaceholderText("ops@example.com");
+    expect(billingInput).toHaveAttribute("aria-invalid", "true");
+    expect(billingInput).toHaveAttribute("aria-describedby");
+    expect(screen.getByText(/Price rose from \$10 to \$20 today/)).toBeInTheDocument();
+    expect(document.querySelector(".katex")).toBeNull();
+
+    // 5. useWashiChat: stop() must NOT auto-flush queued prompts, and branches preserve streamed text
+    let releaseStream!: () => void;
+    const { result: chatResult } = renderHook(() =>
+      useWashiChat({
+        transport: async ({ prompt, appendText, signal }) => {
+          appendText(`chunk:${prompt}`);
+          if (prompt === "hold") {
+            await new Promise<void>((resolve) => {
+              releaseStream = resolve;
+              signal.addEventListener("abort", () => resolve(), { once: true });
+            });
+          }
+        },
+      })
+    );
+    let sendPromise!: Promise<void>;
+    act(() => {
+      sendPromise = chatResult.current.send("hold");
+    });
+    await act(async () => {
+      await chatResult.current.send("queued-should-stay");
+      chatResult.current.stop();
+      await sendPromise;
+    });
+    expect(chatResult.current.queue.map((q) => q.text)).toEqual(["queued-should-stay"]);
+    if (releaseStream) releaseStream();
+
+    // 6. @washi/app native mode omitting TextInput must NEVER render DOM <input>, and ActionSheet must NOT pass web role="dialog"
+    let capturedSheetRole: string | undefined = "sentinel";
+    const rnNoInputPrims: WashiAppPrimitives = {
+      View: ({ children, accessibilityRole }) => {
+        if (accessibilityRole === undefined) capturedSheetRole = undefined;
+        return <rn-view>{children}</rn-view> as any;
+      },
+      Text: ({ children }) => <rn-text>{children}</rn-text> as any,
+      Pressable: ({ children, onPress }) => <rn-pressable onClick={onPress}>{children}</rn-pressable> as any,
+      ScrollView: ({ children }) => <rn-scroll>{children}</rn-scroll> as any,
+    };
+    const { container: rnNoInput } = render(
+      <WashiAppProvider primitives={rnNoInputPrims} theme="light">
+        <MobileInput label="Fallback Field" value="hello" />
+        <NativeActionSheet open onClose={() => {}} title="Sheet" items={[{ id: "a", label: "Run" }]} />
+      </WashiAppProvider>
+    );
+    expect(rnNoInput.querySelector("input")).toBeNull();
+    expect(capturedSheetRole).toBeUndefined();
+
+    // 7. @washi/mini-app GridMenu & MiniCellGroup hide badge={0} & theme="auto" works cleanly
+    const { container: miniZero } = render(
+      <WashiMiniProvider theme="auto">
+        <GridMenu items={[{ id: "z1", label: "ZeroItem", icon: <span>Z</span>, badge: 0 }]} />
+        <MiniCellGroup items={[{ id: "mc1", label: "ZeroCell", badge: 0 }]} />
+      </WashiMiniProvider>
+    );
+    expect(miniZero.textContent).not.toContain("0");
+
+    // 8. Round 7 regressions: sanitizeHref /\ & control chars, washi light success-fg contrast,
+    //    WashiProvider storageKey density/dark preservation, PasswordInput aria-describedby,
+    //    and StreamingMarkdown digit-leading math vs currency ranges
+    expect(sanitizeHref("/\\evil.com")).toBeNull();
+    expect(sanitizeHref("https://ok.com\u0000bad")).toBeNull();
+    expect(sanitizeHref("/ok\r\nbad")).toBeNull();
+    expect(contrastRatio("#FFFFFF", optInPalettes.washi.light.success)).toBeGreaterThanOrEqual(4.5);
+
+    localStorage.setItem("washi-r7-density", "compact");
+    document.documentElement.dataset.theme = "dark";
+    document.documentElement.classList.add("dark");
+    const { container: provContainer } = render(
+      <WashiProvider storageKey="washi-r7">
+        <PasswordInput label="Vault Key" description="Use at least 8 characters" />
+      </WashiProvider>
+    );
+    expect(provContainer.querySelector('[data-density="compact"]')).toBeTruthy();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    const pwdInput = screen.getByLabelText("Vault Key");
+    const pwdDescId = pwdInput.getAttribute("aria-describedby");
+    expect(pwdDescId).toBeTruthy();
+    expect(document.getElementById(pwdDescId!)).toHaveTextContent("Use at least 8 characters");
+    localStorage.removeItem("washi-r7-density");
+    document.documentElement.dataset.theme = "light";
+    document.documentElement.classList.remove("dark");
+
+    const { container: mathContainer } = render(
+      <WashiProvider locale="en-US">
+        <StreamingMarkdown content="Math $1 + 1 = 2$ and $0 < x < 1$ vs range $10-$20 and ($10) and ($20)." />
+      </WashiProvider>
+    );
+    await waitFor(() => expect(mathContainer.querySelectorAll(".katex").length).toBe(2));
+    expect(mathContainer.textContent).toContain("$10-$20");
+    expect(mathContainer.textContent).toContain("($10) and ($20)");
   });
 });

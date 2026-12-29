@@ -270,7 +270,10 @@ export function GridMenu({ items, columns = 4 }: GridMenuProps) {
             {item.icon}
           </View>
           <Text style={{ fontSize: 11.5, fontWeight: "500", color: colors.fg }}>{item.label}</Text>
-          {item.badge !== undefined && (
+          {item.badge !== undefined &&
+            (typeof item.badge === "number"
+              ? item.badge > 0
+              : String(item.badge).trim().length > 0) && (
             <View
               className="washi-mini-badge"
               style={{
@@ -328,6 +331,7 @@ export function PickupCodeCard({
         borderWidth: 1,
         borderStyle: "solid",
         borderColor: colors.border,
+        padding: 0,
       }}
     >
       <View
@@ -588,6 +592,7 @@ export function CascaderPicker({
 
   return (
     <View
+      className="washi-mini-card"
       style={{
         overflow: "hidden",
         borderRadius: radius.lg,
@@ -787,6 +792,260 @@ export function MiniTabBar({ items, activeId, onChange }: MiniTabBarProps) {
           </Button>
         );
       })}
+    </View>
+  );
+}
+
+/* ---------- MiniButton (Taro / WeChat WXSS Safe Primary Button) ---------- */
+export interface MiniButtonControlProps {
+  label: string;
+  onClick?: () => void;
+  variant?: "primary" | "secondary" | "ghost" | "danger";
+  size?: "sm" | "md" | "lg";
+  loading?: boolean;
+  disabled?: boolean;
+  block?: boolean;
+}
+
+export function MiniButton({
+  label,
+  onClick,
+  variant = "primary",
+  size = "md",
+  loading = false,
+  disabled = false,
+  block = false,
+}: MiniButtonControlProps) {
+  const { primitives, colors, radius, messages } = useWashiMini();
+  const { Button, Text } = primitives;
+  const isDisabled = disabled || loading;
+
+  const height = size === "sm" ? 32 : size === "lg" ? 44 : 38;
+  const palette = {
+    primary: { bg: colors.accent, fg: colors.accentFg, border: colors.accent },
+    secondary: { bg: colors.surface, fg: colors.fg, border: colors.border },
+    ghost: { bg: "transparent", fg: colors.fgSecondary, border: "transparent" },
+    danger: { bg: colors.danger, fg: colors.accentFg, border: colors.danger },
+  }[variant];
+
+  return (
+    <Button
+      className={variant === "primary" ? "washi-mini-btn" : "washi-mini-btn-reset"}
+      disabled={isDisabled}
+      aria-label={label}
+      onClick={onClick}
+      style={{
+        display: block ? "flex" : "inline-flex",
+        width: block ? "100%" : undefined,
+        height,
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: radius.sm,
+        borderWidth: variant === "secondary" ? 1 : 0,
+        borderStyle: "solid",
+        borderColor: palette.border,
+        backgroundColor: palette.bg,
+        paddingLeft: 16,
+        paddingRight: 16,
+        opacity: isDisabled ? 0.55 : 1,
+      }}
+    >
+      <Text style={{ fontSize: size === "sm" ? 12.5 : 13.5, fontWeight: "500", color: palette.fg }}>
+        {loading ? messages.loading : label}
+      </Text>
+    </Button>
+  );
+}
+
+/* ---------- MiniCellGroup (WeChat Native Grouped Settings Card) ---------- */
+export interface MiniCellItem {
+  id: string;
+  label: string;
+  description?: string;
+  value?: string;
+  badge?: string | number;
+  onPress?: () => void;
+}
+
+export interface MiniCellGroupProps {
+  title?: string;
+  items: MiniCellItem[];
+}
+
+export function MiniCellGroup({ title, items }: MiniCellGroupProps) {
+  const { primitives, colors, radius } = useWashiMini();
+  const { View, Text, Button } = primitives;
+
+  return (
+    <View className="washi-mini-cell-group" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      {title && (
+        <Text style={{ paddingLeft: 4, fontSize: 11.5, fontWeight: "500", color: colors.fgMuted }}>
+          {title}
+        </Text>
+      )}
+      <View
+        className="washi-mini-card"
+        style={{
+          overflow: "hidden",
+          borderRadius: radius.xl,
+          backgroundColor: colors.surface,
+          borderWidth: 1,
+          borderStyle: "solid",
+          borderColor: colors.border,
+          padding: 0,
+        }}
+      >
+        {items.map((item, idx) => {
+          const inner = (
+            <View
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                width: "100%",
+                paddingLeft: 14,
+                paddingRight: 14,
+                paddingTop: 11,
+                paddingBottom: 11,
+                borderTopWidth: idx > 0 ? 1 : 0,
+                borderTopStyle: "solid",
+                borderTopColor: colors.separator,
+              }}
+            >
+              <View style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 13.5, fontWeight: "500", color: colors.fg }}>
+                  {item.label}
+                </Text>
+                {item.description && (
+                  <Text style={{ fontSize: 11.5, color: colors.fgMuted }}>{item.description}</Text>
+                )}
+              </View>
+              <View style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6 }}>
+                {item.value && (
+                  <Text style={{ fontSize: 12.5, color: colors.fgSecondary }}>{item.value}</Text>
+                )}
+                {item.badge !== undefined &&
+                  (typeof item.badge === "number"
+                    ? item.badge > 0
+                    : String(item.badge).trim().length > 0) && (
+                  <View
+                    className="washi-mini-badge"
+                    style={{
+                      display: "flex",
+                      minWidth: 16,
+                      height: 16,
+                      borderRadius: radius.full,
+                      backgroundColor: colors.danger,
+                      paddingLeft: 5,
+                      paddingRight: 5,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Text style={{ fontSize: 11, fontWeight: "600", color: colors.accentFg }}>
+                      {item.badge}
+                    </Text>
+                  </View>
+                )}
+                {item.onPress && (
+                  <Text style={{ fontSize: 14, color: colors.fgMuted }}>›</Text>
+                )}
+              </View>
+            </View>
+          );
+
+          return item.onPress ? (
+            <Button key={item.id} onClick={item.onPress} style={{ display: "flex", width: "100%" }}>
+              {inner}
+            </Button>
+          ) : (
+            <View key={item.id}>{inner}</View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/* ---------- MiniPopup (Bottom Drawer with Safe-Area Inset) ---------- */
+export interface MiniPopupProps {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  children: ReactNode;
+}
+
+export function MiniPopup({ open, onClose, title, children }: MiniPopupProps) {
+  const { primitives, colors, radius, messages } = useWashiMini();
+  const { View, Text, Button } = primitives;
+  if (!open) return null;
+
+  return (
+    <View
+      className="washi-mini-popup"
+      style={{
+        display: "flex",
+        position: "fixed",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        zIndex: 50,
+        flexDirection: "column",
+        justifyContent: "flex-end",
+        backgroundColor: colors.scrim,
+      }}
+    >
+      <View onClick={onClose} style={{ flex: 1, width: "100%" }} />
+      <View
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          width: "100%",
+          borderTopLeftRadius: radius["2xl"],
+          borderTopRightRadius: radius["2xl"],
+          backgroundColor: colors.surface,
+          overflow: "hidden",
+          paddingBottom: "env(safe-area-inset-bottom, 12px)",
+        }}
+      >
+        <View
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottomWidth: 1,
+            borderBottomStyle: "solid",
+            borderBottomColor: colors.separator,
+            paddingLeft: 16,
+            paddingRight: 12,
+            paddingTop: 12,
+            paddingBottom: 12,
+          }}
+        >
+          <Text style={{ fontSize: 14.5, fontWeight: "600", color: colors.fg }}>
+            {title ?? ""}
+          </Text>
+          <Button
+            aria-label={messages.close}
+            onClick={onClose}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 28,
+              height: 28,
+              borderRadius: radius.full,
+            }}
+          >
+            <Text style={{ fontSize: 16, color: colors.fgMuted }}>×</Text>
+          </Button>
+        </View>
+        <View style={{ padding: 16 }}>{children}</View>
+      </View>
     </View>
   );
 }

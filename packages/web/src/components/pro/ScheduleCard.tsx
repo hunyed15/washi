@@ -26,7 +26,7 @@ const stripColor: Record<ScheduleEvent["tone"], string> = {
   teal: "bg-[var(--w-chart-5)]",
   ink: "bg-fg",
   stone: "bg-fg-muted/60",
-  success: "bg-[var(--w-chart-5)]",
+  success: "bg-success",
   warning: "bg-warning",
   danger: "bg-danger/75",
 };

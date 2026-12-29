@@ -2,8 +2,12 @@ export { cn } from "./utils";
 export {
   WashiProvider,
   useWashi,
+  useIsDarkMode,
   type WashiContextValue,
+  type WashiDensity,
+  type WashiPalette,
   type WashiProviderProps,
+  type WashiThemePreference,
 } from "./components/WashiProvider";
 export { FloatingPortal, type FloatingPortalProps } from "./components/FloatingPortal";
 export {
@@ -25,6 +29,21 @@ export {
 // Core Washi surfaces, layout, navigation, controls, forms & feedback (built on @heroui/react v3)
 export { AppShell, type AppShellProps } from "./components/AppShell";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./components/Button";
+export { SplitButton, type SplitButtonOption, type SplitButtonProps } from "./components/SplitButton";
+export { CopyButton, InlineEdit, type CopyButtonProps, type InlineEditProps } from "./components/InteractivePrimitives";
+export { FormField, useFormField, type FormFieldContextValue, type FormFieldProps } from "./components/FormField";
+export { FacetedFilter, type FacetedFilterOption, type FacetedFilterProps } from "./components/FacetedFilter";
+export {
+  SkeletonBlock,
+  SkeletonCard,
+  SkeletonTable,
+  WashiErrorBoundary,
+  type SkeletonBlockProps,
+  type SkeletonCardProps,
+  type SkeletonTableProps,
+  type WashiErrorBoundaryFallbackProps,
+  type WashiErrorBoundaryProps,
+} from "./components/Resilience";
 export { Card, type CardElevation, type CardProps } from "./components/Card";
 export { Chip, TrendChip, type ChipProps, type ChipTone, type TrendChipProps } from "./components/Chip";
 export { Segment, type SegmentOption, type SegmentProps } from "./components/Segment";
@@ -110,7 +129,6 @@ export {
 export {
   AnnouncementBar,
   CategoryBar,
-  DonutChartCard,
   ImageZoom,
   Marquee,
   NumberTicker,
@@ -120,8 +138,6 @@ export {
   type AnnouncementBarProps,
   type CategoryBarProps,
   type CategorySegment,
-  type DonutChartCardProps,
-  type DonutSlice,
   type ImageZoomProps,
   type MarqueeProps,
   type NumberTickerProps,
@@ -131,10 +147,16 @@ export {
   type TrackerProps,
   type TrackerSlot,
 } from "./components/CommunityData";
+export {
+  DonutChartCard,
+  type DonutChartCardProps,
+  type DonutSlice,
+} from "./components/DonutChartCard";
 
 // Data & Pro showcase widgets
 export { KpiCard, type KpiCardProps } from "./components/KpiCard";
 export { CommandMenu, type CommandItem, type CommandMenuProps } from "./components/pro/CommandMenu";
+export { CommandDialog, type CommandDialogProps } from "./components/pro/CommandDialog";
 export { KanbanBoard, type KanbanBoardProps, type KanbanColumn, type KanbanTask } from "./components/pro/KanbanBoard";
 export { ScheduleCard, type ScheduleCardProps, type ScheduleEvent } from "./components/pro/ScheduleCard";
 export { ActivityRings, type ActivityRingsProps, type RingMetric } from "./components/pro/ActivityRings";
@@ -160,7 +182,15 @@ export {
   type QuestionnaireItem,
   type QuestionnaireOption,
 } from "./components/agent/QuestionnaireCard";
-export { GenerativeUIContainer, type GenerativeUIContainerProps } from "./components/agent/GenerativeUIContainer";
+export {
+  GenerativeUIContainer,
+  GenerativeUIRenderer,
+  createGenerativeRegistry,
+  type GenerativeUIContainerProps,
+  type GenerativeUIRegistryMap,
+  type GenerativeUIRendererProps,
+  type GenerativeWidgetSpec,
+} from "./components/agent/GenerativeUIContainer";
 export { VoiceInputBar, type VoiceInputBarProps } from "./components/agent/VoiceInputBar";
 export { TokenQuotaMeter, type TokenQuotaMeterProps, type TokenSegment } from "./components/agent/TokenQuotaMeter";
 export {

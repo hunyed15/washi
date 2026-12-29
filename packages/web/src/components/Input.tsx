@@ -10,6 +10,7 @@ import {
   TextField,
 } from "@heroui/react";
 import { cn } from "../utils";
+import { useFormField } from "./FormField";
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   ref?: Ref<HTMLInputElement>;
@@ -54,12 +55,17 @@ export function Input({
   wrapperClassName,
   ...props
 }: InputProps) {
+  const fieldCtx = useFormField();
   const heroVariant: "primary" | "secondary" =
     variant === "secondary" || variant === "filled" ? "secondary" : "primary";
 
   const hasGroup = Boolean(startContent || endContent);
   const pillCls = shape === "pill" && "rounded-full";
   const frameCls = shape === "rounded" && "rounded-[8px]";
+  const resolvedInvalid = Boolean(error) || Boolean(fieldCtx?.invalid);
+  const resolvedRequired = required ?? fieldCtx?.required;
+  const inputId = props.id ?? (!label ? fieldCtx?.id : undefined);
+  const inputDescribedBy = props["aria-describedby"] ?? (!label ? fieldCtx?.describedBy : undefined);
 
   return (
     <TextField
@@ -67,14 +73,15 @@ export function Input({
       fullWidth
       isDisabled={disabled}
       isReadOnly={readOnly}
-      isRequired={required}
-      isInvalid={Boolean(error)}
+      isRequired={resolvedRequired}
+      isInvalid={resolvedInvalid}
       value={value !== undefined ? String(value) : undefined}
       defaultValue={defaultValue !== undefined ? String(defaultValue) : undefined}
       onChange={onValueChange}
       name={name}
       autoFocus={autoFocus}
-      aria-label={!label ? props["aria-label"] ?? props.placeholder ?? "输入" : undefined}
+      aria-label={!label && !fieldCtx ? props["aria-label"] ?? props.placeholder ?? "输入" : undefined}
+      aria-labelledby={!label && fieldCtx ? fieldCtx.labelId : undefined}
       className={cn("flex flex-col gap-1.5", wrapperClassName)}
     >
       {label && <Label className="text-[13px] font-medium text-fg">{label}</Label>}
@@ -93,6 +100,8 @@ export function Input({
           <InputGroup.Input
             ref={ref}
             {...props}
+            id={inputId}
+            aria-describedby={inputDescribedBy}
             onChange={onChange}
             className={cn(
               "py-1",
@@ -111,6 +120,8 @@ export function Input({
         <HeroInput
           ref={ref}
           {...props}
+          id={inputId}
+          aria-describedby={inputDescribedBy}
           onChange={onChange}
           variant={heroVariant}
           fullWidth

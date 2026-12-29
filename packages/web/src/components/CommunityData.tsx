@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, MagnifierPlus, QrCode, Terminal, Xmark } from "@gravity-ui/icons";
 import { generateQrMatrix, type WashiTone } from "@washi/core";
-import { Cell, Pie, PieChart, Tooltip as RechartsTooltip } from "recharts";
 import { cn } from "../utils";
-import { Chip, TrendChip } from "./Chip";
+import { Chip } from "./Chip";
+import {
+  isTopOverlay,
+  lockBodyScroll,
+  pushOverlay,
+  removeOverlay,
+  unlockBodyScroll,
+} from "./overlayStack";
 import { useWashi } from "./WashiProvider";
 
 /* ---------- Tracker (Tremor Uptime / Health Slots) ---------- */
@@ -125,125 +131,6 @@ export function CategoryBar({ title, segments, markerPercent, className }: Categ
             </span>
           );
         })}
-      </div>
-    </div>
-  );
-}
-
-/* ---------- DonutChartCard (Tremor / HeroUI Chart Card) ---------- */
-export interface DonutSlice {
-  name: string;
-  value: number;
-  tone?: WashiTone;
-}
-
-export interface DonutChartCardProps {
-  title: string;
-  subtitle?: string;
-  centerLabel?: string;
-  centerValue?: string;
-  trend?: { value: string; direction?: "up" | "down" | "flat"; positive?: boolean };
-  slices: DonutSlice[];
-  className?: string;
-}
-
-const sliceCssColor: Record<WashiTone, string> = {
-  accent: "var(--w-accent)",
-  success: "var(--w-success)",
-  warning: "var(--w-warning)",
-  danger: "var(--w-danger)",
-  neutral: "var(--w-fg-muted)",
-};
-
-export function DonutChartCard({
-  title,
-  subtitle,
-  centerLabel,
-  centerValue,
-  trend,
-  slices,
-  className,
-}: DonutChartCardProps) {
-  const defaultTones: WashiTone[] = ["accent", "neutral", "success", "warning", "danger"];
-  const total = Math.max(
-    1,
-    slices.reduce((sum, s) => sum + s.value, 0)
-  );
-
-  return (
-    <div className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="text-[13.5px] font-medium text-fg">{title}</div>
-          {subtitle && <div className="mt-0.5 text-[12px] text-fg-muted">{subtitle}</div>}
-        </div>
-        {trend && (
-          <TrendChip value={trend.value} direction={trend.direction} positive={trend.positive} />
-        )}
-      </div>
-
-      <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <div className="relative h-36 w-36 shrink-0">
-          <PieChart width={144} height={144}>
-            <Pie
-              data={slices}
-              dataKey="value"
-              nameKey="name"
-              cx={72}
-              cy={72}
-              innerRadius={44}
-              outerRadius={62}
-              paddingAngle={2}
-              stroke="none"
-              isAnimationActive={false}
-            >
-              {slices.map((s, idx) => (
-                <Cell
-                  key={s.name}
-                  fill={sliceCssColor[s.tone ?? defaultTones[idx % defaultTones.length]]}
-                />
-              ))}
-            </Pie>
-            <RechartsTooltip
-              contentStyle={{
-                backgroundColor: "var(--w-overlay)",
-                border: "1px solid var(--w-border)",
-                borderRadius: "8px",
-                fontSize: "12px",
-                color: "var(--w-fg)",
-              }}
-            />
-          </PieChart>
-
-          {(centerValue || centerLabel) && (
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              {centerValue && (
-                <span className="w-num text-[17px] font-medium tracking-[-0.02em] text-fg">
-                  {centerValue}
-                </span>
-              )}
-              {centerLabel && <span className="text-[11px] text-fg-muted">{centerLabel}</span>}
-            </div>
-          )}
-        </div>
-
-        <div className="flex w-full flex-1 flex-col gap-2">
-          {slices.map((s, idx) => {
-            const tone = s.tone ?? defaultTones[idx % defaultTones.length];
-            const pct = Math.round((s.value / total) * 100);
-            return (
-              <div key={s.name} className="flex items-center justify-between gap-2 text-[12.5px]">
-                <span className="inline-flex items-center gap-2 text-fg-secondary">
-                  <span className={cn("size-2 rounded-full", slotToneCls[tone])} />
-                  <span>{s.name}</span>
-                </span>
-                <span className="w-num font-mono text-[12px] font-medium text-fg">
-                  {s.value} <span className="text-fg-muted">({pct}%)</span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
       </div>
     </div>
   );
@@ -399,21 +286,28 @@ export interface ImageZoomProps {
 }
 
 export function ImageZoom({ src, alt, caption, fallback, className }: ImageZoomProps) {
+  const { messages } = useWashi();
   const [open, setOpen] = useState(false);
+  const overlayId = useId();
+  const [zIndex, setZIndex] = useState(50);
 
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    setZIndex(pushOverlay(overlayId));
+    lockBodyScroll();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape" && isTopOverlay(overlayId)) {
+        e.stopPropagation();
+        setOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      removeOverlay(overlayId);
+      unlockBodyScroll();
       window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, overlayId]);
 
   return (
     <>
@@ -449,11 +343,12 @@ export function ImageZoom({ src, alt, caption, fallback, className }: ImageZoomP
             role="dialog"
             aria-modal="true"
             aria-label={caption ?? alt}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ zIndex }}
+            className="fixed inset-0 flex items-center justify-center p-4"
           >
             <button
               type="button"
-              aria-label="关闭放大图"
+              aria-label={messages.close}
               onClick={() => setOpen(false)}
               className="fixed inset-0 bg-[var(--w-scrim)] backdrop-blur-[3px]"
             />
@@ -462,9 +357,9 @@ export function ImageZoom({ src, alt, caption, fallback, className }: ImageZoomP
                 <span className="text-[13px] font-medium text-fg">{caption ?? alt}</span>
                 <button
                   type="button"
-                  aria-label="关闭"
+                  aria-label={messages.close}
                   onClick={() => setOpen(false)}
-                  className="cursor-pointer rounded-[6px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+                  className="w-focus-ring cursor-pointer rounded-[6px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
                 >
                   <Xmark className="size-4" />
                 </button>

@@ -120,26 +120,35 @@ function resolveDestRel(relPath) {
 function rewriteImports(code, destRelPath, isCss) {
   const fromDir = path.posix.dirname(destRelPath);
 
-  const resolveImportPath = (targetSubpath) => {
-    if (aliasPrefix) return `${aliasPrefix}/${targetSubpath}`;
+  const resolveRelativePath = (targetSubpath) => {
     let rel = path.posix.relative(fromDir, targetSubpath);
     if (!rel.startsWith(".")) rel = "./" + rel;
     return rel;
   };
 
+  const resolveImportPath = (targetSubpath) => {
+    if (aliasPrefix) return `${aliasPrefix}/${targetSubpath}`;
+    return resolveRelativePath(targetSubpath);
+  };
+
   if (isCss) {
+    // Tailwind v4 @import and @source require filesystem-relative paths, never TS path aliases
     return code
       .replace(
         /@import\s+["']@washi\/tokens\/theme\.css["'];/g,
-        `@import "${resolveImportPath("tokens/theme.css")}";`
+        `@import "${resolveRelativePath("tokens/theme.css")}";`
       )
-      .replace(/@source\s+["']\.\.\/\.\.\/\.\.\/pc\/src["'];/g, `@source "../pc";`);
+      .replace(
+        /@source\s+["']\.\.\/\.\.\/\.\.\/pc\/src["'];/g,
+        `@source "${resolveRelativePath("pc")}";`
+      );
   }
 
   const mapSpec = (spec) => {
     if (spec === "@washi/core") return resolveImportPath("core/index");
     if (spec === "@washi/tokens") return resolveImportPath("tokens/tokens");
     if (spec === "@washi/tokens/theme.css") return resolveImportPath("tokens/theme.css");
+    if (spec === "@washi/tokens/dtcg") return resolveImportPath("tokens/tokens.dtcg.json");
     if (spec === "@washi/tokens/wxss") return resolveImportPath("tokens/tokens.wxss");
     if (spec === "@washi/tokens/rn") return resolveImportPath("tokens/tokens.rn");
     if (spec === "@washi/web") return resolveImportPath("web/index");

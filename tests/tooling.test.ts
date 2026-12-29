@@ -83,14 +83,45 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
       .map((line) => JSON.parse(line));
     expect(responses).toHaveLength(4);
     expect(responses[0].result.serverInfo.name).toBe("washi-mcp-server");
-    expect(responses[1].result.tools.map((t: { name: string }) => t.name)).toContain("washi_get_tokens");
+    expect(responses[0].result.serverInfo.version).toBe("1.0.0");
+    const toolNames = responses[1].result.tools.map((t: { name: string }) => t.name);
+    expect(toolNames).toContain("washi_get_tokens");
+    expect(toolNames).toContain("washi_get_component_api");
+    expect(toolNames).toContain("washi_check_contrast");
+    expect(toolNames).toContain("washi_plan_ui");
+    expect(toolNames).toContain("washi_inspect_project");
+    expect(toolNames).toHaveLength(10);
+
     const searchPayload = JSON.parse(responses[2].result.content[0].text);
     expect(searchPayload.modules.some((m: { id: string }) => m.id === "mini-app")).toBe(true);
+    expect(searchPayload.symbols.length).toBeGreaterThanOrEqual(5);
     expect(responses[3].result.content[0].text).toContain("page {");
 
-    // Verify in-process handler parity + live source lookup by export name & guidelines
+    // Verify in-process handler parity + live AST component API introspection
     const ping = handleJsonRpcMessage({ jsonrpc: "2.0", id: 9, method: "ping" });
     expect(ping?.result).toEqual({});
+
+    const apiRes = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 91,
+      method: "tools/call",
+      params: { name: "washi_get_component_api", arguments: { name: "DataTable" } },
+    });
+    const apiData = JSON.parse(apiRes?.result?.content?.[0]?.text ?? "{}");
+    expect(apiData.name).toBe("DataTable");
+    expect(apiData.subpath).toBe("@washi/web/core");
+    expect(apiData.props.some((p: { name: string }) => p.name === "manualPagination")).toBe(true);
+    expect(apiData.snippet).toContain('from "@washi/web/core"');
+
+    // Search previously unindexed core components like Button & SplitButton
+    const btnSearch = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 92,
+      method: "tools/call",
+      params: { name: "washi_search_components", arguments: { query: "SplitButton" } },
+    });
+    const btnParsed = JSON.parse(btnSearch?.result?.content?.[0]?.text ?? "{}");
+    expect(btnParsed.symbols.some((s: { name: string }) => s.name === "SplitButton")).toBe(true);
 
     const ctxSrc = handleJsonRpcMessage({
       jsonrpc: "2.0",
@@ -108,8 +139,9 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     });
     const guideText = guides?.result?.content?.[0]?.text ?? "";
     expect(guideText).toContain("useWashiChat");
-    expect(guideText).toContain("zh-TW");
+    expect(guideText).toContain("zh-CN");
     expect(guideText).toContain('data-palette="washi"');
+    expect(guideText).toContain("#0066FF");
 
     // Verify template source lookup by templateId
     const tplSrc = handleJsonRpcMessage({
@@ -130,7 +162,49 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     const govParsed = JSON.parse(govSearch?.result?.content?.[0]?.text ?? "{}");
     expect(govParsed.templates.length).toBeGreaterThanOrEqual(5);
 
-    // Verify live static code audit tool catches token drift, unslop, and Route B violations
+    // Verify live WCAG contrast & accessible brand palette generator tool
+    const contrastRes = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 131,
+      method: "tools/call",
+      params: {
+        name: "washi_check_contrast",
+        arguments: { foreground: "#888888", background: "#FFFFFF", brandHex: "#0EA5E9", paletteName: "acme" },
+      },
+    });
+    const contrastParsed = JSON.parse(contrastRes?.result?.content?.[0]?.text ?? "{}");
+    expect(contrastParsed.evaluation.aaNormal).toBe(false);
+    expect(contrastParsed.evaluation.suggestedForeground).toMatch(/^#[0-9A-F]{6}$/);
+    expect(contrastParsed.generatedPalette.light.buttonContrast).toBeGreaterThanOrEqual(4.5);
+    expect(contrastParsed.generatedPalette.dark.buttonContrast).toBeGreaterThanOrEqual(4.5);
+    expect(contrastParsed.generatedPalette.css).toContain('[data-palette="acme"]');
+
+    // Verify multi-platform UI planner + specialized engine boundaries
+    const planRes = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 132,
+      method: "tools/call",
+      params: {
+        name: "washi_plan_ui",
+        arguments: { prompt: "Data table with SQL IDE and DAG lineage canvas", platform: "web" },
+      },
+    });
+    const planParsed = JSON.parse(planRes?.result?.content?.[0]?.text ?? "{}");
+    expect(planParsed.components.some((c: { name: string }) => c.name === "DataTable")).toBe(true);
+    expect(planParsed.specializedEngineBoundaries.length).toBeGreaterThanOrEqual(2);
+
+    // Verify project inspector tool
+    const inspectRes = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 133,
+      method: "tools/call",
+      params: { name: "washi_inspect_project", arguments: {} },
+    });
+    const inspectParsed = JSON.parse(inspectRes?.result?.content?.[0]?.text ?? "{}");
+    expect(inspectParsed.packageManager).toBe("pnpm");
+    expect(inspectParsed.projectName).toBe("washi");
+
+    // Verify live static code audit tool catches token drift, unslop, WCAG, RN/Mini-App, Route B, AND hallucinated imports!
     const auditRes = handleJsonRpcMessage({
       jsonrpc: "2.0",
       id: 14,
@@ -139,18 +213,20 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
         name: "washi_audit_code",
         arguments: {
           platform: "mini-app",
-          code: `import { Button } from "@washi/web";\nexport const X = () => <div className="bg-blue-500 transition-all" style={{ color: "#123456" }}>下午好，管理员！</div>;`,
+          code: `import { Button, HallucinatedWidget } from "@washi/web";\nexport const X = () => <div onClick={() => {}} className="bg-blue-500 transition-all" style={{ color: "#123456", flexDirection: "row" }}><img src="a.png" />下午好，管理员！</div>;`,
         },
       },
     });
     const auditParsed = JSON.parse(auditRes?.result?.content?.[0]?.text ?? "{}");
     expect(auditParsed.passed).toBe(false);
-    expect(auditParsed.errorCount).toBeGreaterThanOrEqual(3);
-    expect(auditParsed.warningCount).toBeGreaterThanOrEqual(2);
-    expect(auditParsed.findings.map((f: { rule: string }) => f.rule)).toContain("route-b-native-isolation");
-    expect(auditParsed.findings.map((f: { rule: string }) => f.rule)).toContain("unslop-no-transition-all");
+    const rules = auditParsed.findings.map((f: { rule: string }) => f.rule);
+    expect(rules).toContain("route-b-native-isolation");
+    expect(rules).toContain("unslop-no-transition-all");
+    expect(rules).toContain("washi-invalid-import");
+    expect(rules).toContain("a11y-img-missing-alt");
+    expect(rules).toContain("mini-app-explicit-flex");
 
-    // Verify Element Plus Vue 3 bridge token format & resource
+    // Verify Element Plus & W3C DTCG token formats & resources
     const elPlusTokens = handleJsonRpcMessage({
       jsonrpc: "2.0",
       id: 17,
@@ -160,9 +236,21 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     expect(elPlusTokens?.result?.content?.[0]?.text).toContain("--el-color-primary: var(--w-accent)");
     expect(elPlusTokens?.result?.content?.[0]?.text).toContain(".el-table.w-gov-table");
 
+    const dtcgTokens = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 171,
+      method: "tools/call",
+      params: { name: "washi_get_tokens", arguments: { format: "dtcg" } },
+    });
+    const dtcgParsed = JSON.parse(dtcgTokens?.result?.content?.[0]?.text ?? "{}");
+    expect(dtcgParsed.color.light.accent.$value).toBe("#0066FF");
+    expect(dtcgParsed.color.light.accent.$type).toBe("color");
+
     const resList = handleJsonRpcMessage({ jsonrpc: "2.0", id: 15, method: "resources/list" });
     const uris = resList?.result?.resources?.map((r: { uri: string }) => r.uri) ?? [];
     expect(uris).toContain("washi://skill");
+    expect(uris).toContain("washi://api-index");
+    expect(uris).toContain("washi://tokens/dtcg");
     expect(uris).toContain("washi://tokens/element-plus");
 
     const resRead = handleJsonRpcMessage({
@@ -171,7 +259,7 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
       method: "resources/read",
       params: { uri: "washi://skill" },
     });
-    expect(resRead?.result?.contents?.[0]?.text).toContain("Washi UI Skill (v2.3)");
+    expect(resRead?.result?.contents?.[0]?.text).toContain("Washi UI Skill (v3.0)");
 
     const elResRead = handleJsonRpcMessage({
       jsonrpc: "2.0",
@@ -180,5 +268,203 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
       params: { uri: "washi://tokens/element-plus" },
     });
     expect(elResRead?.result?.contents?.[0]?.text).toContain("--el-bg-color-page: var(--w-canvas)");
+
+    // Verify MCP prompts/list & prompts/get
+    const promptsList = handleJsonRpcMessage({ jsonrpc: "2.0", id: 19, method: "prompts/list" });
+    expect(promptsList?.result?.prompts?.length).toBe(4);
+    const promptGet = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 20,
+      method: "prompts/get",
+      params: { name: "build-washi-screen", arguments: { feature: "Billing Portal", platform: "web" } },
+    });
+    expect(promptGet?.result?.messages?.[0]?.content?.text).toContain("washi_get_component_api");
+
+    // Round 6 convergence regressions:
+    // 1. JSON-RPC 2.0 notifications (no id) must return null
+    expect(handleJsonRpcMessage({ jsonrpc: "2.0", method: "notifications/cancelled" })).toBeNull();
+
+    // 2. Non-existent source lookup must return isError: true
+    const missingSrc = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 21,
+      method: "tools/call",
+      params: { name: "washi_get_source", arguments: { idOrPath: "packages/does-not-exist.ts" } },
+    });
+    expect(missingSrc?.result?.isError).toBe(true);
+
+    // 3. Inherited interface, type-alias & Omit<> props extracted on chart cards
+    const lineApi = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 22,
+      method: "tools/call",
+      params: { name: "washi_get_component_api", arguments: { name: "LineChartCard" } },
+    });
+    const lineParsed = JSON.parse(lineApi?.result?.content?.[0]?.text ?? "{}");
+    expect(lineParsed.props.some((p: { name: string }) => p.name === "data")).toBe(true);
+    expect(lineParsed.props.some((p: { name: string }) => p.name === "series")).toBe(true);
+
+    const comboApi = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 221,
+      method: "tools/call",
+      params: { name: "washi_get_component_api", arguments: { name: "ComboChartCard" } },
+    });
+    const comboParsed = JSON.parse(comboApi?.result?.content?.[0]?.text ?? "{}");
+    expect(comboParsed.props.some((p: { name: string }) => p.name === "data")).toBe(true);
+    expect(comboParsed.props.some((p: { name: string }) => p.name === "barSeries")).toBe(true);
+    expect(comboParsed.props.some((p: { name: string }) => p.name === "series")).toBe(false);
+
+    // 4. Multi-line Prettier hallucinated import & unknown subpath detection
+    const multiAudit = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 23,
+      method: "tools/call",
+      params: {
+        name: "washi_audit_code",
+        arguments: {
+          code: `import {\n  Button,\n  GhostComponent,\n} from "@washi/web";\nimport { X } from "@washi/web/nonexistent";\nexport const App = () => <Button>Ok</Button>;`,
+        },
+      },
+    });
+    const multiParsed = JSON.parse(multiAudit?.result?.content?.[0]?.text ?? "{}");
+    expect(
+      multiParsed.findings.some(
+        (f: { rule: string; match: string }) =>
+          f.rule === "washi-invalid-import" && f.match.includes("GhostComponent")
+      )
+    ).toBe(true);
+    expect(
+      multiParsed.findings.some(
+        (f: { rule: string; match: string }) =>
+          f.rule === "washi-invalid-import" && f.match === "@washi/web/nonexistent"
+      )
+    ).toBe(true);
+
+    // 5. Relocatable MCP standalone assets bundle exists
+    expect(fs.existsSync(path.join(rootDir, "packages/mcp-server/assets/api-index.json"))).toBe(true);
+    expect(fs.existsSync(path.join(rootDir, "packages/mcp-server/assets/tokens/theme.css"))).toBe(true);
+    expect(fs.existsSync(path.join(rootDir, "packages/mcp-server/assets/SKILL.md"))).toBe(true);
+
+    // Round 7 regressions:
+    // 6. Preceding non-Washi named import must NOT bleed into @washi/* audit regex
+    const cleanAudit = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 24,
+      method: "tools/call",
+      params: {
+        name: "washi_audit_code",
+        arguments: {
+          code: `import { useState } from "react";\nimport { Button } from "@washi/web/core";\nexport function Demo() {\n  const [n] = useState(0);\n  return <Button>{n}</Button>;\n}`,
+        },
+      },
+    });
+    const cleanParsed = JSON.parse(cleanAudit?.result?.content?.[0]?.text ?? "{}");
+    expect(cleanParsed.passed).toBe(true);
+    expect(cleanParsed.errorCount).toBe(0);
+
+    // 7. Inline TypeLiteral props extracted (AvatarGroup) & DTCG color palettes exclude shadow strings
+    const avatarApi = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 25,
+      method: "tools/call",
+      params: { name: "washi_get_component_api", arguments: { name: "AvatarGroup" } },
+    });
+    const avatarParsed = JSON.parse(avatarApi?.result?.content?.[0]?.text ?? "{}");
+    expect(avatarParsed.props.some((p: { name: string }) => p.name === "maxLabel")).toBe(true);
+    expect(dtcgParsed.color.palettes.washi.light.shadowPaper).toBeUndefined();
+
+    // 8. washi light theme.css emits WCAG AA --success-foreground: #FFFFFF
+    const themeCss = fs.readFileSync(path.join(rootDir, "packages/tokens/dist/theme.css"), "utf8");
+    expect(themeCss).toMatch(/\[data-palette="washi"\]\s*\{[\s\S]*--success-foreground:\s*#FFFFFF;/);
+
+    // 9. @washi/pc MCP planner & auditor strictly respect @washi/pc -> @washi/web/core isolation
+    const pcPlan = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 26,
+      method: "tools/call",
+      params: {
+        name: "washi_plan_ui",
+        arguments: { prompt: "desktop dashboard with KPI chart and AI chat", platform: "pc" },
+      },
+    });
+    const pcPlanParsed = JSON.parse(pcPlan?.result?.content?.[0]?.text ?? "{}");
+    const importsJoined = (pcPlanParsed.importStatements ?? []).join("\n");
+    const pcImportLine =
+      (pcPlanParsed.importStatements ?? []).find((l: string) => l.includes('from "@washi/pc"')) ?? "";
+    expect(importsJoined).toContain('from "@washi/web/charts"');
+    expect(importsJoined).toContain('from "@washi/web/ai"');
+    expect(pcImportLine).not.toContain("AreaChartCard");
+    expect(pcImportLine).not.toContain("useWashiChat");
+
+    const pcBadAudit = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 27,
+      method: "tools/call",
+      params: {
+        name: "washi_audit_code",
+        arguments: {
+          platform: "pc",
+          code: `import { AreaChartCard, useWashiChat } from "@washi/pc";\nexport const X = () => null;`,
+        },
+      },
+    });
+    const pcBadParsed = JSON.parse(pcBadAudit?.result?.content?.[0]?.text ?? "{}");
+    expect(pcBadParsed.passed).toBe(false);
+    expect(pcBadParsed.findings.some((f: { rule: string }) => f.rule === "washi-invalid-import")).toBe(true);
   });
+
+  it("washi:add --alias keeps filesystem-relative CSS @import/@source paths", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "washi-css-alias-"));
+    try {
+      execFileSync(
+        process.execPath,
+        [path.join(rootDir, "scripts/washi-add.mjs"), "web", "--to", tmp, "--alias", "@/washi"],
+        { cwd: rootDir, encoding: "utf8" }
+      );
+      const css = fs.readFileSync(path.join(tmp, "web/styles/washi.css"), "utf8");
+      expect(css).not.toContain("@/washi/");
+      expect(css).toContain('@import "../../tokens/theme.css";');
+      expect(css).toContain('@source "../../pc";');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("washi:add supports granular single-component installs with accurate transitive files & inferred npm deps", () => {
+    const out = execFileSync(
+      process.execPath,
+      [path.join(rootDir, "scripts/washi-add.mjs"), "split-button", "--dry-run"],
+      { cwd: rootDir, encoding: "utf8" }
+    );
+    expect(out).toContain("SplitButton.tsx");
+    expect(out).toContain("FloatingPortal.tsx");
+    expect(out).toContain("overlayStack.ts");
+    expect(out).toContain("clsx");
+    expect(out).toContain("tailwind-merge");
+  });
+
+  it("compiled dist ESM packages load cleanly under native Node ESM", () => {
+    const out = execFileSync(
+      process.execPath,
+      [
+        "-e",
+        `Promise.all([
+          import("./packages/tokens/dist/tokens.js"),
+          import("./packages/tokens/dist/tokens.rn.js"),
+          import("./packages/core/dist/index.js"),
+          import("./packages/app/dist/index.js"),
+          import("./packages/mini-app/dist/index.js"),
+          import("./packages/web/dist/entries/core.js"),
+          import("./packages/web/dist/entries/ai.js"),
+          import("./packages/web/dist/entries/charts.js"),
+          import("./packages/web/dist/index.js"),
+        ]).then((mods) => console.log(JSON.stringify(mods.map((m) => Object.keys(m).length))));`,
+      ],
+      { cwd: rootDir, encoding: "utf8" }
+    );
+    const counts = JSON.parse(out.trim()) as number[];
+    expect(counts).toHaveLength(9);
+    expect(counts.every((n) => n > 0)).toBe(true);
+  }, 15000);
 });

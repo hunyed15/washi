@@ -1,0 +1,672 @@
+{
+  "$description": "Washi UI Design Tokens — W3C DTCG interoperable format (Figma Tokens Studio / Style Dictionary v4 / Terrazzo)",
+  "color": {
+    "$type": "color",
+    "light": {
+      "canvas": {
+        "$value": "#F7F7F8",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "surfaceMuted": {
+        "$value": "#EFEFF2",
+        "$type": "color"
+      },
+      "surfaceHover": {
+        "$value": "#E6E6EB",
+        "$type": "color"
+      },
+      "overlay": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "rgba(17, 18, 20, 0.08)",
+        "$type": "color"
+      },
+      "borderStrong": {
+        "$value": "rgba(17, 18, 20, 0.14)",
+        "$type": "color"
+      },
+      "separator": {
+        "$value": "rgba(17, 18, 20, 0.065)",
+        "$type": "color"
+      },
+      "fg": {
+        "$value": "#111214",
+        "$type": "color"
+      },
+      "fgSecondary": {
+        "$value": "#424550",
+        "$type": "color"
+      },
+      "fgMuted": {
+        "$value": "#5A5E6B",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#0066FF",
+        "$type": "color"
+      },
+      "accentHover": {
+        "$value": "#0052D9",
+        "$type": "color"
+      },
+      "accentFg": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accentSoft": {
+        "$value": "rgba(0, 102, 255, 0.08)",
+        "$type": "color"
+      },
+      "accentSoftFg": {
+        "$value": "#0052D9",
+        "$type": "color"
+      },
+      "success": {
+        "$value": "#10B981",
+        "$type": "color"
+      },
+      "successSoft": {
+        "$value": "#E8F7F0",
+        "$type": "color"
+      },
+      "successFg": {
+        "$value": "#047857",
+        "$type": "color"
+      },
+      "warning": {
+        "$value": "#EC7A2E",
+        "$type": "color"
+      },
+      "warningSoft": {
+        "$value": "#FEF5EB",
+        "$type": "color"
+      },
+      "warningFg": {
+        "$value": "#9C440B",
+        "$type": "color"
+      },
+      "danger": {
+        "$value": "#D92D3E",
+        "$type": "color"
+      },
+      "dangerSoft": {
+        "$value": "#FDECEE",
+        "$type": "color"
+      },
+      "dangerFg": {
+        "$value": "#961522",
+        "$type": "color"
+      },
+      "focus": {
+        "$value": "#0066FF",
+        "$type": "color"
+      },
+      "bubble": {
+        "$value": "#F0F1F4",
+        "$type": "color"
+      },
+      "scrim": {
+        "$value": "rgba(17, 18, 20, 0.36)",
+        "$type": "color"
+      }
+    },
+    "dark": {
+      "canvas": {
+        "$value": "#0B0C0E",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#131418",
+        "$type": "color"
+      },
+      "surfaceMuted": {
+        "$value": "#191B20",
+        "$type": "color"
+      },
+      "surfaceHover": {
+        "$value": "#202228",
+        "$type": "color"
+      },
+      "overlay": {
+        "$value": "#181A1F",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "rgba(255, 255, 255, 0.085)",
+        "$type": "color"
+      },
+      "borderStrong": {
+        "$value": "rgba(255, 255, 255, 0.16)",
+        "$type": "color"
+      },
+      "separator": {
+        "$value": "rgba(255, 255, 255, 0.07)",
+        "$type": "color"
+      },
+      "fg": {
+        "$value": "#F4F5F7",
+        "$type": "color"
+      },
+      "fgSecondary": {
+        "$value": "#A8ACB8",
+        "$type": "color"
+      },
+      "fgMuted": {
+        "$value": "#8D92A0",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#2667FF",
+        "$type": "color"
+      },
+      "accentHover": {
+        "$value": "#1D5AE8",
+        "$type": "color"
+      },
+      "accentFg": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accentSoft": {
+        "$value": "rgba(38, 103, 255, 0.16)",
+        "$type": "color"
+      },
+      "accentSoftFg": {
+        "$value": "#8BB5FF",
+        "$type": "color"
+      },
+      "success": {
+        "$value": "#20C990",
+        "$type": "color"
+      },
+      "successSoft": {
+        "$value": "rgba(32, 201, 144, 0.14)",
+        "$type": "color"
+      },
+      "successFg": {
+        "$value": "#73E6BF",
+        "$type": "color"
+      },
+      "warning": {
+        "$value": "#F59342",
+        "$type": "color"
+      },
+      "warningSoft": {
+        "$value": "rgba(245, 147, 66, 0.14)",
+        "$type": "color"
+      },
+      "warningFg": {
+        "$value": "#FAC08B",
+        "$type": "color"
+      },
+      "danger": {
+        "$value": "#D92D3E",
+        "$type": "color"
+      },
+      "dangerSoft": {
+        "$value": "rgba(217, 45, 62, 0.16)",
+        "$type": "color"
+      },
+      "dangerFg": {
+        "$value": "#FCA5AD",
+        "$type": "color"
+      },
+      "focus": {
+        "$value": "#407AFF",
+        "$type": "color"
+      },
+      "bubble": {
+        "$value": "#202228",
+        "$type": "color"
+      },
+      "scrim": {
+        "$value": "rgba(0, 0, 0, 0.6)",
+        "$type": "color"
+      }
+    },
+    "palettes": {
+      "washi": {
+        "light": {
+          "canvas": {
+            "$value": "#F5F2EB",
+            "$type": "color"
+          },
+          "surface": {
+            "$value": "#FFFDF9",
+            "$type": "color"
+          },
+          "surfaceMuted": {
+            "$value": "#ECE7DC",
+            "$type": "color"
+          },
+          "surfaceHover": {
+            "$value": "#E3DDD0",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "#FFFDF9",
+            "$type": "color"
+          },
+          "border": {
+            "$value": "rgba(30, 27, 24, 0.078)",
+            "$type": "color"
+          },
+          "borderStrong": {
+            "$value": "rgba(30, 27, 24, 0.145)",
+            "$type": "color"
+          },
+          "separator": {
+            "$value": "rgba(30, 27, 24, 0.062)",
+            "$type": "color"
+          },
+          "fg": {
+            "$value": "#1E1B18",
+            "$type": "color"
+          },
+          "fgSecondary": {
+            "$value": "#4D473F",
+            "$type": "color"
+          },
+          "fgMuted": {
+            "$value": "#6E675D",
+            "$type": "color"
+          },
+          "accent": {
+            "$value": "#1F4E9E",
+            "$type": "color"
+          },
+          "accentHover": {
+            "$value": "#183E80",
+            "$type": "color"
+          },
+          "accentFg": {
+            "$value": "#FFFDF9",
+            "$type": "color"
+          },
+          "accentSoft": {
+            "$value": "rgba(31, 78, 158, 0.088)",
+            "$type": "color"
+          },
+          "accentSoftFg": {
+            "$value": "#183E80",
+            "$type": "color"
+          },
+          "success": {
+            "$value": "#2A7B5F",
+            "$type": "color"
+          },
+          "successSoft": {
+            "$value": "#E9F3EE",
+            "$type": "color"
+          },
+          "successFg": {
+            "$value": "#1F5F48",
+            "$type": "color"
+          },
+          "warning": {
+            "$value": "#C46A20",
+            "$type": "color"
+          },
+          "warningSoft": {
+            "$value": "#FAF1E6",
+            "$type": "color"
+          },
+          "warningFg": {
+            "$value": "#8C4812",
+            "$type": "color"
+          },
+          "danger": {
+            "$value": "#B83227",
+            "$type": "color"
+          },
+          "dangerSoft": {
+            "$value": "#FAEAE8",
+            "$type": "color"
+          },
+          "dangerFg": {
+            "$value": "#8C2219",
+            "$type": "color"
+          },
+          "focus": {
+            "$value": "#1F4E9E",
+            "$type": "color"
+          },
+          "bubble": {
+            "$value": "#EBE5D9",
+            "$type": "color"
+          },
+          "chart1": {
+            "$value": "#6E675D",
+            "$type": "color"
+          },
+          "chart2": {
+            "$value": "#1F4E9E",
+            "$type": "color"
+          },
+          "chart3": {
+            "$value": "#2A7B5F",
+            "$type": "color"
+          },
+          "chart4": {
+            "$value": "#1E1B18",
+            "$type": "color"
+          },
+          "chart5": {
+            "$value": "#C46A20",
+            "$type": "color"
+          }
+        },
+        "dark": {
+          "canvas": {
+            "$value": "#141311",
+            "$type": "color"
+          },
+          "surface": {
+            "$value": "#1C1A17",
+            "$type": "color"
+          },
+          "surfaceMuted": {
+            "$value": "#24221E",
+            "$type": "color"
+          },
+          "surfaceHover": {
+            "$value": "#2D2A25",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "#211F1B",
+            "$type": "color"
+          },
+          "border": {
+            "$value": "rgba(239, 233, 222, 0.085)",
+            "$type": "color"
+          },
+          "borderStrong": {
+            "$value": "rgba(239, 233, 222, 0.16)",
+            "$type": "color"
+          },
+          "separator": {
+            "$value": "rgba(239, 233, 222, 0.068)",
+            "$type": "color"
+          },
+          "fg": {
+            "$value": "#EFE9DE",
+            "$type": "color"
+          },
+          "fgSecondary": {
+            "$value": "#B8B0A3",
+            "$type": "color"
+          },
+          "fgMuted": {
+            "$value": "#938B7F",
+            "$type": "color"
+          },
+          "accent": {
+            "$value": "#3564B8",
+            "$type": "color"
+          },
+          "accentHover": {
+            "$value": "#2B55A3",
+            "$type": "color"
+          },
+          "accentFg": {
+            "$value": "#FFFFFF",
+            "$type": "color"
+          },
+          "accentSoft": {
+            "$value": "rgba(53, 100, 184, 0.2)",
+            "$type": "color"
+          },
+          "accentSoftFg": {
+            "$value": "#A4C3F7",
+            "$type": "color"
+          },
+          "success": {
+            "$value": "#20C990",
+            "$type": "color"
+          },
+          "successSoft": {
+            "$value": "rgba(32, 201, 144, 0.14)",
+            "$type": "color"
+          },
+          "successFg": {
+            "$value": "#73E6BF",
+            "$type": "color"
+          },
+          "warning": {
+            "$value": "#F59342",
+            "$type": "color"
+          },
+          "warningSoft": {
+            "$value": "rgba(245, 147, 66, 0.14)",
+            "$type": "color"
+          },
+          "warningFg": {
+            "$value": "#FAC08B",
+            "$type": "color"
+          },
+          "danger": {
+            "$value": "#C9362C",
+            "$type": "color"
+          },
+          "dangerSoft": {
+            "$value": "rgba(201, 54, 44, 0.18)",
+            "$type": "color"
+          },
+          "dangerFg": {
+            "$value": "#F7ABA4",
+            "$type": "color"
+          },
+          "focus": {
+            "$value": "#5584D6",
+            "$type": "color"
+          },
+          "bubble": {
+            "$value": "#26231E",
+            "$type": "color"
+          },
+          "chart1": {
+            "$value": "#A8A093",
+            "$type": "color"
+          },
+          "chart2": {
+            "$value": "#6F9CEB",
+            "$type": "color"
+          },
+          "chart3": {
+            "$value": "#35C496",
+            "$type": "color"
+          },
+          "chart4": {
+            "$value": "#EFE9DE",
+            "$type": "color"
+          },
+          "chart5": {
+            "$value": "#F59342",
+            "$type": "color"
+          }
+        }
+      },
+      "gov-blue": {
+        "light": {
+          "accent": {
+            "$value": "#1468E0",
+            "$type": "color"
+          },
+          "accentHover": {
+            "$value": "#0E56C2",
+            "$type": "color"
+          },
+          "accentFg": {
+            "$value": "#FFFFFF",
+            "$type": "color"
+          },
+          "accentSoft": {
+            "$value": "rgba(20, 104, 224, 0.085)",
+            "$type": "color"
+          },
+          "accentSoftFg": {
+            "$value": "#0E56C2",
+            "$type": "color"
+          },
+          "focus": {
+            "$value": "#1468E0",
+            "$type": "color"
+          }
+        },
+        "dark": {
+          "accent": {
+            "$value": "#1A6CE8",
+            "$type": "color"
+          },
+          "accentHover": {
+            "$value": "#145CC9",
+            "$type": "color"
+          },
+          "accentFg": {
+            "$value": "#FFFFFF",
+            "$type": "color"
+          },
+          "accentSoft": {
+            "$value": "rgba(26, 108, 232, 0.18)",
+            "$type": "color"
+          },
+          "accentSoftFg": {
+            "$value": "#93C2FF",
+            "$type": "color"
+          },
+          "focus": {
+            "$value": "#3B8CFF",
+            "$type": "color"
+          }
+        }
+      }
+    }
+  },
+  "radius": {
+    "xs": {
+      "$value": "4px",
+      "$type": "dimension"
+    },
+    "sm": {
+      "$value": "8px",
+      "$type": "dimension"
+    },
+    "md": {
+      "$value": "10px",
+      "$type": "dimension"
+    },
+    "lg": {
+      "$value": "12px",
+      "$type": "dimension"
+    },
+    "xl": {
+      "$value": "14px",
+      "$type": "dimension"
+    },
+    "2xl": {
+      "$value": "18px",
+      "$type": "dimension"
+    },
+    "full": {
+      "$value": "9999px",
+      "$type": "dimension"
+    }
+  },
+  "spacing": {
+    "0": {
+      "$value": "0px",
+      "$type": "dimension"
+    },
+    "1": {
+      "$value": "4px",
+      "$type": "dimension"
+    },
+    "2": {
+      "$value": "8px",
+      "$type": "dimension"
+    },
+    "3": {
+      "$value": "12px",
+      "$type": "dimension"
+    },
+    "4": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "5": {
+      "$value": "20px",
+      "$type": "dimension"
+    },
+    "6": {
+      "$value": "24px",
+      "$type": "dimension"
+    },
+    "8": {
+      "$value": "32px",
+      "$type": "dimension"
+    },
+    "10": {
+      "$value": "40px",
+      "$type": "dimension"
+    },
+    "12": {
+      "$value": "48px",
+      "$type": "dimension"
+    },
+    "16": {
+      "$value": "64px",
+      "$type": "dimension"
+    },
+    "0.5": {
+      "$value": "2px",
+      "$type": "dimension"
+    },
+    "1.5": {
+      "$value": "6px",
+      "$type": "dimension"
+    },
+    "2.5": {
+      "$value": "10px",
+      "$type": "dimension"
+    }
+  },
+  "duration": {
+    "instant": {
+      "$value": "100ms",
+      "$type": "duration"
+    },
+    "fast": {
+      "$value": "150ms",
+      "$type": "duration"
+    },
+    "base": {
+      "$value": "220ms",
+      "$type": "duration"
+    },
+    "slow": {
+      "$value": "320ms",
+      "$type": "duration"
+    },
+    "stream": {
+      "$value": "1600ms",
+      "$type": "duration"
+    }
+  },
+  "fontFamily": {
+    "sans": {
+      "$value": "\"Inter Variable\", \"Inter\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC Variable\", \"Noto Sans SC\", sans-serif",
+      "$type": "fontFamily"
+    },
+    "mono": {
+      "$value": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace",
+      "$type": "fontFamily"
+    }
+  }
+}

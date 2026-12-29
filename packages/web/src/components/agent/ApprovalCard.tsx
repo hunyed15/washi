@@ -147,9 +147,9 @@ export function ApprovalCard({
                   }
                 }}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
+                  "w-focus-ring flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
                   active
-                    ? "bg-surface w-focus-ring"
+                    ? "bg-surface w-active-ring"
                     : "bg-fill hover:bg-fill-hover"
                 )}
               >

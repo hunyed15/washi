@@ -18,12 +18,14 @@ export {
 } from "../components/Charts";
 export {
   CategoryBar,
-  DonutChartCard,
   Tracker,
   type CategoryBarProps,
   type CategorySegment,
-  type DonutChartCardProps,
-  type DonutSlice,
   type TrackerProps,
   type TrackerSlot,
 } from "../components/CommunityData";
+export {
+  DonutChartCard,
+  type DonutChartCardProps,
+  type DonutSlice,
+} from "../components/DonutChartCard";

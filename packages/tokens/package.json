@@ -1,9 +1,16 @@
 {
   "name": "@washi/tokens",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": false,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css",
+    "*.wxss"
+  ],
+  "files": [
+    "dist",
+    "src"
+  ],
   "main": "./src/tokens.ts",
   "types": "./src/tokens.ts",
   "exports": {
@@ -11,11 +18,31 @@
     "./theme.css": "./dist/theme.css",
     "./element-plus.css": "./dist/element-plus.css",
     "./tokens.json": "./dist/tokens.json",
+    "./dtcg": "./dist/tokens.dtcg.json",
     "./wxss": "./dist/tokens.wxss",
     "./rn": "./dist/tokens.rn.ts"
   },
+  "publishConfig": {
+    "main": "./dist/tokens.js",
+    "types": "./dist/tokens.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/tokens.d.ts",
+        "import": "./dist/tokens.js"
+      },
+      "./theme.css": "./dist/theme.css",
+      "./element-plus.css": "./dist/element-plus.css",
+      "./tokens.json": "./dist/tokens.json",
+      "./dtcg": "./dist/tokens.dtcg.json",
+      "./wxss": "./dist/tokens.wxss",
+      "./rn": {
+        "types": "./dist/tokens.rn.d.ts",
+        "import": "./dist/tokens.rn.js"
+      }
+    }
+  },
   "scripts": {
-    "build": "node --experimental-strip-types scripts/build.ts",
+    "build": "node --experimental-strip-types scripts/build.ts && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

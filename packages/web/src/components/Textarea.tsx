@@ -9,6 +9,7 @@ import {
   TextField,
 } from "@heroui/react";
 import { cn } from "../utils";
+import { useFormField } from "./FormField";
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   ref?: Ref<HTMLTextAreaElement>;
@@ -37,19 +38,24 @@ export function Textarea({
   wrapperClassName,
   ...props
 }: TextareaProps) {
+  const fieldCtx = useFormField();
+  const inputId = props.id ?? (!label ? fieldCtx?.id : undefined);
+  const inputDescribedBy = props["aria-describedby"] ?? (!label ? fieldCtx?.describedBy : undefined);
+
   return (
     <TextField
       variant={variant}
       fullWidth
       isDisabled={disabled}
       isReadOnly={readOnly}
-      isRequired={required}
-      isInvalid={Boolean(error)}
+      isRequired={required ?? fieldCtx?.required}
+      isInvalid={Boolean(error) || Boolean(fieldCtx?.invalid)}
       value={value !== undefined ? String(value) : undefined}
       defaultValue={defaultValue !== undefined ? String(defaultValue) : undefined}
       name={name}
       autoFocus={autoFocus}
-      aria-label={!label ? props["aria-label"] ?? props.placeholder ?? "多行输入" : undefined}
+      aria-label={!label && !fieldCtx ? props["aria-label"] ?? props.placeholder ?? "多行输入" : undefined}
+      aria-labelledby={!label && fieldCtx ? fieldCtx.labelId : undefined}
       className={cn("flex flex-col gap-1.5", wrapperClassName)}
     >
       {label && <Label className="text-[13px] font-medium text-fg">{label}</Label>}
@@ -57,6 +63,8 @@ export function Textarea({
       <HeroTextArea
         ref={ref}
         {...props}
+        id={inputId}
+        aria-describedby={inputDescribedBy}
         rows={rows}
         variant={variant}
         fullWidth

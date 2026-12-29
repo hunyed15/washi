@@ -176,8 +176,8 @@ export function Pagination({
                 aria-label={messages.pageSizeAria}
                 onClick={() => setSizeMenuOpen((o) => !o)}
                 className={cn(
-                  "w-num w-field-surface inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] text-fg transition-colors hover:bg-surface-muted",
-                  sizeMenuOpen && "w-focus-ring"
+                  "w-num w-field-surface w-focus-ring inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] text-fg transition-colors hover:bg-surface-muted",
+                  sizeMenuOpen && "w-active-ring"
                 )}
               >
                 <span>

@@ -4,6 +4,7 @@ import { ArrowUp, CircleStop, Microphone, Xmark } from "@gravity-ui/icons";
 import { formatDurationTimer } from "@washi/core";
 import { cn } from "../../utils";
 import { Button } from "../Button";
+import { useWashi } from "../WashiProvider";
 
 export interface VoiceInputBarProps {
   recording: boolean;
@@ -26,6 +27,7 @@ export function VoiceInputBar({
   onSubmit,
   className,
 }: VoiceInputBarProps) {
+  const { messages } = useWashi();
   return (
     <div className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-3.5", className)}>
       <div className="flex items-center justify-between gap-3">
@@ -33,9 +35,9 @@ export function VoiceInputBar({
           <button
             type="button"
             onClick={onToggleRecord}
-            aria-label={recording ? "停止录音" : "开始语音输入"}
+            aria-label={recording ? messages.stopVoice : messages.startVoice}
             className={cn(
-              "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] transition-colors",
+              "w-focus-ring flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] transition-colors",
               recording ? "bg-danger text-accent-fg" : "bg-accent text-accent-fg"
             )}
           >
@@ -65,14 +67,14 @@ export function VoiceInputBar({
 
         <div className="flex items-center gap-1.5">
           {onCancel && (
-            <Button variant="ghost" size="xs" iconOnly aria-label="取消语音" onPress={onCancel}>
+            <Button variant="ghost" size="xs" iconOnly aria-label={messages.cancel} onPress={onCancel}>
               <Xmark className="size-3.5" />
             </Button>
           )}
           {onSubmit && (
             <Button variant="ink" size="xs" onPress={onSubmit}>
               <ArrowUp className="size-3.5" />
-              <span>发送</span>
+              <span>{messages.send}</span>
             </Button>
           )}
         </div>

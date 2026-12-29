@@ -1,16 +1,26 @@
-/* Washi Mini App — WXSS / uni-app 语义化纯 CSS 样式表（复用 @washi/tokens） */
+/* Washi Mini App — H5 / Taro CSS parity stylesheet (aligned with mini-app.wxss) */
 
 .washi-mini-page {
   background-color: var(--w-canvas);
   color: var(--w-fg);
-  font-family: var(--w-font-sans);
-  min-height: 100%;
+  min-height: 100vh;
+}
+
+.washi-mini-navbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 12px;
+  background-color: var(--w-surface);
+  border-bottom: 1px solid var(--w-separator);
 }
 
 .washi-mini-capsule {
   display: inline-flex;
   align-items: center;
-  height: 30px;
+  height: 28px;
   border-radius: 9999px;
   background-color: var(--w-surface);
   border: 1px solid var(--w-border);
@@ -31,15 +41,15 @@
   gap: 8px;
   border-radius: 10px;
   padding: 8px 12px;
-  font-size: 12.5px;
+  font-size: 12px;
   background-color: var(--w-warning-soft);
   color: var(--w-warning-fg);
 }
 
 .washi-mini-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
 }
 
 .washi-mini-sku-bar {
@@ -53,10 +63,19 @@
 }
 
 .washi-mini-tabbar {
-  display: grid;
+  display: flex;
+  flex-direction: row;
   background-color: var(--w-surface);
   border-top: 1px solid var(--w-separator);
   padding: 6px 8px;
+}
+
+.washi-mini-btn-reset {
+  margin: 0;
+  padding: 0;
+  line-height: inherit;
+  background-color: transparent;
+  border: none;
 }
 
 .washi-mini-btn {
@@ -84,4 +103,23 @@
   font-weight: 600;
   background-color: var(--w-danger);
   color: var(--w-accent-fg);
+}
+
+.washi-mini-cell-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.washi-mini-popup {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: var(--w-scrim);
 }

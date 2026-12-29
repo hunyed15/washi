@@ -1,8 +1,13 @@
 {
   "name": "@washi/mcp-server",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": false,
   "type": "module",
+  "files": [
+    "src",
+    "assets",
+    "README.md"
+  ],
   "bin": {
     "washi-mcp": "./src/index.mjs"
   },

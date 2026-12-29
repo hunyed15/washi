@@ -8,6 +8,7 @@ import {
   Select as HeroSelect,
 } from "@heroui/react";
 import { cn } from "../utils";
+import { useFormField } from "./FormField";
 
 export interface SelectOption<T extends string = string> {
   value: T;
@@ -51,6 +52,8 @@ export function Select<T extends string = string>({
   required = false,
   className,
 }: SelectProps<T>) {
+  const fieldCtx = useFormField();
+
   return (
     <HeroSelect
       selectedKey={value}
@@ -63,10 +66,12 @@ export function Select<T extends string = string>({
       name={name}
       variant={variant}
       isDisabled={disabled}
-      isRequired={required}
-      isInvalid={Boolean(error)}
+      isRequired={required || Boolean(fieldCtx?.required)}
+      isInvalid={Boolean(error) || Boolean(fieldCtx?.invalid)}
       fullWidth
-      aria-label={!label ? placeholder : undefined}
+      aria-label={!label && !fieldCtx ? placeholder : undefined}
+      aria-labelledby={!label && fieldCtx ? fieldCtx.labelId : undefined}
+      aria-describedby={!label ? fieldCtx?.describedBy : undefined}
       className={cn("gap-1.5", className)}
     >
       {label && <Label className="text-[13px] font-medium text-fg">{label}</Label>}

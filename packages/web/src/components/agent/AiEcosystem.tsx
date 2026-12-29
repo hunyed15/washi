@@ -13,6 +13,7 @@ import {
   ThumbsUp,
 } from "@gravity-ui/icons";
 import { cn } from "../../utils";
+import { useWashi } from "../WashiProvider";
 
 /* ---------- WelcomePrompts (Ant Design X / assistant-ui style) ---------- */
 export interface WelcomePromptItem {
@@ -102,6 +103,7 @@ export function MessageActions({
   extra,
   className,
 }: MessageActionsProps) {
+  const { messages } = useWashi();
   const [copied, setCopied] = useState(false);
   const [vote, setVote] = useState<"up" | "down" | null>(null);
 
@@ -148,29 +150,30 @@ export function MessageActions({
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 transition-colors hover:bg-fill hover:text-fg"
+        className="w-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 transition-colors hover:bg-fill hover:text-fg"
       >
         {copied ? <Check className="size-3.5 text-success-fg" /> : <Copy className="size-3.5" />}
-        <span>{copied ? "已复制" : "复制"}</span>
+        <span>{copied ? messages.copied : messages.copy}</span>
       </button>
 
       {onRegenerate && (
         <button
           type="button"
           onClick={onRegenerate}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 transition-colors hover:bg-fill hover:text-fg"
+          className="w-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 transition-colors hover:bg-fill hover:text-fg"
         >
           <ArrowRotateRight className="size-3.5" />
-          <span>重新生成</span>
+          <span>{messages.regenerate}</span>
         </button>
       )}
 
       <button
         type="button"
-        aria-label="有帮助"
+        aria-label={messages.helpful}
+        aria-pressed={vote === "up"}
         onClick={() => toggleVote("up")}
         className={cn(
-          "cursor-pointer rounded-[6px] p-1.5 transition-colors",
+          "w-focus-ring cursor-pointer rounded-[6px] p-1.5 transition-colors",
           vote === "up"
             ? "bg-success-soft text-success-fg"
             : "hover:bg-fill hover:text-fg"
@@ -181,10 +184,11 @@ export function MessageActions({
 
       <button
         type="button"
-        aria-label="需改进"
+        aria-label={messages.needsWork}
+        aria-pressed={vote === "down"}
         onClick={() => toggleVote("down")}
         className={cn(
-          "cursor-pointer rounded-[6px] p-1.5 transition-colors",
+          "w-focus-ring cursor-pointer rounded-[6px] p-1.5 transition-colors",
           vote === "down"
             ? "bg-danger-soft text-danger-fg"
             : "hover:bg-fill hover:text-fg"
@@ -212,6 +216,7 @@ export function AutoScrollContainer({
   watchKey,
   className,
 }: AutoScrollContainerProps) {
+  const { messages } = useWashi();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState(true);
 
@@ -250,10 +255,10 @@ export function AutoScrollContainer({
         <button
           type="button"
           onClick={scrollToBottom}
-          className="w-overlay absolute right-3 bottom-2 inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-medium text-fg shadow-raised transition-transform hover:-translate-y-0.5"
+          className="w-overlay w-focus-ring absolute right-3 bottom-2 inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-medium text-fg shadow-raised transition-transform hover:-translate-y-0.5"
         >
           <ArrowDown className="size-3" />
-          回到底部
+          {messages.scrollToBottom}
         </button>
       )}
     </div>
