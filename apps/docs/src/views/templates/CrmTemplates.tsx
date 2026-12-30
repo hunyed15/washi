@@ -125,6 +125,42 @@ const INITIAL_DEALS: DealRecord[] = [
     closeDate: "2027-02-20",
     logs: [],
   },
+  {
+    id: "d-6",
+    company: "南瑞智慧水务",
+    title: "流域调度物联网实时数仓与大屏",
+    stage: "discovery",
+    amountWan: 185,
+    owner: "周予安",
+    contact: "陈总工 · 研发中心",
+    source: "招投标公开线索",
+    closeDate: "2027-03-22",
+    logs: [],
+  },
+  {
+    id: "d-7",
+    company: "中科星图能源",
+    title: "新能源场站预测性运维 AI 平台",
+    stage: "negotiation",
+    amountWan: 158,
+    owner: "陈知远",
+    contact: "林总监 · 数字化部",
+    source: "行业峰会线索",
+    closeDate: "2027-01-28",
+    logs: [],
+  },
+  {
+    id: "d-8",
+    company: "沪港国际港口集团",
+    title: "集装箱口岸多式联运调度中台",
+    stage: "closed",
+    amountWan: 215,
+    owner: "周予安",
+    contact: "唐部长 · 信息部",
+    source: "标杆老客增购",
+    closeDate: "2026-12-22",
+    logs: [],
+  },
 ];
 
 export function CrmRevenuePipelineView({ isThumb = false }: { isThumb?: boolean }) {
@@ -257,15 +293,36 @@ export function CrmRevenuePipelineView({ isThumb = false }: { isThumb?: boolean 
     tone: STAGE_META[st].tone,
   }));
 
+  const [crmNav, setCrmNav] = useState("pipeline");
+
   return (
     <ConsoleShell
+      variant="obsidian-rail"
       brand={
         <span className="flex items-center gap-2">
-          <Briefcase className="size-4 text-accent" />
+          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+            <Briefcase className="size-3.5" />
+          </span>
           <span>Meridian CRM</span>
         </span>
       }
       brandBadge="Q1 预测"
+      sidebarWidth="w-[184px]"
+      sidebarItems={[
+        { id: "pipeline", label: "营收漏斗", icon: <Briefcase />, badge: deals.length, group: "销售推进" },
+        { id: "closed", label: "已签约回款", icon: <Briefcase />, badge: deals.filter((d) => d.stage === "closed").length, group: "销售推进" },
+      ]}
+      activeNav={crmNav}
+      onNavChange={(id) => {
+        setCrmNav(id);
+        setView(id === "closed" ? "table" : "kanban");
+      }}
+      sidebarFooter={
+        <div className="flex items-center justify-between">
+          <span>Q1 目标达成</span>
+          <span className="w-num font-semibold text-success">84%</span>
+        </div>
+      }
       headerLeft={
         <Segment
           size="sm"

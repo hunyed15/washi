@@ -61,9 +61,7 @@
     line-height: var(--w-text-sm-lh);
     line-break: strict;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: auto;
     caret-color: var(--w-accent);
   }
 
@@ -338,13 +336,42 @@ a:hover > .w-nudge-arrow {
   pointer-events: none;
 }
 
-/* Whisper-Tactile Hardware Buttons & Nested Bezel Trays (Light-Touch Plan A + Plan B Washi) */
+/* Crisp Hardware Buttons: kill HeroUI translateZ(0) GPU blur on Windows ClearType & raise boundary clarity */
+.button {
+  transform: none;
+  will-change: auto;
+  backface-visibility: visible;
+  -webkit-font-smoothing: auto;
+}
+
+.button[data-pressed="true"]:not([aria-expanded="true"]) {
+  transform: scale(0.985);
+}
+
+.button--outline {
+  background-color: var(--w-surface);
+  color: var(--w-fg);
+  border: 1px solid var(--w-border-strong);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --button-bg: var(--w-surface);
+  --button-bg-hover: var(--w-surface-muted);
+  --button-bg-pressed: var(--w-surface-hover);
+  --button-fg: var(--w-fg);
+}
+
+.button--outline:hover,
+.button--outline[data-hovered="true"] {
+  border-color: color-mix(in srgb, var(--w-fg) 30%, transparent);
+  background-color: var(--w-surface-muted);
+}
+
 .w-btn-primary {
   background-color: var(--w-accent);
   color: var(--w-accent-fg);
+  border: 1px solid rgba(10, 42, 110, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 1px 2px rgba(14, 21, 37, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(15, 23, 42, 0.16);
   --button-bg: var(--w-accent);
   --button-bg-hover: var(--w-accent-hover);
   --button-bg-pressed: var(--w-accent-hover);
@@ -354,16 +381,17 @@ a:hover > .w-nudge-arrow {
 .w-btn-primary:hover {
   background-color: var(--w-accent-hover);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 2px 5px -1px rgba(14, 21, 37, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 5px -1px rgba(15, 23, 42, 0.2);
 }
 
 .w-btn-ink {
   background-color: var(--w-fg);
   color: var(--w-surface);
+  border: 1px solid rgba(15, 23, 42, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 1px 2px rgba(14, 21, 37, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(15, 23, 42, 0.18);
   --button-bg: var(--w-fg);
   --button-bg-hover: color-mix(in oklab, var(--w-fg) 88%, var(--w-surface) 12%);
   --button-bg-pressed: color-mix(in oklab, var(--w-fg) 82%, var(--w-surface) 18%);
@@ -371,29 +399,46 @@ a:hover > .w-nudge-arrow {
 }
 
 .w-btn-danger {
+  border: 1px solid rgba(120, 14, 24, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 1px 2px rgba(17, 18, 20, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(15, 23, 42, 0.16);
 }
 
 .w-btn-secondary {
   background-color: var(--w-surface);
   color: var(--w-fg);
   border: 1px solid var(--w-border-strong);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 1px 1.5px rgba(14, 21, 37, 0.035);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --button-bg: var(--w-surface);
+  --button-bg-hover: var(--w-surface-muted);
+  --button-bg-pressed: var(--w-surface-hover);
+  --button-fg: var(--w-fg);
 }
 
-.w-btn-secondary:hover {
+.w-btn-secondary:hover,
+.w-btn-secondary[data-hovered="true"] {
   background-color: var(--w-surface-muted);
+  border-color: color-mix(in srgb, var(--w-fg) 30%, transparent);
 }
 
 [data-theme="dark"] .w-btn-secondary,
-.dark .w-btn-secondary {
+.dark .w-btn-secondary,
+[data-theme="dark"] .button--outline,
+.dark .button--outline {
+  background-color: var(--w-surface-muted);
+  border-color: var(--w-border-strong);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.25);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+[data-theme="dark"] .w-btn-secondary:hover,
+.dark .w-btn-secondary:hover,
+[data-theme="dark"] .button--outline:hover,
+.dark .button--outline:hover {
+  background-color: var(--w-surface-hover);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .w-hero-canvas {
@@ -676,6 +721,128 @@ a:hover > .w-nudge-arrow {
 .w-qdata-notice {
   background: linear-gradient(90deg, #fff9ec 0%, #fffdf7 100%);
   border: 1px solid #f5dca4;
+}
+
+/* Commercial-grade enterprise & modern dark-accent surface primitives (Direction A) */
+.w-enterprise-sidebar {
+  background: linear-gradient(180deg, #0b1b36 0%, #10264a 58%, #0a1830 100%);
+  color: #dbe8ff;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.w-obsidian-panel {
+  background: linear-gradient(180deg, #101521 0%, #0b0f18 100%);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 28px -10px rgba(15, 23, 42, 0.35);
+}
+
+.w-obsidian-card {
+  background: linear-gradient(135deg, #111827 0%, #172033 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px -8px rgba(15, 23, 42, 0.32);
+}
+
+.w-obsidian-rail {
+  background: #111622;
+  color: #cbd5e1;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.w-icon-tile-blue {
+  background: linear-gradient(145deg, #e8f1ff 0%, #d4e6ff 100%);
+  color: #1052c6;
+  border: 1px solid rgba(22, 100, 229, 0.16);
+}
+
+.w-icon-tile-green {
+  background: linear-gradient(145deg, #e6f7f0 0%, #cef0e2 100%);
+  color: #046c4a;
+  border: 1px solid rgba(15, 159, 110, 0.18);
+}
+
+.w-icon-tile-amber {
+  background: linear-gradient(145deg, #fef3e4 0%, #fde4c4 100%);
+  color: #9a420b;
+  border: 1px solid rgba(224, 111, 31, 0.18);
+}
+
+.w-icon-tile-red {
+  background: linear-gradient(145deg, #fdecef 0%, #fad6dc 100%);
+  color: #961522;
+  border: 1px solid rgba(217, 45, 62, 0.18);
+}
+
+.w-icon-tile-slate {
+  background: linear-gradient(145deg, #edf1f7 0%, #e1e7f0 100%);
+  color: #1e293b;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="dark"] .w-icon-tile-blue,
+.dark .w-icon-tile-blue {
+  background: rgba(37, 99, 235, 0.2);
+  color: #93c5fd;
+  border-color: rgba(147, 197, 253, 0.22);
+}
+
+[data-theme="dark"] .w-icon-tile-green,
+.dark .w-icon-tile-green {
+  background: rgba(32, 201, 144, 0.18);
+  color: #73e6bf;
+  border-color: rgba(115, 230, 191, 0.22);
+}
+
+[data-theme="dark"] .w-icon-tile-amber,
+.dark .w-icon-tile-amber {
+  background: rgba(245, 147, 66, 0.18);
+  color: #fac08b;
+  border-color: rgba(250, 192, 139, 0.22);
+}
+
+[data-theme="dark"] .w-icon-tile-red,
+.dark .w-icon-tile-red {
+  background: rgba(217, 45, 62, 0.2);
+  color: #fca5ad;
+  border-color: rgba(252, 165, 173, 0.22);
+}
+
+[data-theme="dark"] .w-icon-tile-slate,
+.dark .w-icon-tile-slate {
+  background: rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+  border-color: rgba(226, 232, 240, 0.18);
+}
+
+.w-landing-grid-bg {
+  background-color: var(--w-surface);
+  background-image:
+    radial-gradient(ellipse 68% 54% at 50% -10%, rgba(22, 100, 229, 0.085) 0%, transparent 72%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.038) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+[data-theme="dark"] .w-landing-grid-bg,
+.dark .w-landing-grid-bg {
+  background-color: var(--w-canvas);
+  background-image:
+    radial-gradient(ellipse 68% 54% at 50% -10%, rgba(37, 99, 235, 0.16) 0%, transparent 72%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Crisp gallery thumbnails: prevent nested GPU layers inside scaled cards from blurring */
+.w-thumb-stage,
+.w-thumb-stage * {
+  will-change: auto !important;
+  backface-visibility: visible !important;
 }
 
 [data-theme="dark"] .w-qdata-sidebar,

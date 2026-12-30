@@ -91,7 +91,7 @@ def run_check() -> int:
               return { lightAccent, lightCanvas, govAccent, washiCanvas, washiDarkAccent, washiDarkCanvas, washiDarkSuccess };
             }""")
             print("[TOKENS]", token_check)
-            if token_check["lightAccent"].lower() not in ("#0066ff", "#06f"):
+            if token_check["lightAccent"].lower() != "#1664e5":
                 failures.append(f"Unexpected default light accent: {token_check['lightAccent']}")
             if token_check["govAccent"].lower() != "#1468e0":
                 failures.append(f"Unexpected gov-blue accent: {token_check['govAccent']}")
@@ -113,6 +113,16 @@ def run_check() -> int:
             print("[FOCUS-REST]", focus_rest)
             if focus_rest.get("found") and focus_rest.get("outlineStyle") != "none":
                 failures.append(f".w-focus-ring leaked outline at rest: {focus_rest}")
+
+            # Verify resting .button has transform: none (no HeroUI translateZ(0) ClearType GPU blur)
+            btn_transform = page.evaluate("""() => {
+              const btn = document.querySelector('button.button');
+              return btn ? getComputedStyle(btn).transform : 'missing';
+            }""")
+            if btn_transform != "none":
+                failures.append(f"Resting .button has non-none transform (causes Windows GPU blur): {btn_transform}")
+            else:
+                print(f"[PASS] resting .button transform = {btn_transform}")
 
             # Verify compact density aligns Button height with --w-h-sm
             compact_ok = page.evaluate("""() => {
@@ -177,13 +187,21 @@ def run_check() -> int:
                 assert_no_overflow(page, f"tpl-{tid}")
                 if shot_dir and tid in (
                     "dataops-studio",
+                    "dataops-studio",
+                    "cloud-ops-hub",
+                    "rbac-iam-console",
                     "gov-affairs-workbench",
                     "saas-issue-tracker",
+                    "saas-billing-settings",
                     "crm-revenue-pipeline",
                     "product-landing",
+                    "dev-docs-playground",
                     "agent-desktop-studio",
+                    "desktop-db-studio",
                     "app-mobile-office",
+                    "app-fintech-assistant",
                     "mini-retail-order",
+                    "mini-service-booking",
                 ):
                     page.screenshot(path=str(Path(shot_dir) / f"tpl-{tid}.png"), full_page=False)
 
@@ -195,7 +213,7 @@ def run_check() -> int:
             ctx, page, errs = open_ctx("dark", 1440, 900)
             assert_no_overflow(page, "home-dark-1440")
             dark_bg = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--w-canvas').trim()")
-            if dark_bg.lower() != "#0b0c0e":
+            if dark_bg.lower() != "#0b0d11":
                 failures.append(f"Unexpected dark canvas token: {dark_bg}")
             else:
                 print(f"[PASS] dark canvas token = {dark_bg}")

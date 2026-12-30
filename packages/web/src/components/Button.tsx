@@ -75,10 +75,10 @@ export function Button({
       isDisabled={isDisabled || pending}
       isIconOnly={onlyIcon}
       className={cn(
-        "w-touch-target rounded-[8px] font-medium transition-[background-color,box-shadow,border-color,color,transform] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)] active:translate-y-[0.5px] motion-reduce:active:translate-y-0",
+        "w-touch-target rounded-[8px] font-medium leading-none transition-[background-color,box-shadow,border-color,color] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)]",
         variant === "primary" && "w-btn-primary",
         variant === "ink" && "w-btn-ink",
-        variant === "secondary" && "w-btn-secondary",
+        (variant === "secondary" || variant === "outline") && "w-btn-secondary",
         variant === "danger" && "w-btn-danger",
         size === "xs" &&
           (onlyIcon

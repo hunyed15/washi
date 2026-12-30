@@ -134,6 +134,50 @@ const INITIAL_ISSUES: IssueItem[] = [
     updatedAt: "昨日",
     comments: [],
   },
+  {
+    id: "i-7",
+    key: "LIN-495",
+    title: "支持批量导入 Jira CSV 并自动映射迭代周期",
+    status: "backlog",
+    priority: "medium",
+    label: "Platform",
+    assignee: "林书瑶",
+    updatedAt: "昨日",
+    comments: [],
+  },
+  {
+    id: "i-8",
+    key: "LIN-488",
+    title: "工作区成员权限变更同步写入实时审计流",
+    status: "progress",
+    priority: "high",
+    label: "Security",
+    assignee: "苏静怡",
+    updatedAt: "45 分钟前",
+    comments: [],
+  },
+  {
+    id: "i-9",
+    key: "LIN-484",
+    title: "修复 Safari 下虚拟滚动表格横向粘性列抖动",
+    status: "review",
+    priority: "medium",
+    label: "Frontend",
+    assignee: "林书瑶",
+    updatedAt: "1 小时前",
+    comments: [],
+  },
+  {
+    id: "i-10",
+    key: "LIN-471",
+    title: "重构键盘快捷键引擎支持多序列按键组合",
+    status: "done",
+    priority: "high",
+    label: "Core",
+    assignee: "陈知远",
+    updatedAt: "2 天前",
+    comments: [],
+  },
 ];
 
 const STATUS_META: Record<IssueStatus, { label: string; tone: "neutral" | "accent" | "warning" | "success" }> = {
@@ -306,19 +350,37 @@ export function SaasIssueTrackerView({ isThumb = false }: { isThumb?: boolean })
     [issues]
   );
 
+  const doneCount = issues.filter((i) => i.status === "done").length;
+  const sprintPct = Math.round((doneCount / Math.max(1, issues.length)) * 100);
+
   return (
     <ConsoleShell
+      variant="obsidian-rail"
       brand={
         <span className="flex items-center gap-2">
-          <ListCheck className="size-4 text-accent" />
+          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-fg text-surface">
+            <ListCheck className="size-3.5" />
+          </span>
           <span>Linearis</span>
         </span>
       }
       brandBadge="Sprint 24"
+      sidebarWidth="w-[196px]"
       sidebarItems={[
-        { id: "sprint", label: "当前迭代", icon: <Layers />, badge: issues.length, group: "工作区" },
-        { id: "inbox", label: "待规划收件箱", icon: <ListCheck />, badge: issues.filter((i) => i.status === "backlog").length, group: "工作区" },
+        { id: "sprint", label: "当前迭代", icon: <Layers />, badge: issues.length, group: "研发协作" },
+        { id: "inbox", label: "待规划收件箱", icon: <ListCheck />, badge: issues.filter((i) => i.status === "backlog").length, group: "研发协作" },
       ]}
+      sidebarFooter={
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span>Sprint 24 燃尽进度</span>
+            <span className="w-num font-medium text-accent-fg">{sprintPct}%</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-accent-fg/15">
+            <div className="h-full rounded-full bg-accent" style={{ width: `${sprintPct}%` }} />
+          </div>
+        </div>
+      }
       activeNav={nav}
       onNavChange={setNav}
       headerLeft={
@@ -690,13 +752,17 @@ export function SaasBillingSettingsView({ isThumb = false }: { isThumb?: boolean
 
   return (
     <ConsoleShell
+      variant="obsidian-rail"
       brand={
         <span className="flex items-center gap-2">
-          <CreditCard className="size-4 text-accent" />
+          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+            <CreditCard className="size-3.5" />
+          </span>
           <span>PulseCloud</span>
         </span>
       }
       brandBadge="工作区设置"
+      sidebarWidth="w-[200px]"
       sidebarItems={[
         { id: "usage", label: "用量与账单", icon: <Receipt />, group: "计费中心" },
         { id: "plans", label: "订阅套餐", icon: <Briefcase />, group: "计费中心" },
@@ -706,25 +772,42 @@ export function SaasBillingSettingsView({ isThumb = false }: { isThumb?: boolean
       ]}
       activeNav={section}
       onNavChange={(id) => setSection(id as typeof section)}
+      sidebarFooter={
+        <div className="flex items-center justify-between">
+          <span>企业主账户</span>
+          <span className="rounded-[4px] bg-accent/30 px-1.5 py-0.5 text-[10px] font-medium text-accent-fg">PRO</span>
+        </div>
+      }
       statusLeft={<span>当前方案：{currentPlan.toUpperCase()} · {billingCycle === "annual" ? "按年结算" : "按月结算"}</span>}
       statusRight={<span className="w-num">下次扣费日 2027-01-01</span>}
     >
       <div className="flex min-h-0 flex-1 justify-center overflow-y-auto p-5">
-        <div className="flex w-full max-w-[780px] flex-col gap-5">
+        <div className="flex w-full max-w-[820px] flex-col gap-4">
           {section === "usage" && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-separator pb-3">
-                <div>
-                  <h1 className="text-[17px] font-semibold tracking-[-0.015em] text-fg">
-                    周期用量与账单明细
-                  </h1>
-                  <p className="text-[12.5px] text-fg-muted">
-                    计费周期 2026-12-01 至 2026-12-31 · 实时按千次请求计量
-                  </p>
+              {/* Obsidian Pro Plan Summary Card */}
+              <div className="w-obsidian-card flex flex-wrap items-center justify-between gap-4 rounded-[12px] px-5 py-4">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-[5px] bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-fg">
+                      {currentPlan.toUpperCase()} PLAN
+                    </span>
+                    <span className="text-[12px] text-accent-fg/70">
+                      {billingCycle === "annual" ? "按年结算 · 已享 8 折" : "按月结算"} · 12 个活跃席位
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <span className="w-num text-[24px] font-bold tracking-[-0.02em] text-accent-fg">
+                      ¥4,680
+                    </span>
+                    <span className="text-[12.5px] text-accent-fg/70">/ 月 · 下次出账 2027-01-01</span>
+                  </div>
                 </div>
-                <Button variant="secondary" size="sm" onPress={() => setSection("plans")}>
-                  管理订阅方案
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button variant="primary" size="sm" onPress={() => setSection("plans")}>
+                    管理订阅方案
+                  </Button>
+                </div>
               </div>
 
               <div className="w-paper flex flex-col gap-3 rounded-[12px] p-4">

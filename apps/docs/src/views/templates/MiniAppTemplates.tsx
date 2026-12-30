@@ -36,22 +36,33 @@ import { MobileDeviceStage } from "./TemplateShell";
 
 interface DrinkItem {
   id: string;
+  category: "signature" | "fruit" | "latte";
   name: string;
   desc: string;
+  sales: string;
   price: number;
   tag?: string;
+  tileClass: string;
+  monogram: string;
 }
 
+const DRINK_CATS = [
+  { id: "signature", label: "当季招牌" },
+  { id: "fruit", label: "鲜果冷萃" },
+  { id: "latte", label: "燕麦拿铁" },
+] as const;
+
 const DRINKS: DrinkItem[] = [
-  { id: "d1", name: "岚山焙茶鲜乳", desc: "宇治一段焙茶 · 低温鲜奶 · 轻烘烤香", price: 18, tag: "招牌" },
-  { id: "d2", name: "青提冷萃毛尖", desc: "当季阳光玫瑰 · 现萃明前绿茶", price: 21, tag: "当季" },
-  { id: "d3", name: "桂花酒酿燕麦拿铁", desc: "金桂蜜酿 · 0 乳糖醇厚燕麦", price: 22 },
-  { id: "d4", name: "冰摇白桃乌龙", desc: "蜜桃果肉 · 高山清香乌龙", price: 16 },
+  { id: "d1", category: "signature", name: "岚山焙茶鲜乳", desc: "宇治一段焙茶 · 低温鲜奶", sales: "月售 1.8k", price: 18, tag: "招牌", tileClass: "w-icon-tile-amber", monogram: "焙" },
+  { id: "d2", category: "fruit", name: "青提冷萃毛尖", desc: "阳光玫瑰 · 现萃明前绿茶", sales: "月售 1.2k", price: 21, tag: "当季", tileClass: "w-icon-tile-green", monogram: "提" },
+  { id: "d3", category: "latte", name: "桂花酒酿燕麦拿铁", desc: "金桂蜜酿 · 0 乳糖燕麦", sales: "月售 960", price: 22, tag: "热销", tileClass: "w-icon-tile-blue", monogram: "桂" },
+  { id: "d4", category: "fruit", name: "冰摇白桃乌龙", desc: "蜜桃果肉 · 高山清香乌龙", sales: "月售 840", price: 16, tileClass: "w-icon-tile-red", monogram: "桃" },
 ];
 
 export function MiniRetailOrderView({ isThumb = false }: { isThumb?: boolean }) {
   const isDark = useIsDarkMode();
   const [tab, setTab] = useState("order");
+  const [activeCat, setActiveCat] = useState<"all" | DrinkItem["category"]>("all");
   const [specDrink, setSpecDrink] = useState<DrinkItem | null>(null);
   const [ice, setIce] = useState("少冰");
   const [sugar, setSugar] = useState("三分糖");
@@ -102,17 +113,92 @@ export function MiniRetailOrderView({ isThumb = false }: { isThumb?: boolean }) 
 
           <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
             {tab === "order" && (
-              <MiniCellGroup
-                title="当季现萃菜单（点击选规格）"
-                items={DRINKS.map((d) => ({
-                  id: d.id,
-                  label: d.name,
-                  description: d.desc,
-                  value: `¥${d.price}`,
-                  badge: d.tag,
-                  onPress: () => setSpecDrink(d),
-                }))}
-              />
+              <div className="flex flex-col gap-2.5">
+                {/* Warm Storefront Promo Card */}
+                <div className="w-obsidian-card flex items-center justify-between rounded-[12px] px-3.5 py-3">
+                  <div>
+                    <div className="text-[11px] opacity-75">当季限定 · 现萃直减</div>
+                    <div className="mt-0.5 text-[14px] font-bold">岚山焙茶系列领券立减 ¥3</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toast.success("已领取 ¥3 早间现萃立减券")}
+                    className="cursor-pointer rounded-full bg-accent px-3 py-1 text-[11.5px] font-semibold text-accent-fg"
+                  >
+                    立即领取
+                  </button>
+                </div>
+
+                {/* Category Filter Strip */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveCat("all")}
+                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium ${
+                      activeCat === "all"
+                        ? "bg-fg text-surface"
+                        : "border border-border bg-surface text-fg-secondary"
+                    }`}
+                  >
+                    全部现萃
+                  </button>
+                  {DRINK_CATS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setActiveCat(c.id)}
+                      className={`cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium ${
+                        activeCat === c.id
+                          ? "bg-fg text-surface"
+                          : "border border-border bg-surface text-fg-secondary"
+                      }`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Visual Drink Cards */}
+                <div className="flex flex-col gap-2">
+                  {DRINKS.filter((d) => activeCat === "all" || d.category === activeCat).map((d) => (
+                    <div
+                      key={d.id}
+                      className="flex items-center gap-3 rounded-[12px] border border-border bg-surface p-2.5"
+                    >
+                      <div
+                        className={`${d.tileClass} flex size-14 shrink-0 flex-col items-center justify-center rounded-[10px]`}
+                      >
+                        <span className="text-[18px] font-bold leading-none">{d.monogram}</span>
+                        <span className="mt-1 text-[9.5px] opacity-80">现萃</span>
+                      </div>
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-[13.5px] font-semibold text-fg">{d.name}</span>
+                          {d.tag && (
+                            <span className="rounded-[4px] bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent-soft-fg">
+                              {d.tag}
+                            </span>
+                          )}
+                        </div>
+                        <span className="truncate text-[11px] text-fg-secondary">{d.desc}</span>
+                        <div className="mt-1 flex items-center justify-between">
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="w-num text-[15px] font-bold text-fg">¥{d.price}</span>
+                            <span className="text-[10.5px] text-fg-muted">{d.sales}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setSpecDrink(d)}
+                            className="cursor-pointer rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-accent-fg"
+                          >
+                            选规格
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
 
             {tab === "pickup" && (
@@ -331,6 +417,17 @@ export function MiniServiceBookingView({ isThumb = false }: { isThumb?: boolean 
           <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 12 }}>
             {tab === "book" ? (
               <>
+                {/* Citizen Digital Pass Gov-Blue Banner */}
+                <div className="w-gov-blue-card flex items-center justify-between rounded-[12px] px-3.5 py-3">
+                  <div>
+                    <div className="text-[11px] opacity-85">实名认证已核验 · 一网通办</div>
+                    <div className="mt-0.5 text-[14.5px] font-bold">电子亮证与大厅预约</div>
+                  </div>
+                  <span className="w-num rounded-full bg-accent-fg/20 px-2.5 py-1 text-[11.5px] font-semibold">
+                    {activeBookingsCount} 笔预约
+                  </span>
+                </div>
+
                 <GridMenu
                   columns={4}
                   items={[

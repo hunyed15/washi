@@ -87,13 +87,22 @@ const FAQ_ITEMS = [
   },
 ];
 
+const EDGE_REGIONS = [
+  { id: "cn-east-1", name: "上海华东 POP", code: "SHA-01", latencyMs: 14, qps: "6,420", load: 74, status: "healthy" as const },
+  { id: "cn-north-2", name: "北京华北 POP", code: "BJS-02", latencyMs: 19, qps: "4,890", load: 61, status: "healthy" as const },
+  { id: "ap-sg-1", name: "新加坡亚太 POP", code: "SIN-01", latencyMs: 38, qps: "2,140", load: 43, status: "healthy" as const },
+  { id: "eu-de-1", name: "法兰克福欧区", code: "FRA-01", latencyMs: 64, qps: "830", load: 28, status: "standby" as const },
+];
+
 export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
   const [consoleTab, setConsoleTab] = useState<keyof typeof LIVE_CONSOLE_MODES>("routing");
+  const [activeRegion, setActiveRegion] = useState(EDGE_REGIONS[0].id);
   const [autoFailover, setAutoFailover] = useState(true);
   const [billing, setBilling] = useState<"monthly" | "annual">("annual");
   const [seats, setSeats] = useState(12);
 
   const activeMode = LIVE_CONSOLE_MODES[consoleTab];
+  const selectedPop = EDGE_REGIONS.find((r) => r.id === activeRegion) ?? EDGE_REGIONS[0];
   const discount = billing === "annual" ? 0.8 : 1;
   const starterTotal = Math.round(99 * seats * discount);
   const teamTotal = Math.round(280 * seats * discount);
@@ -101,101 +110,154 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-y-auto bg-canvas text-fg">
       {/* Crisp 52px Sticky Header */}
-      <header className="sticky top-0 z-20 flex h-13 shrink-0 items-center justify-between border-b border-border bg-surface/92 px-6 backdrop-blur-sm">
+      <header className="sticky top-0 z-20 flex h-13 shrink-0 items-center justify-between border-b border-border bg-surface/95 px-6 backdrop-blur-sm">
         <div className="flex items-center gap-6">
-          <span className="flex items-center gap-2 text-[14.5px] font-semibold tracking-[-0.02em] text-fg">
-            <Rocket className="size-4 text-accent" />
+          <span className="flex items-center gap-2 text-[14.5px] font-bold tracking-[-0.02em] text-fg">
+            <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-fg text-surface">
+              <Rocket className="size-3.5" />
+            </span>
             <span>Kestrel Cloud</span>
           </span>
-          <nav className="hidden items-center gap-5 text-[13px] text-fg-secondary md:flex">
+          <nav className="hidden items-center gap-5 text-[13px] font-medium text-fg-secondary md:flex">
             <a href="#arch" onClick={(e) => e.preventDefault()} className="hover:text-fg">架构能力</a>
             <a href="#pricing" onClick={(e) => e.preventDefault()} className="hover:text-fg">透明定价</a>
             <a href="#faq" onClick={(e) => e.preventDefault()} className="hover:text-fg">安全与合规</a>
           </nav>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="xs" onPress={() => toast.info("已切换至企业单点登录入口")}>
+          <Button variant="secondary" size="xs" onPress={() => toast.info("已切换至企业单点登录入口")}>
             控制台登录
           </Button>
-          <Button variant="primary" size="xs" onPress={() => toast.success("已创建 14 天全功能试用工作区")}>
+          <Button variant="ink" size="xs" onPress={() => toast.success("已创建 14 天全功能试用工作区")}>
             免费开始部署
           </Button>
         </div>
       </header>
 
-      {/* Asymmetric Flagship Hero: Typography Left + Real Interactive Console Slice Right */}
-      <section className="mx-auto grid w-full max-w-[1140px] grid-cols-1 items-center gap-8 px-6 py-10 lg:grid-cols-12 lg:py-14">
-        <div className="flex flex-col items-start gap-5 lg:col-span-5">
-          <h1 className="text-[32px] font-semibold leading-[1.14] tracking-[-0.03em] text-fg md:text-[38px]">
-            为关键业务打造的低延迟 AI 推理与专网调度底座
-          </h1>
-          <p className="max-w-[44ch] text-[14.5px] leading-[23px] text-fg-secondary">
-            统一接管多模型边缘路由、敏感字段国密脱敏与全链路合规审计，让团队在单一声明式配置中稳定承载生产级流量。
-          </p>
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <Button variant="primary" size="md" onPress={() => toast.success("正在初始化华东区生产工作区…")}>
-              <span>立即接入工作区</span>
-              <ArrowRight className="size-4" />
-            </Button>
-            <Button variant="secondary" size="md" onPress={() => setConsoleTab("audit")}>
-              查看合规审计样本
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-separator pt-4 text-[12px] text-fg-muted">
-            <span className="w-num">99.99% SLA 赔付承诺</span>
-            <span>ISO 27001 · 等保三级</span>
-            <span>15 分钟无痛兼容 OpenAI SDK</span>
-          </div>
-        </div>
-
-        {/* Live Interactive Product Console Slice */}
-        <div className="w-paper flex flex-col overflow-hidden rounded-[14px] lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-separator bg-surface-muted px-4 py-2.5">
-            <Segment
-              size="sm"
-              value={consoleTab}
-              onChange={(v) => setConsoleTab(v as keyof typeof LIVE_CONSOLE_MODES)}
-              options={[
-                { value: "routing", label: "边缘路由" },
-                { value: "private", label: "私有专网" },
-                { value: "audit", label: "合规留痕" },
-              ]}
-            />
-            <Switch
-              size="sm"
-              checked={autoFailover}
-              onChange={setAutoFailover}
-              label="故障自动摘除"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 divide-x divide-separator border-b border-separator bg-surface">
-            <div className="px-4 py-3">
-              <div className="text-[11px] text-fg-muted">中位延迟</div>
-              <div className="w-num mt-0.5 text-[16px] font-semibold text-fg">
-                {autoFailover ? activeMode.latency : "31 ms"}
-              </div>
+      {/* Editorial Precision Hero on Subtle Grid Surface + Obsidian Interactive Edge Cockpit */}
+      <section className="w-landing-grid-bg border-b border-border">
+        <div className="mx-auto grid w-full max-w-[1140px] grid-cols-1 items-center gap-8 px-6 py-10 lg:grid-cols-12 lg:py-12">
+          <div className="flex flex-col items-start gap-4 lg:col-span-5">
+            <h1 className="text-[32px] font-bold leading-[1.14] tracking-[-0.03em] text-fg md:text-[38px]">
+              低延迟 AI 推理与专网调度底座
+            </h1>
+            <p className="max-w-[44ch] text-[14.5px] leading-[23px] text-fg-secondary">
+              统一接管多模型边缘路由、敏感字段国密脱敏与全链路合规审计，让关键业务在单一声明式网关中稳定承载生产级流量。
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Button variant="primary" size="md" onPress={() => toast.success("正在初始化华东区生产工作区…")}>
+                <span>立即接入工作区</span>
+                <ArrowRight className="size-4" />
+              </Button>
+              <Button variant="secondary" size="md" onPress={() => setConsoleTab("audit")}>
+                查看审计回执
+              </Button>
             </div>
-            <div className="px-4 py-3">
-              <div className="text-[11px] text-fg-muted">P99 尾延迟</div>
-              <div className="w-num mt-0.5 text-[16px] font-semibold text-fg">
-                {autoFailover ? activeMode.p99 : "94 ms"}
+            <div className="grid w-full grid-cols-3 gap-3 border-t border-border pt-4">
+              <div>
+                <div className="w-num text-[17px] font-bold text-fg">99.99%</div>
+                <div className="text-[11.5px] text-fg-muted">多活 SLA 赔付</div>
               </div>
-            </div>
-            <div className="px-4 py-3">
-              <div className="text-[11px] text-fg-muted">吞吐规格</div>
-              <div className="w-num mt-0.5 text-[16px] font-semibold text-accent">
-                {activeMode.throughput}
+              <div>
+                <div className="w-num text-[17px] font-bold text-fg">&lt; 18ms</div>
+                <div className="text-[11.5px] text-fg-muted">边缘首包路由</div>
+              </div>
+              <div>
+                <div className="w-num text-[17px] font-bold text-fg">等保三级</div>
+                <div className="text-[11.5px] text-fg-muted">国密 SM4 隧道</div>
               </div>
             </div>
           </div>
 
-          <div className="p-4">
-            <CodeBlock
-              filename={activeMode.label}
-              language={consoleTab === "audit" ? "json" : consoleTab === "private" ? "bash" : "ts"}
-              code={activeMode.snippet}
-            />
+          {/* Obsidian Dark Live Edge Topology Cockpit (Replaces generic v0 code-box hero) */}
+          <div data-theme="dark" className="w-obsidian-panel flex flex-col overflow-hidden rounded-[14px] lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+              <div className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-success" />
+                <span className="font-mono text-[12px] font-medium text-fg">
+                  EDGE FABRIC · {selectedPop.code}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Segment
+                  size="sm"
+                  value={consoleTab}
+                  onChange={(v) => setConsoleTab(v as keyof typeof LIVE_CONSOLE_MODES)}
+                  options={[
+                    { value: "routing", label: "边缘路由" },
+                    { value: "private", label: "私有专网" },
+                    { value: "audit", label: "合规留痕" },
+                  ]}
+                />
+                <Switch
+                  size="sm"
+                  checked={autoFailover}
+                  onChange={setAutoFailover}
+                  label="自动摘除"
+                />
+              </div>
+            </div>
+
+            {/* Interactive Regional POP Grid */}
+            <div className="grid grid-cols-2 gap-2.5 border-b border-border p-3.5 sm:grid-cols-4">
+              {EDGE_REGIONS.map((pop) => {
+                const selected = pop.id === activeRegion;
+                const displayLatency = autoFailover ? pop.latencyMs : pop.latencyMs + 22;
+                return (
+                  <button
+                    key={pop.id}
+                    type="button"
+                    onClick={() => setActiveRegion(pop.id)}
+                    className={cn(
+                      "flex cursor-pointer flex-col gap-1.5 rounded-[9px] border p-2.5 text-left transition-colors",
+                      selected
+                        ? "border-accent bg-accent-soft"
+                        : "border-border bg-surface-muted/70 hover:border-border-strong"
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[11px] font-semibold text-fg">{pop.code}</span>
+                      <span className={cn("size-1.5 rounded-full", pop.status === "healthy" ? "bg-success" : "bg-warning")} />
+                    </div>
+                    <div className="truncate text-[11.5px] text-fg-secondary">{pop.name}</div>
+                    <div className="w-num flex items-baseline justify-between pt-0.5">
+                      <span className="text-[14px] font-bold text-fg">{displayLatency} ms</span>
+                      <span className="text-[10.5px] text-fg-muted">{pop.qps}/s</span>
+                    </div>
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-surface">
+                      <div className="h-full rounded-full bg-accent" style={{ width: `${pop.load}%` }} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 divide-x divide-border border-b border-border bg-surface/40">
+              <div className="px-4 py-2.5">
+                <div className="text-[11px] text-fg-muted">当前主路由节点</div>
+                <div className="mt-0.5 text-[13.5px] font-semibold text-fg">{selectedPop.name}</div>
+              </div>
+              <div className="px-4 py-2.5">
+                <div className="text-[11px] text-fg-muted">P99 尾延迟</div>
+                <div className="w-num mt-0.5 text-[13.5px] font-semibold text-success-fg">
+                  {autoFailover ? activeMode.p99 : "94 ms"}
+                </div>
+              </div>
+              <div className="px-4 py-2.5">
+                <div className="text-[11px] text-fg-muted">吞吐规格</div>
+                <div className="w-num mt-0.5 text-[13.5px] font-semibold text-accent-soft-fg">
+                  {activeMode.throughput}
+                </div>
+              </div>
+            </div>
+
+            <div className="p-3.5">
+              <CodeBlock
+                filename={`${selectedPop.code.toLowerCase()} · ${activeMode.label}`}
+                language={consoleTab === "audit" ? "json" : consoleTab === "private" ? "bash" : "ts"}
+                code={activeMode.snippet}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -604,8 +666,11 @@ export function DevDocsPlaygroundView({ isThumb = false }: { isThumb?: boolean }
           </div>
         </main>
 
-        {/* Right Sticky Multi-Language Code + Live Try-It Sandbox */}
-        <aside className="flex flex-col gap-3.5 overflow-y-auto border-l border-border bg-surface p-4">
+        {/* Right Sticky Obsidian Dark SDK Console + Live Try-It Sandbox (Stripe Docs Dual-Tone) */}
+        <aside
+          data-theme="dark"
+          className="flex flex-col gap-3.5 overflow-y-auto border-l border-border bg-canvas p-4 text-fg"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[12.5px] font-semibold text-fg">SDK 调用示例</span>
             <Segment

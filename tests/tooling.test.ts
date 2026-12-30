@@ -240,7 +240,7 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
       params: { name: "washi_get_tokens", arguments: { format: "dtcg" } },
     });
     const dtcgParsed = JSON.parse(dtcgTokens?.result?.content?.[0]?.text ?? "{}");
-    expect(dtcgParsed.color.light.accent.$value).toBe("#0066FF");
+    expect(dtcgParsed.color.light.accent.$value).toBe("#1664E5");
     expect(dtcgParsed.color.light.accent.$type).toBe("color");
 
     const resList = handleJsonRpcMessage({ jsonrpc: "2.0", id: 15, method: "resources/list" });

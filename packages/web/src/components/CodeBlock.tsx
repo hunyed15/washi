@@ -12,6 +12,8 @@ export interface CodeBlockProps {
   filename?: string;
   showLineNumbers?: boolean;
   maxHeightClass?: string;
+  /** Override syntax highlight theme; defaults to "auto" (respects nearest [data-theme] ancestor or global theme) */
+  theme?: "auto" | "light" | "dark";
   className?: string;
 }
 
@@ -165,15 +167,41 @@ export function CodeBlock({
   filename,
   showLineNumbers = true,
   maxHeightClass,
+  theme = "auto",
   className,
 }: CodeBlockProps) {
   const { messages } = useWashi();
-  const isDark = useIsDarkMode();
+  const globalDark = useIsDarkMode();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [scopedDark, setScopedDark] = useState<boolean | null>(null);
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const [shikiLines, setShikiLines] = useState<ThemedToken[][] | null>(null);
   const cleanCode = code.replace(/\n$/, "");
   const lines = cleanCode.split("\n");
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || theme !== "auto") {
+      setScopedDark(null);
+      return;
+    }
+    const themedAncestor = el.closest<HTMLElement>("[data-theme], .dark, .light");
+    if (!themedAncestor) {
+      setScopedDark(null);
+      return;
+    }
+    const attr = themedAncestor.getAttribute("data-theme");
+    if (attr === "dark" || themedAncestor.classList.contains("dark")) {
+      setScopedDark(true);
+    } else if (attr === "light" || themedAncestor.classList.contains("light")) {
+      setScopedDark(false);
+    } else {
+      setScopedDark(null);
+    }
+  }, [theme, globalDark]);
+
+  const isDark = theme === "dark" ? true : theme === "light" ? false : (scopedDark ?? globalDark);
 
   useEffect(() => {
     return () => {
@@ -220,7 +248,7 @@ export function CodeBlock({
   };
 
   return (
-    <div className={cn("w-paper overflow-hidden rounded-[12px]", className)}>
+    <div ref={rootRef} className={cn("w-paper overflow-hidden rounded-[12px]", className)}>
       <div className="flex items-center justify-between border-b border-separator bg-surface-muted/50 px-3.5 py-2">
         <div className="flex items-center gap-2 text-[12px]">
           <Code className="size-3.5 text-fg-muted" />

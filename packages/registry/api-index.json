@@ -3101,7 +3101,7 @@
       "platform": "web",
       "category": "data",
       "file": "packages/web/src/components/CodeBlock.tsx",
-      "line": 162,
+      "line": 164,
       "props": [
         {
           "name": "code",
@@ -3129,6 +3129,13 @@
           "name": "maxHeightClass",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "theme",
+          "type": "\"auto\" | \"light\" | \"dark\"",
+          "required": false,
+          "defaultValue": "\"auto\"",
+          "description": "Override syntax highlight theme; defaults to \"auto\" (respects nearest [data-theme] ancestor or global theme)"
         },
         {
           "name": "className",
@@ -4153,7 +4160,7 @@
       "platform": "web",
       "category": "data",
       "file": "packages/web/src/components/CodeBlock.tsx",
-      "line": 306,
+      "line": 334,
       "props": [
         {
           "name": "filename",

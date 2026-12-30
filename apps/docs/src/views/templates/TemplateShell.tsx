@@ -10,10 +10,19 @@ export interface ShellNavItem {
   group?: string;
 }
 
+export interface ShellTopTab {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+}
+
 export interface ConsoleShellProps {
   brand: ReactNode;
   brandBadge?: string;
-  variant?: "default" | "gov-blue";
+  variant?: "default" | "gov-blue" | "enterprise-navy" | "obsidian-rail";
+  topTabs?: ShellTopTab[];
+  activeTopTab?: string;
+  onTopTabChange?: (id: string) => void;
   sidebarItems?: ShellNavItem[];
   activeNav?: string;
   onNavChange?: (id: string) => void;
@@ -33,18 +42,25 @@ export interface ConsoleShellProps {
 }
 
 /**
- * High-precision enterprise console shell shared across Middle Platform, Admin, SaaS & CRM templates.
- * Restrained 48px header, clean 1px hairlines, optional gov-blue WCAG AA surface variant.
+ * Scenario-authentic enterprise & SaaS application shell.
+ * Supports:
+ * - "enterprise-navy": Alibaba Cloud / qData deep navy sidebar + crisp white module topbar
+ * - "gov-blue": Chinese Gov bright-blue header + sky-blue sidebar (WCAG AA)
+ * - "obsidian-rail": Modern Linear/Stripe dark-slate navigation rail + crisp light workspace
+ * - "default": High-contrast porcelain & white workstation shell
  */
 export function ConsoleShell({
   brand,
   brandBadge,
   variant = "default",
+  topTabs,
+  activeTopTab,
+  onTopTabChange,
   sidebarItems,
   activeNav,
   onNavChange,
   sidebarFooter,
-  sidebarWidth = "w-[208px]",
+  sidebarWidth = "w-[212px]",
   headerLeft,
   headerRight,
   searchPlaceholder,
@@ -58,6 +74,9 @@ export function ConsoleShell({
   className,
 }: ConsoleShellProps) {
   const isGov = variant === "gov-blue";
+  const isNavy = variant === "enterprise-navy";
+  const isObsidian = variant === "obsidian-rail";
+  const hasDarkSidebar = isNavy || isObsidian;
   const groups = sidebarItems ? Array.from(new Set(sidebarItems.map((i) => i.group ?? ""))) : [];
 
   return (
@@ -72,7 +91,12 @@ export function ConsoleShell({
         )}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex items-center gap-2 font-semibold tracking-[-0.015em]">
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-2 font-semibold tracking-[-0.015em]",
+              isNavy && "pr-1"
+            )}
+          >
             {brand}
             {brandBadge && (
               <span
@@ -80,13 +104,40 @@ export function ConsoleShell({
                   "rounded-[5px] px-1.5 py-0.5 text-[11px] font-medium",
                   isGov
                     ? "bg-fg/20 text-accent-fg"
-                    : "border border-border bg-surface-muted text-fg-muted"
+                    : "border border-border bg-surface-muted text-fg-secondary"
                 )}
               >
                 {brandBadge}
               </span>
             )}
           </div>
+
+          {topTabs && topTabs.length > 0 && (
+            <nav className="hidden items-center gap-1 border-l border-border pl-3 lg:flex">
+              {topTabs.map((tab) => {
+                const isActive = tab.id === activeTopTab;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => onTopTabChange?.(tab.id)}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors",
+                      isActive
+                        ? "bg-accent text-accent-fg shadow-xs"
+                        : isGov
+                          ? "text-accent-fg/85 hover:bg-accent-fg/15"
+                          : "text-fg-secondary hover:bg-surface-muted hover:text-fg"
+                    )}
+                  >
+                    {tab.icon && <span className="[&_svg]:size-3.5">{tab.icon}</span>}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+
           {headerLeft && (
             <div
               className={cn(
@@ -129,7 +180,7 @@ export function ConsoleShell({
                 "relative inline-flex size-7.5 items-center justify-center rounded-[7px]",
                 isGov
                   ? "bg-accent-fg/12 text-accent-fg"
-                  : "border border-border bg-surface text-fg-secondary"
+                  : "border border-border-strong bg-surface text-fg-secondary"
               )}
             >
               <Bell className="size-3.5" />
@@ -148,18 +199,29 @@ export function ConsoleShell({
         {sidebarItems && sidebarItems.length > 0 && (
           <aside
             className={cn(
-              "hidden shrink-0 flex-col border-r border-border md:flex",
-              isGov ? "w-gov-sky-sidebar" : "bg-surface",
+              "hidden shrink-0 flex-col md:flex",
+              isNavy
+                ? "w-enterprise-sidebar"
+                : isObsidian
+                  ? "w-obsidian-rail"
+                  : isGov
+                    ? "w-gov-sky-sidebar"
+                    : "border-r border-border bg-surface",
               sidebarWidth
             )}
           >
-            <nav className="flex flex-1 flex-col gap-3 overflow-y-auto px-2.5 py-3">
+            <nav className="flex flex-1 flex-col gap-3.5 overflow-y-auto px-2.5 py-3">
               {groups.map((grp) => {
                 const items = sidebarItems.filter((i) => (i.group ?? "") === grp);
                 return (
                   <div key={grp || "default"}>
                     {grp && (
-                      <div className="px-2 pb-1.5 text-[11px] font-medium text-fg-muted">
+                      <div
+                        className={cn(
+                          "px-2.5 pb-1.5 text-[11px] font-medium tracking-[0.02em]",
+                          hasDarkSidebar ? "text-accent-fg/55" : "text-fg-muted"
+                        )}
+                      >
                         {grp}
                       </div>
                     )}
@@ -172,12 +234,16 @@ export function ConsoleShell({
                             type="button"
                             onClick={() => onNavChange?.(item.id)}
                             className={cn(
-                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors",
-                              active
-                                ? isGov
-                                  ? "bg-accent text-accent-fg font-medium"
-                                  : "bg-accent-soft font-medium text-accent-soft-fg"
-                                : "text-fg-secondary hover:bg-fill hover:text-fg"
+                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] px-2.5 py-2 text-left text-[13px] transition-colors",
+                              hasDarkSidebar
+                                ? active
+                                  ? "bg-accent font-medium text-accent-fg shadow-xs"
+                                  : "text-accent-fg/80 hover:bg-accent-fg/10 hover:text-accent-fg"
+                                : active
+                                  ? isGov
+                                    ? "bg-accent font-medium text-accent-fg shadow-xs"
+                                    : "bg-accent-soft font-medium text-accent-soft-fg"
+                                  : "text-fg-secondary hover:bg-surface-muted hover:text-fg"
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2">
@@ -185,11 +251,15 @@ export function ConsoleShell({
                                 <span
                                   className={cn(
                                     "shrink-0 [&_svg]:size-3.5",
-                                    active
-                                      ? isGov
+                                    hasDarkSidebar
+                                      ? active
                                         ? "text-accent-fg"
-                                        : "text-accent"
-                                      : "text-fg-muted"
+                                        : "text-accent-fg/65"
+                                      : active
+                                        ? isGov
+                                          ? "text-accent-fg"
+                                          : "text-accent"
+                                        : "text-fg-muted"
                                   )}
                                 >
                                   {item.icon}
@@ -200,12 +270,16 @@ export function ConsoleShell({
                             {item.badge !== undefined && (
                               <span
                                 className={cn(
-                                  "w-num rounded-full px-1.5 py-0.5 text-[10.5px] font-medium leading-none",
-                                  active && isGov
-                                    ? "bg-accent-fg/20 text-accent-fg"
-                                    : active
-                                      ? "bg-accent text-accent-fg"
-                                      : "bg-fill text-fg-muted"
+                                  "w-num rounded-full px-1.5 py-0.5 text-[11px] font-medium leading-none",
+                                  hasDarkSidebar
+                                    ? active
+                                      ? "bg-accent-fg/22 text-accent-fg"
+                                      : "bg-accent-fg/12 text-accent-fg/85"
+                                    : active && isGov
+                                      ? "bg-accent-fg/22 text-accent-fg"
+                                      : active
+                                        ? "bg-accent text-accent-fg"
+                                        : "bg-surface-muted text-fg-secondary"
                                 )}
                               >
                                 {item.badge}
@@ -220,7 +294,14 @@ export function ConsoleShell({
               })}
             </nav>
             {sidebarFooter && (
-              <div className="border-t border-separator px-3 py-2.5 text-[11.5px] text-fg-muted">
+              <div
+                className={cn(
+                  "px-3 py-2.5 text-[11.5px]",
+                  hasDarkSidebar
+                    ? "border-t border-accent-fg/12 text-accent-fg/70"
+                    : "border-t border-separator text-fg-muted"
+                )}
+              >
                 {sidebarFooter}
               </div>
             )}
@@ -242,7 +323,6 @@ export function ConsoleShell({
 
 /**
  * Clean stage frame for Route B Mobile App & Mini App templates.
- * Shows an authentic 390px device viewport alongside platform technical specs on wide screens.
  */
 export function MobileDeviceStage({
   platformLabel,
@@ -273,26 +353,26 @@ export function MobileDeviceStage({
       >
         {/* 390px Authentic Mobile Viewport */}
         <div className="w-paper flex h-[676px] w-full max-w-[390px] shrink-0 flex-col overflow-hidden rounded-[28px] border border-border-strong bg-surface p-2">
-          <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[20px] border border-separator bg-canvas">
+          <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[20px] border border-border bg-canvas">
             <div className="flex h-7 shrink-0 items-center justify-between bg-surface px-4 text-[11px] font-medium text-fg">
               <span className="w-num">09:41</span>
-              <span className="h-3.5 w-16 rounded-full bg-fg/10" aria-hidden="true" />
+              <span className="h-3.5 w-16 rounded-full bg-fg/12" aria-hidden="true" />
               <span className="w-num text-fg-muted">5G · 92%</span>
             </div>
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
             <div className="flex h-4 shrink-0 items-center justify-center bg-surface">
-              <span className="h-1 w-24 rounded-full bg-fg/20" aria-hidden="true" />
+              <span className="h-1 w-24 rounded-full bg-fg/25" aria-hidden="true" />
             </div>
           </div>
         </div>
 
-        {/* Restrained Engineering Companion Context (hidden in narrow mobile viewports) */}
+        {/* Engineering Companion Context */}
         <div className="hidden min-w-0 max-w-[380px] flex-1 flex-col gap-4 pt-2 lg:flex">
           <div className="flex items-center gap-2">
             <Chip tone="accent" size="xs">
               {platformLabel}
             </Chip>
-            <code className="rounded-[5px] bg-fill px-2 py-0.5 font-mono text-[11.5px] text-fg-secondary">
+            <code className="rounded-[5px] border border-border bg-surface px-2 py-0.5 font-mono text-[11.5px] text-fg-secondary">
               {packageName}
             </code>
           </div>
@@ -300,7 +380,7 @@ export function MobileDeviceStage({
             <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-fg">{title}</h2>
             <p className="text-[13px] leading-[20px] text-fg-secondary">{summary}</p>
           </div>
-          <div className="flex flex-col gap-2 border-t border-separator pt-3">
+          <div className="flex flex-col gap-2 border-t border-border pt-3">
             <div className="text-[12px] font-medium text-fg">交互与工程特性</div>
             <ul className="flex flex-col gap-1.5 text-[12.5px] text-fg-secondary">
               {capabilities.map((cap) => (
@@ -312,7 +392,7 @@ export function MobileDeviceStage({
             </ul>
           </div>
           {controls && (
-            <div className="flex flex-col gap-2 border-t border-separator pt-3">{controls}</div>
+            <div className="flex flex-col gap-2 border-t border-border pt-3">{controls}</div>
           )}
         </div>
       </div>

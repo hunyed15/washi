@@ -70,12 +70,12 @@ function LiveTemplateThumb({
   }, []);
 
   return (
-    <div className="w-bezel transition-shadow duration-[var(--w-dur-fast)] group-hover:shadow-raised">
+    <div className="w-bezel border border-border-strong transition-shadow duration-[var(--w-dur-fast)] group-hover:shadow-raised">
       <div
         ref={hostRef}
         aria-hidden="true"
         data-palette={palette !== "default" ? palette : undefined}
-        className="w-bezel-stage relative aspect-[16/10] w-full overflow-hidden bg-canvas"
+        className="w-bezel-stage w-thumb-stage relative aspect-[16/10] w-full overflow-hidden bg-canvas"
       >
         {visible ? (
           <div

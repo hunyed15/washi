@@ -211,15 +211,17 @@ export function AgentDesktopStudioView({ isThumb = false }: { isThumb?: boolean 
       />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <ActivityRail
-          activeId={rail}
-          onChange={setRail}
-          items={[
-            { id: "chat", label: "Agent 对话", icon: <Sparkles />, badge: chat.messages.length },
-            { id: "diff", label: "产物审查", icon: <FileCode /> },
-            { id: "guard", label: "安全门禁", icon: <ShieldCheck /> },
-          ]}
-        />
+        <div data-theme="dark" className="flex shrink-0 bg-canvas">
+          <ActivityRail
+            activeId={rail}
+            onChange={setRail}
+            items={[
+              { id: "chat", label: "Agent 对话", icon: <Sparkles />, badge: chat.messages.length },
+              { id: "diff", label: "产物审查", icon: <FileCode /> },
+              { id: "guard", label: "安全门禁", icon: <ShieldCheck /> },
+            ]}
+          />
+        </div>
 
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <WorkbenchTabs
@@ -595,15 +597,17 @@ export function DesktopDbStudioView({ isThumb = false }: { isThumb?: boolean }) 
       />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <ActivityRail
-          activeId={rail}
-          onChange={setRail}
-          items={[
-            { id: "schema", label: "数据库连接", icon: <Database /> },
-            { id: "scripts", label: "脚本仓库", icon: <Folder /> },
-            { id: "console", label: "终端日志", icon: <Terminal /> },
-          ]}
-        />
+        <div data-theme="dark" className="flex shrink-0 bg-canvas">
+          <ActivityRail
+            activeId={rail}
+            onChange={setRail}
+            items={[
+              { id: "schema", label: "数据库连接", icon: <Database /> },
+              { id: "scripts", label: "脚本仓库", icon: <Folder /> },
+              { id: "console", label: "终端日志", icon: <Terminal /> },
+            ]}
+          />
+        </div>
 
         <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
           <SplitPane
@@ -650,8 +654,8 @@ export function DesktopDbStudioView({ isThumb = false }: { isThumb?: boolean }) 
                     minLeftPercent={28}
                     maxLeftPercent={68}
                     left={
-                      <div className="flex h-full flex-col bg-surface">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-separator px-3.5 py-2">
+                      <div data-theme="dark" className="flex h-full flex-col bg-canvas text-fg">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-3.5 py-2">
                           <div className="flex items-center gap-2">
                             <Button variant="primary" size="xs" onPress={runQuery}>
                               <Play className="size-3.5" />

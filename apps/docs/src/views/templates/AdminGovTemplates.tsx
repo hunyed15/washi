@@ -327,15 +327,34 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
 
   const visibleAudit = auditRisk === "all" ? AUDIT_LOGS : AUDIT_LOGS.filter((a) => a.risk === auditRisk);
 
+  const mfaPct = Math.round((members.filter((m) => m.mfa).length / members.length) * 100);
+
   return (
     <ConsoleShell
+      variant="enterprise-navy"
       brand={
         <span className="flex items-center gap-2">
-          <ShieldCheck className="size-4 text-accent" />
+          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+            <ShieldCheck className="size-3.5" />
+          </span>
           <span>鉴权中枢 IAM</span>
         </span>
       }
       brandBadge="等保三级"
+      sidebarWidth="w-[186px]"
+      sidebarItems={[
+        { id: "members", label: "组织与成员", icon: <FileText />, badge: members.length, group: "身份治理" },
+        { id: "roles", label: "RBAC 权限矩阵", icon: <ShieldCheck />, badge: Object.keys(savedRolePerms).length, group: "身份治理" },
+        { id: "audit", label: "安全审计日志", icon: <Clock />, badge: AUDIT_LOGS.length, group: "合规审计" },
+      ]}
+      activeNav={tab}
+      onNavChange={(id) => setTab(id as typeof tab)}
+      sidebarFooter={
+        <div className="flex items-center justify-between">
+          <span>MFA 绑定率</span>
+          <span className="w-num font-medium text-success">{mfaPct}%</span>
+        </div>
+      }
       headerLeft={
         <Segment
           size="sm"
@@ -354,14 +373,14 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
           <span>新建成员</span>
         </Button>
       }
-      statusLeft={<span>零信任会话保护已开启 · MFA 覆盖率 {Math.round((members.filter((m) => m.mfa).length / members.length) * 100)}%</span>}
+      statusLeft={<span>零信任会话保护已开启 · MFA 覆盖率 {mfaPct}%</span>}
       statusRight={<span className="w-num">审计留存 180 天</span>}
     >
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {tab === "members" && (
           <>
-            <aside className="hidden w-[228px] shrink-0 flex-col border-r border-border bg-surface p-3 md:flex">
-              <div className="mb-2 px-1 text-[12px] font-medium text-fg">组织架构树</div>
+            <aside className="hidden w-[214px] shrink-0 flex-col border-r border-border bg-surface p-3 xl:flex">
+              <div className="mb-2 px-1 text-[12px] font-semibold text-fg">组织架构树</div>
               <TreeView
                 nodes={ORG_TREE}
                 selectedId={deptId}
@@ -370,6 +389,50 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
               />
             </aside>
             <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+              {/* Security Posture KPI Cards */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="w-gov-kpi-blue flex items-center gap-3 rounded-[10px] px-3.5 py-2.5">
+                  <span className="w-icon-tile-blue flex size-8 shrink-0 items-center justify-center rounded-[8px]">
+                    <FileText className="size-4" />
+                  </span>
+                  <div>
+                    <div className="text-[11px] text-fg-secondary">在册成员</div>
+                    <div className="w-num text-[18px] font-bold text-fg">{members.length}</div>
+                  </div>
+                </div>
+                <div className="w-gov-kpi-green flex items-center gap-3 rounded-[10px] px-3.5 py-2.5">
+                  <span className="w-icon-tile-green flex size-8 shrink-0 items-center justify-center rounded-[8px]">
+                    <ShieldCheck className="size-4" />
+                  </span>
+                  <div>
+                    <div className="text-[11px] text-fg-secondary">MFA 覆盖率</div>
+                    <div className="w-num text-[18px] font-bold text-fg">{mfaPct}%</div>
+                  </div>
+                </div>
+                <div className="w-gov-kpi-amber flex items-center gap-3 rounded-[10px] px-3.5 py-2.5">
+                  <span className="w-icon-tile-amber flex size-8 shrink-0 items-center justify-center rounded-[8px]">
+                    <Clock className="size-4" />
+                  </span>
+                  <div>
+                    <div className="text-[11px] text-fg-secondary">待绑定 MFA</div>
+                    <div className="w-num text-[18px] font-bold text-warning-fg">
+                      {members.filter((m) => !m.mfa).length}
+                    </div>
+                  </div>
+                </div>
+                <div className="w-gov-kpi-red flex items-center gap-3 rounded-[10px] px-3.5 py-2.5">
+                  <span className="w-icon-tile-red flex size-8 shrink-0 items-center justify-center rounded-[8px]">
+                    <ShieldCheck className="size-4" />
+                  </span>
+                  <div>
+                    <div className="text-[11px] text-fg-secondary">高敏审计事件</div>
+                    <div className="w-num text-[18px] font-bold text-danger-fg">
+                      {AUDIT_LOGS.filter((a) => a.risk === "high").length}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="w-56">
@@ -846,16 +909,20 @@ export function GovAffairsWorkbenchView({ isThumb = false }: { isThumb?: boolean
           {/* Right Approval Detail Workspace */}
           {activeCase && (
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-              <div className="flex-1 space-y-4 overflow-y-auto p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex-1 space-y-3.5 overflow-y-auto p-4">
+                {/* Official Red-Accent Document Header */}
+                <div className="w-gov-red-banner flex flex-wrap items-start justify-between gap-3 rounded-[10px] px-4 py-3.5">
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[12px] text-fg-muted">{activeCase.docNo}</span>
+                      <span className="w-gov-red-badge rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-semibold">
+                        正式签呈
+                      </span>
+                      <span className="font-mono text-[12px] font-medium text-fg-secondary">{activeCase.docNo}</span>
                       <Chip tone={activeCase.status === "approved" ? "success" : activeCase.status === "returned" ? "danger" : "accent"} size="xs">
                         {activeCase.status === "approved" ? "已办结归档" : activeCase.status === "returned" ? "退回补正中" : GOV_STEPS[activeCase.stepIndex]?.title}
                       </Chip>
                     </div>
-                    <h1 className="text-[17px] font-semibold tracking-[-0.015em] text-fg">
+                    <h1 className="text-[17px] font-bold tracking-[-0.015em] text-fg">
                       {activeCase.title}
                     </h1>
                   </div>

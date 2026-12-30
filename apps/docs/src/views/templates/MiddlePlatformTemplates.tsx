@@ -265,6 +265,9 @@ const TASK_STATUS_META: Record<
 };
 
 export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
+  const [topModule, setTopModule] = useState("dev");
+  const [sideNav, setSideNav] = useState("sync");
+  const [showNotice, setShowNotice] = useState(true);
   const [project, setProject] = useState("basin-core");
   const [tasks, setTasks] = useState<DataTask[]>(INITIAL_TASKS);
   const [domainId, setDomainId] = useState("all");
@@ -446,7 +449,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
       header: "运行 / 调度",
       render: (r) => (
         <div
-          className="flex items-center gap-3"
+          className="flex items-center gap-3 whitespace-nowrap"
           onClick={(e) => e.stopPropagation()}
         >
           <Switch
@@ -486,7 +489,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
     {
       key: "owner",
       header: "负责人",
-      render: (r) => <span className="text-[12.5px] text-fg-secondary">{r.owner}</span>,
+      render: (r) => <span className="whitespace-nowrap text-[12.5px] text-fg-secondary">{r.owner}</span>,
     },
     {
       key: "actions",
@@ -518,15 +521,48 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
 
   return (
     <ConsoleShell
+      variant="enterprise-navy"
       brand={
         <span className="flex items-center gap-2">
-          <Database className="size-4 text-accent" />
+          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+            <Database className="size-3.5" />
+          </span>
           <span>数枢 DataOps</span>
         </span>
       }
       brandBadge="v3.2"
+      topTabs={[
+        { id: "base", label: "基础管理" },
+        { id: "model", label: "数据建模" },
+        { id: "dev", label: "数据研发" },
+        { id: "gov", label: "数据治理" },
+        { id: "asset", label: "数据资产" },
+      ]}
+      activeTopTab={topModule}
+      onTopTabChange={(id) => {
+        setTopModule(id);
+        toast.info(`已切换业务域视图`);
+      }}
+      sidebarWidth="w-[172px]"
+      sidebarItems={[
+        { id: "sync", label: "数据集成", icon: <ArrowsRotateRight />, badge: tasks.length, group: "任务管理" },
+        { id: "sql", label: "数据开发", icon: <Database />, group: "任务管理" },
+        { id: "quality", label: "质量稽核", icon: <ShieldCheck />, badge: 28, group: "治理中心" },
+        { id: "ops", label: "调度运维", icon: <Server />, badge: failedCount || undefined, group: "治理中心" },
+      ]}
+      activeNav={sideNav}
+      onNavChange={setSideNav}
+      sidebarFooter={
+        <div className="flex items-center justify-between">
+          <span>Flink 1.19 集群</span>
+          <span className="inline-flex items-center gap-1 text-success">
+            <span className="size-1.5 rounded-full bg-success" />
+            正常
+          </span>
+        </div>
+      }
       headerLeft={
-        <div className="w-44">
+        <div className="w-40">
           <Select
             size="sm"
             value={project}
@@ -544,7 +580,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
           <Button variant="secondary" size="xs" onPress={() => setCmdOpen(true)}>
             <Magnifier className="size-3.5" />
             <span>速搜作业</span>
-            <kbd className="rounded-[4px] bg-fill px-1 font-mono text-[10px] text-fg-muted">⌘K</kbd>
+            <kbd className="rounded-[4px] border border-border bg-surface-muted px-1 font-mono text-[10px] text-fg-secondary">⌘K</kbd>
           </Button>
           <Button variant="primary" size="xs" onPress={() => setCreateOpen(true)}>
             <Plus className="size-3.5" />
@@ -566,64 +602,103 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
     >
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left Business Domain Tree */}
-        <aside className="hidden w-[224px] shrink-0 flex-col border-r border-border bg-surface p-3 lg:flex">
-          <div className="mb-2 flex items-center justify-between px-1">
-            <span className="text-[12px] font-medium text-fg">数据开发目录</span>
-            <span className="w-num text-[11px] text-fg-muted">{tasks.length} 作业</span>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <TreeView
-              nodes={DATA_DOMAINS}
-              selectedId={domainId}
-              defaultExpandedIds={["all"]}
-              onSelect={(id) => setDomainId(id)}
-            />
-          </div>
-        </aside>
+        {!isThumb && (
+          <aside className="hidden w-[212px] shrink-0 flex-col border-r border-border bg-surface p-3 xl:flex">
+            <div className="mb-2 flex items-center justify-between px-1">
+              <span className="text-[12px] font-semibold text-fg">数据开发类目</span>
+              <span className="w-num rounded-[5px] bg-surface-muted px-1.5 py-0.5 text-[11px] text-fg-secondary">{tasks.length}</span>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <TreeView
+                nodes={DATA_DOMAINS}
+                selectedId={domainId}
+                defaultExpandedIds={["all"]}
+                onSelect={(id) => setDomainId(id)}
+              />
+            </div>
+          </aside>
+        )}
 
         {/* Right Operations Workspace */}
         <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-          {/* Restrained Inline Summary Rail (No decorative KPI card wall) */}
-          <div className="w-paper grid grid-cols-2 divide-y divide-separator rounded-[12px] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            <div className="px-4 py-3">
-              <div className="text-[11.5px] text-fg-muted">启用中作业</div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="w-num text-[20px] font-semibold tracking-[-0.02em] text-fg">
-                  {activeCount}/{tasks.length}
+          {showNotice && (
+            <div className="w-qdata-notice flex items-center justify-between gap-3 rounded-[10px] px-3.5 py-2 text-[12px]">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="size-2 shrink-0 rounded-full bg-warning" />
+                <span className="truncate font-medium text-fg">
+                  数据集成任务 — 多源同步与离线/实时融合通道
                 </span>
-                <span className="text-[11.5px] text-fg-muted">并行槽 24</span>
+                <span className="hidden truncate text-fg-secondary md:inline">
+                  支持 Flink CDC 毫秒级入湖与 Spark SQL 离线批处理统一编排调度。
+                </span>
+              </div>
+              <Button variant="secondary" size="xs" onPress={() => setShowNotice(false)}>
+                关闭
+              </Button>
+            </div>
+          )}
+
+          {/* Enterprise Medallion KPI Strip */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="w-gov-kpi-blue flex items-center gap-3 rounded-[10px] px-3.5 py-3">
+              <span className="w-icon-tile-blue flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+                <Database className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-[11.5px] text-fg-secondary">启用中作业</div>
+                <div className="mt-0.5 flex items-baseline gap-1.5">
+                  <span className="w-num text-[20px] font-bold tracking-[-0.02em] text-fg">
+                    {activeCount}/{tasks.length}
+                  </span>
+                  <span className="text-[11px] text-fg-muted">24 槽</span>
+                </div>
               </div>
             </div>
-            <div className="px-4 py-3">
-              <div className="text-[11.5px] text-fg-muted">今日入湖吞吐</div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="w-num text-[20px] font-semibold tracking-[-0.02em] text-fg">
-                  {(totalRowsToday / 10000).toFixed(1)} 万行
-                </span>
-                <TrendChip value="+8.4%" direction="up" />
+            <div className="w-gov-kpi-green flex items-center gap-3 rounded-[10px] px-3.5 py-3">
+              <span className="w-icon-tile-green flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+                <ArrowsRotateRight className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-[11.5px] text-fg-secondary">今日入湖吞吐</div>
+                <div className="mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap">
+                  <span className="w-num text-[20px] font-bold tracking-[-0.02em] text-fg">
+                    {(totalRowsToday / 10000).toFixed(1)} 万
+                  </span>
+                  <TrendChip value="+8.4%" direction="up" />
+                </div>
               </div>
             </div>
-            <div className="px-4 py-3">
-              <div className="text-[11.5px] text-fg-muted">稽核规则通过率</div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="w-num text-[20px] font-semibold tracking-[-0.02em] text-fg">
-                  99.6%
-                </span>
-                <span className="text-[11.5px] text-success-fg">28/28 规则</span>
+            <div className="w-gov-kpi-amber flex items-center gap-3 rounded-[10px] px-3.5 py-3">
+              <span className="w-icon-tile-amber flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+                <ShieldCheck className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-[11.5px] text-fg-secondary">稽核通过率</div>
+                <div className="mt-0.5 flex items-baseline gap-1.5">
+                  <span className="w-num text-[20px] font-bold tracking-[-0.02em] text-fg">
+                    99.6%
+                  </span>
+                  <span className="text-[11px] text-success-fg">28/28</span>
+                </div>
               </div>
             </div>
-            <div className="px-4 py-3">
-              <div className="text-[11.5px] text-fg-muted">失败待处置</div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span
-                  className={cn(
-                    "w-num text-[20px] font-semibold tracking-[-0.02em]",
-                    failedCount > 0 ? "text-danger-fg" : "text-fg"
-                  )}
-                >
-                  {failedCount}
-                </span>
-                <span className="text-[11.5px] text-fg-muted">SLA 达标 99.2%</span>
+            <div className="w-gov-kpi-red flex items-center gap-3 rounded-[10px] px-3.5 py-3">
+              <span className="w-icon-tile-red flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+                <Server className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-[11.5px] text-fg-secondary">异常待处置</div>
+                <div className="mt-0.5 flex items-baseline gap-1.5">
+                  <span
+                    className={cn(
+                      "w-num text-[20px] font-bold tracking-[-0.02em]",
+                      failedCount > 0 ? "text-danger-fg" : "text-fg"
+                    )}
+                  >
+                    {failedCount}
+                  </span>
+                  <span className="text-[11px] text-fg-muted">SLA 99.2%</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1043,12 +1118,17 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
 
   return (
     <ConsoleShell
+      variant="enterprise-navy"
       brand={
         <span className="flex items-center gap-2">
-          <Cloud className="size-4 text-accent" />
+          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+            <Cloud className="size-3.5" />
+          </span>
           <span>星云算力 Hub</span>
         </span>
       }
+      brandBadge="多云调度"
+      sidebarWidth="w-[196px]"
       sidebarItems={[
         { id: "overview", label: "算力全景", icon: <ChartColumn />, group: "资源观测" },
         { id: "hosts", label: "主机与 GPU 池", icon: <Server />, badge: hosts.length, group: "资源观测" },
@@ -1057,6 +1137,12 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
       ]}
       activeNav={nav}
       onNavChange={setNav}
+      sidebarFooter={
+        <div className="flex items-center justify-between">
+          <span>3 大可用区在线</span>
+          <span className="w-num font-medium text-success">99.96%</span>
+        </div>
+      }
       headerLeft={
         <div className="w-44">
           <Select
@@ -1110,7 +1196,55 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
       statusLeft={<span className="w-num">在线节点 {runningCount}/{hosts.length}</span>}
       statusRight={<span className="w-num">近 30 天可用率 99.96%</span>}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
+        {/* Cloud Resource KPI Medallions */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="w-gov-kpi-blue flex items-center gap-3 rounded-[10px] px-3.5 py-3">
+            <span className="w-icon-tile-blue flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+              <Server className="size-4" />
+            </span>
+            <div>
+              <div className="text-[11.5px] text-fg-secondary">纳管节点总数</div>
+              <div className="w-num mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-fg">
+                {hosts.length} <span className="text-[12px] font-normal text-fg-muted">台</span>
+              </div>
+            </div>
+          </div>
+          <div className="w-gov-kpi-green flex items-center gap-3 rounded-[10px] px-3.5 py-3">
+            <span className="w-icon-tile-green flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+              <Cpu className="size-4" />
+            </span>
+            <div>
+              <div className="text-[11.5px] text-fg-secondary">健康运行节点</div>
+              <div className="w-num mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-fg">
+                {runningCount} <span className="text-[12px] font-normal text-success-fg">在线</span>
+              </div>
+            </div>
+          </div>
+          <div className="w-gov-kpi-amber flex items-center gap-3 rounded-[10px] px-3.5 py-3">
+            <span className="w-icon-tile-amber flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+              <ChartColumn className="size-4" />
+            </span>
+            <div>
+              <div className="text-[11.5px] text-fg-secondary">GPU 峰值利用</div>
+              <div className="w-num mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-fg">
+                79.8%
+              </div>
+            </div>
+          </div>
+          <div className="w-gov-kpi-red flex items-center gap-3 rounded-[10px] px-3.5 py-3">
+            <span className="w-icon-tile-red flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+              <ShieldCheck className="size-4" />
+            </span>
+            <div>
+              <div className="text-[11.5px] text-fg-secondary">高负载告警</div>
+              <div className="w-num mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-danger-fg">
+                {warningCount} <span className="text-[12px] font-normal text-fg-muted">台</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Top Analytical Split: 8-col ComboChart + 4-col BarList & SLA Tracker */}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           <div className="xl:col-span-8">
