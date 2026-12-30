@@ -44,7 +44,7 @@ export function MobileShell({
               borderColor: colors.border,
               boxShadow: "var(--w-shadow-paper)",
             }
-          : { flex: 1 }),
+          : { flex: 1, height: "100%", minHeight: 0 }),
       }}
     >
       <View

@@ -342,7 +342,7 @@ const TOOLS = [
         },
         group: {
           type: "string",
-          enum: ["all", "gov", "admin", "saas", "marketing", "desktop", "mobile", "style"],
+          enum: ["all", "middle", "admin", "saas", "crm", "marketing", "agent-pc", "app", "mini"],
           description: "Optional template domain group filter",
         },
       },

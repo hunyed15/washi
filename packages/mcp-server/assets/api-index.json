@@ -947,7 +947,7 @@
       "platform": "mini-app",
       "category": "mini-app",
       "file": "packages/mini-app/src/components.tsx",
-      "line": 980,
+      "line": 1003,
       "props": [
         {
           "name": "open",

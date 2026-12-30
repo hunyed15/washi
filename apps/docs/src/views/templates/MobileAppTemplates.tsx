@@ -1,0 +1,443 @@
+import { useState } from "react";
+import {
+  Bell,
+  Briefcase,
+  Clock,
+  CreditCard,
+  Eye,
+  EyeSlash,
+  Person,
+  Plus,
+  Sparkles,
+} from "@gravity-ui/icons";
+import { Button, useIsDarkMode, toast } from "@washi/web/core";
+import {
+  ActionSheet,
+  BottomTabBar,
+  MobileBadge,
+  MobileButton,
+  MobileCard,
+  MobileInput,
+  MobileListGroup,
+  MobileShell,
+  PullToRefresh,
+  ResultView,
+  SwipeCell,
+  WashiAppProvider,
+} from "@washi/app";
+import { MobileDeviceStage } from "./TemplateShell";
+
+/* ==========================================================================
+ * 13. app-mobile-office · 轻舟协同 · 移动办公与协同审批 App (@washi/app Route B)
+ * ========================================================================== */
+
+interface ApprovalTodo {
+  id: string;
+  title: string;
+  subtitle: string;
+  amount: string;
+  status: "pending" | "approved" | "rejected";
+}
+
+const INITIAL_TODOS: ApprovalTodo[] = [
+  { id: "ap-1", title: "华东云 GPU 临时扩容申请", subtitle: "陈知远 · 基础架构部 · 10 分钟前", amount: "¥18,400", status: "pending" },
+  { id: "ap-2", title: "Q4 客户现场差旅费用报销", subtitle: "林书瑶 · 政企交付中心 · 1 小时前", amount: "¥3,260", status: "pending" },
+  { id: "ap-3", title: "新员工安全密匙采购单", subtitle: "苏静怡 · 信息安全部 · 昨日", amount: "¥4,800", status: "approved" },
+];
+
+export function AppMobileOfficeView({ isThumb = false }: { isThumb?: boolean }) {
+  const isDark = useIsDarkMode();
+  const [tab, setTab] = useState("todo");
+  const [todos, setTodos] = useState<ApprovalTodo[]>(INITIAL_TODOS);
+  const [refreshing, setRefreshing] = useState(false);
+  const [sheetTodo, setSheetTodo] = useState<ApprovalTodo | null>(null);
+  const [reqTitle, setReqTitle] = useState("");
+  const [reqAmount, setReqAmount] = useState("");
+  const [reqError, setReqError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const pendingCount = todos.filter((t) => t.status === "pending").length;
+
+  const decide = (id: string, next: "approved" | "rejected") => {
+    setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, status: next } : t)));
+    setSheetTodo(null);
+    toast.success(next === "approved" ? "已在移动端签批同意" : "已驳回该审批单");
+  };
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    window.setTimeout(() => {
+      setRefreshing(false);
+      toast.info("已同步最新审批待办");
+    }, 350);
+  };
+
+  const handleSubmitForm = () => {
+    if (!reqTitle.trim()) {
+      setReqError("请填写申请事由");
+      return;
+    }
+    const created: ApprovalTodo = {
+      id: `ap-${Date.now()}`,
+      title: reqTitle.trim(),
+      subtitle: "周予安 · 刚刚提交",
+      amount: reqAmount.trim() ? `¥${reqAmount.trim()}` : "无费用",
+      status: "pending",
+    };
+    setTodos((prev) => [created, ...prev]);
+    setReqTitle("");
+    setReqAmount("");
+    setReqError("");
+    setSubmitted(true);
+  };
+
+  return (
+    <MobileDeviceStage
+      platformLabel="React Native · Route B"
+      packageName="@washi/app"
+      title="轻舟协同 · 移动办公与审批 App"
+      summary="100% 基于 @washi/app 零 DOM 原语渲染，注入 react-native 的 View / Text / Pressable / ScrollView / TextInput 即可原样运行于 iOS 与 Android。"
+      capabilities={[
+        "4 底部导航切换：待办 / 审批 / 发起 / 我的",
+        "PullToRefresh 下拉同步与 SwipeCell 快捷操作",
+        "ActionSheet 原生底部签批面板与实时计数联动",
+        "MobileInput 表单校验提交后平滑进入 ResultView 结果页",
+      ]}
+      isThumb={isThumb}
+    >
+      <WashiAppProvider theme={isDark ? "dark" : "light"} locale="zh-CN">
+        <MobileShell
+          framed={false}
+          title={tab === "todo" ? "待办审批" : tab === "create" ? "发起申请" : tab === "inbox" ? "协作通知" : "我的"}
+          subtitle={tab === "todo" ? `待处理 ${pendingCount} 项` : "轻舟协同 · 企业版"}
+          rightSlot={<MobileBadge label={pendingCount > 0 ? `${pendingCount} 待办` : "已清空"} tone={pendingCount > 0 ? "accent" : "success"} />}
+          bottomSlot={
+            <BottomTabBar
+              activeId={tab}
+              onChange={(next) => {
+                setTab(next);
+                if (next !== "create") setSubmitted(false);
+              }}
+              items={[
+                { id: "todo", label: "待办", icon: <Clock className="size-4" />, badge: pendingCount || undefined },
+                { id: "create", label: "发起", icon: <Plus className="size-4" /> },
+                { id: "inbox", label: "通知", icon: <Bell className="size-4" />, badge: 2 },
+                { id: "me", label: "我的", icon: <Person className="size-4" /> },
+              ]}
+            />
+          }
+        >
+          {tab === "todo" && (
+            <PullToRefresh
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              lastUpdatedLabel="刚刚更新"
+            >
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                {todos.map((item) => (
+                  <SwipeCell
+                    key={item.id}
+                    title={`${item.title}（${item.amount}）`}
+                    subtitle={
+                      item.status === "approved"
+                        ? `已同意 · ${item.subtitle}`
+                        : item.status === "rejected"
+                          ? `已驳回 · ${item.subtitle}`
+                          : item.subtitle
+                    }
+                    actions={
+                      item.status === "pending"
+                        ? [
+                            { id: "more", label: "签批", tone: "neutral", onPress: () => setSheetTodo(item) },
+                            { id: "ok", label: "同意", tone: "accent", onPress: () => decide(item.id, "approved") },
+                          ]
+                        : [{ id: "done", label: item.status === "approved" ? "已批" : "已驳", tone: "neutral", onPress: () => {} }]
+                    }
+                  />
+                ))}
+              </div>
+            </PullToRefresh>
+          )}
+
+          {tab === "create" &&
+            (submitted ? (
+              <ResultView
+                tone="success"
+                title="审批单已提交"
+                description="已自动路由至部门直属负责人，预计 2 小时内完成审批。"
+                primaryActionLabel="返回待办查看"
+                onPrimaryAction={() => {
+                  setSubmitted(false);
+                  setTab("todo");
+                }}
+                secondaryActionLabel="继续发起"
+                onSecondaryAction={() => setSubmitted(false)}
+              />
+            ) : (
+              <MobileCard title="新建费用 / 资源审批单" subtitle="提交后即时进入部门待办队列">
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  <MobileInput
+                    label="申请事由"
+                    value={reqTitle}
+                    onChangeText={(v) => {
+                      setReqTitle(v);
+                      setReqError("");
+                    }}
+                    placeholder="例如：华北集群测试节点续费"
+                    error={reqError}
+                  />
+                  <MobileInput
+                    label="预算金额（元）"
+                    value={reqAmount}
+                    onChangeText={setReqAmount}
+                    placeholder="例如：4500"
+                  />
+                  <MobileButton label="提交审批申请" variant="primary" fullWidth onPress={handleSubmitForm} />
+                </div>
+              </MobileCard>
+            ))}
+
+          {tab === "inbox" && (
+            <MobileListGroup
+              title="最新系统回执"
+              items={[
+                { id: "n1", label: "等保审计季度检查已完成", description: "合规得分 98.5，无高危风险项", value: "08:30" },
+                { id: "n2", label: "你的年假余额已自动结转", description: "当前剩余年假 8.5 天", value: "昨日" },
+              ]}
+            />
+          )}
+
+          {tab === "me" && (
+            <MobileListGroup
+              title="账号与安全"
+              items={[
+                { id: "u1", label: "周予安", description: "基础架构与数据部 · 架构师", value: "EMP-1008" },
+                { id: "u2", label: "生物识别与 MFA", description: "Face ID + 硬件密钥已绑定", value: "已开启" },
+                { id: "u3", label: "离线缓存数据", description: "待办列表支持弱网只读", value: "12.4 MB" },
+              ]}
+            />
+          )}
+
+          <ActionSheet
+            open={Boolean(sheetTodo)}
+            onClose={() => setSheetTodo(null)}
+            title={sheetTodo ? `审批：${sheetTodo.title}` : "审批操作"}
+            items={[
+              {
+                id: "approve",
+                label: "同意并流转下一环节",
+                onPress: () => sheetTodo && decide(sheetTodo.id, "approved"),
+              },
+              {
+                id: "reject",
+                label: "驳回并通知申请人",
+                tone: "danger",
+                onPress: () => sheetTodo && decide(sheetTodo.id, "rejected"),
+              },
+            ]}
+          />
+        </MobileShell>
+      </WashiAppProvider>
+    </MobileDeviceStage>
+  );
+}
+
+/* ==========================================================================
+ * 14. app-fintech-assistant · 澄明财富 · 移动金融与 AI 账单助理 App (@washi/app)
+ * ========================================================================== */
+
+interface LedgerTx {
+  id: string;
+  merchant: string;
+  category: "云服务" | "差旅" | "餐饮" | "转账";
+  time: string;
+  amount: number;
+}
+
+const INITIAL_TXS: LedgerTx[] = [
+  { id: "tx-1", merchant: "阿里云华东算力月结", category: "云服务", time: "今日 08:12", amount: -1280 },
+  { id: "tx-2", merchant: "高铁管家 · 上海虹桥→杭州东", category: "差旅", time: "昨日 19:40", amount: -73 },
+  { id: "tx-3", merchant: "山野制茶 · 静安店", category: "餐饮", time: "昨日 14:22", amount: -34 },
+  { id: "tx-4", merchant: "季度项目研发奖金入账", category: "转账", time: "12-26", amount: 16500 },
+];
+
+export function AppFintechAssistantView({ isThumb = false }: { isThumb?: boolean }) {
+  const isDark = useIsDarkMode();
+  const [tab, setTab] = useState("wallet");
+  const [balance, setBalance] = useState(184620.5);
+  const [masked, setMasked] = useState(false);
+  const [catFilter, setCatFilter] = useState<"全部" | LedgerTx["category"]>("全部");
+  const [txs, setTxs] = useState<LedgerTx[]>(INITIAL_TXS);
+  const [recipient, setRecipient] = useState("陈知远 · 招行尾号 6621");
+  const [amountInput, setAmountInput] = useState("500");
+  const [confirmSheet, setConfirmSheet] = useState(false);
+  const [txDone, setTxDone] = useState(false);
+
+  const visibleTxs = catFilter === "全部" ? txs : txs.filter((t) => t.category === catFilter);
+
+  const executeTransfer = () => {
+    const val = Math.max(1, Number(amountInput) || 0);
+    setBalance((b) => Math.max(0, Number((b - val).toFixed(2))));
+    setTxs((prev) => [
+      { id: `tx-${Date.now()}`, merchant: `转账至 ${recipient}`, category: "转账", time: "刚刚", amount: -val },
+      ...prev,
+    ]);
+    setConfirmSheet(false);
+    setTxDone(true);
+    toast.success(`已向 ${recipient} 转出 ¥${val.toFixed(2)}`);
+  };
+
+  return (
+    <MobileDeviceStage
+      platformLabel="React Native · Route B"
+      packageName="@washi/app"
+      title="澄明财富 · 移动金融与 AI 账单助理"
+      summary="克制精密的 C 端移动金融体验：告别浮夸霓虹卡片，以高对比数字排版、隐私一键脱敏、原生确认弹窗与 AI 消费洞察建立信任感。"
+      capabilities={[
+        "资产总览支持一键隐私脱敏显示与分类流水过滤",
+        "模拟转账经原生 ActionSheet 二次确认后实时扣减余额并写入顶部流水",
+        "AI 账单洞察子页提供订阅重叠与月度支出优化建议",
+      ]}
+      controls={
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="xs" onPress={() => setMasked((m) => !m)}>
+            {masked ? <Eye className="size-3.5" /> : <EyeSlash className="size-3.5" />}
+            <span>{masked ? "显示金额" : "隐私脱敏"}</span>
+          </Button>
+          <Button variant="secondary" size="xs" onPress={() => setTab("transfer")}>
+            快捷测试转账
+          </Button>
+        </div>
+      }
+      isThumb={isThumb}
+    >
+      <WashiAppProvider theme={isDark ? "dark" : "light"} locale="zh-CN">
+        <MobileShell
+          framed={false}
+          title={tab === "wallet" ? "总览资产" : tab === "transfer" ? "极速转账" : "AI 账单洞察"}
+          subtitle="澄明财富 · 安全托管"
+          rightSlot={
+            <MobileBadge
+              label={masked ? "隐私中" : "实时"}
+              tone={masked ? "neutral" : "success"}
+            />
+          }
+          bottomSlot={
+            <BottomTabBar
+              activeId={tab}
+              onChange={(next) => {
+                setTab(next);
+                if (next !== "transfer") setTxDone(false);
+              }}
+              items={[
+                { id: "wallet", label: "资产", icon: <CreditCard className="size-4" /> },
+                { id: "transfer", label: "转账", icon: <Briefcase className="size-4" /> },
+                { id: "ai", label: "洞察", icon: <Sparkles className="size-4" /> },
+              ]}
+            />
+          }
+        >
+          {tab === "wallet" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <MobileCard
+                title="可用活期余额（CNY）"
+                subtitle="昨日收益 +¥19.42 · 实时计息"
+                rightSlot={
+                  <MobileButton
+                    label={masked ? "显示" : "隐藏"}
+                    variant="ghost"
+                    size="sm"
+                    onPress={() => setMasked((m) => !m)}
+                  />
+                }
+              >
+                <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
+                  {masked ? "¥ ••••••" : `¥${balance.toLocaleString("zh-CN", { minimumFractionDigits: 2 })}`}
+                </div>
+              </MobileCard>
+
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {(["全部", "云服务", "差旅", "餐饮", "转账"] as const).map((cat) => (
+                  <MobileButton
+                    key={cat}
+                    label={cat}
+                    size="sm"
+                    variant={catFilter === cat ? "primary" : "secondary"}
+                    onPress={() => setCatFilter(cat)}
+                  />
+                ))}
+              </div>
+
+              <MobileListGroup
+                title={`近期流水（${visibleTxs.length} 笔）`}
+                items={visibleTxs.map((t) => ({
+                  id: t.id,
+                  label: t.merchant,
+                  description: `${t.category} · ${t.time}`,
+                  value: masked
+                    ? "••••"
+                    : `${t.amount > 0 ? "+" : "-"}¥${Math.abs(t.amount).toLocaleString()}`,
+                }))}
+              />
+            </div>
+          )}
+
+          {tab === "transfer" &&
+            (txDone ? (
+              <ResultView
+                tone="success"
+                title="转账已实时到账"
+                description={`收款账户：${recipient}，余额已同步更新。`}
+                primaryActionLabel="返回资产查看流水"
+                onPrimaryAction={() => {
+                  setTxDone(false);
+                  setTab("wallet");
+                }}
+                secondaryActionLabel="再转一笔"
+                onSecondaryAction={() => setTxDone(false)}
+              />
+            ) : (
+              <MobileCard title="同行 / 跨行实时转账" subtitle="零手续费 · 生物识别二次确认">
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  <MobileInput label="收款人账户" value={recipient} onChangeText={setRecipient} />
+                  <MobileInput label="转账金额（元）" value={amountInput} onChangeText={setAmountInput} />
+                  <MobileButton
+                    label="核对并确认转账"
+                    variant="primary"
+                    fullWidth
+                    onPress={() => setConfirmSheet(true)}
+                  />
+                </div>
+              </MobileCard>
+            ))}
+
+          {tab === "ai" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <MobileCard title="12 月支出结构摘要" subtitle="AI 账单引擎 · 基于近 90 天流水">
+                <div style={{ fontSize: 13, lineHeight: "20px" }}>
+                  本月支出较上月下降 11.4%。检测到 2 项闲置云主机按量计费仍在扣款，关闭后预计每月节省 ¥420。
+                </div>
+              </MobileCard>
+              <MobileListGroup
+                title="可执行省钱建议"
+                items={[
+                  { id: "s1", label: "释放 2 台低负载测试实例", description: "连续 14 天 CPU < 3%", value: "省 ¥420/月" },
+                  { id: "s2", label: "合并重复云盘会员订阅", description: "两个账号均开通自动续费", value: "省 ¥30/月" },
+                ]}
+              />
+            </div>
+          )}
+
+          <ActionSheet
+            open={confirmSheet}
+            onClose={() => setConfirmSheet(false)}
+            title={`确认向 ${recipient} 转出 ¥${amountInput}？`}
+            items={[
+              { id: "pay", label: "Face ID 验证并立即转出", onPress: executeTransfer },
+            ]}
+          />
+        </MobileShell>
+      </WashiAppProvider>
+    </MobileDeviceStage>
+  );
+}

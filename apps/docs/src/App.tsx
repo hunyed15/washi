@@ -235,9 +235,9 @@ export function App() {
       !q ||
       t.title.toLowerCase().includes(q) ||
       t.productName.toLowerCase().includes(q) ||
-      t.atlasLabel.toLowerCase().includes(q) ||
-      t.reference.toLowerCase().includes(q) ||
-      t.description.toLowerCase().includes(q)
+      t.scenario.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q) ||
+      t.components.some((c) => c.toLowerCase().includes(q))
   );
 
   const searchItems = [
@@ -309,7 +309,7 @@ export function App() {
               <WashiMark />
               <span className="text-[15px] font-semibold tracking-[-0.015em] text-fg">Washi</span>
               <span className="hidden rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] font-medium text-fg-muted sm:inline-block">
-                2.3
+                3.0
               </span>
             </button>
 
@@ -620,7 +620,7 @@ export function App() {
                           {t.productName} · {t.title}
                         </span>
                         <span className={cn("shrink-0 text-[12px]", active ? "text-accent-soft-fg" : "text-fg-muted")}>
-                          {t.atlasLabel}
+                          {t.scenario}
                         </span>
                       </button>
                     );

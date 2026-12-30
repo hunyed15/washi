@@ -30,24 +30,21 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     }
   });
 
-  it("washi:add installs self-contained templates with demo data & rewritten relative imports", () => {
+  it("washi:add installs self-contained flagship templates with shell & rewritten relative imports", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "washi-tpl-test-"));
     try {
       execFileSync(
         process.execPath,
-        [path.join(rootDir, "scripts/washi-add.mjs"), "template-crm-pipeline", "--to", tmp],
+        [path.join(rootDir, "scripts/washi-add.mjs"), "template-crm-revenue-pipeline", "--to", tmp],
         { cwd: rootDir, encoding: "utf8" }
       );
-      const tplFile = path.join(tmp, "templates/BusinessTemplatesP0.tsx");
-      const chromeFile = path.join(tmp, "templates/TemplateChrome.tsx");
-      const demoFile = path.join(tmp, "data/demo.ts");
+      const tplFile = path.join(tmp, "templates/CrmTemplates.tsx");
+      const shellFile = path.join(tmp, "templates/TemplateShell.tsx");
       expect(fs.existsSync(tplFile)).toBe(true);
-      expect(fs.existsSync(chromeFile)).toBe(true);
-      expect(fs.existsSync(demoFile)).toBe(true);
+      expect(fs.existsSync(shellFile)).toBe(true);
       const code = fs.readFileSync(tplFile, "utf8");
-      expect(code).not.toContain('"@washi/web"');
-      expect(code).not.toContain("../../data/demo");
-      expect(code).toContain("../web/index");
+      expect(code).not.toContain('"@washi/web/core"');
+      expect(code).toContain("../web/entries/core");
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -148,19 +145,19 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
       jsonrpc: "2.0",
       id: 12,
       method: "tools/call",
-      params: { name: "washi_get_source", arguments: { idOrPath: "gov-data-hub" } },
+      params: { name: "washi_get_source", arguments: { idOrPath: "dataops-studio" } },
     });
-    expect(tplSrc?.result?.content?.[0]?.text).toContain("GovDataHubView");
+    expect(tplSrc?.result?.content?.[0]?.text).toContain("DataOpsStudioView");
 
-    // Verify group-filtered search
-    const govSearch = handleJsonRpcMessage({
+    // Verify group-filtered search across the 8 flagship domains
+    const midSearch = handleJsonRpcMessage({
       jsonrpc: "2.0",
       id: 13,
       method: "tools/call",
-      params: { name: "washi_search_components", arguments: { group: "gov" } },
+      params: { name: "washi_search_components", arguments: { group: "middle" } },
     });
-    const govParsed = JSON.parse(govSearch?.result?.content?.[0]?.text ?? "{}");
-    expect(govParsed.templates.length).toBeGreaterThanOrEqual(5);
+    const midParsed = JSON.parse(midSearch?.result?.content?.[0]?.text ?? "{}");
+    expect(midParsed.templates.length).toBe(2);
 
     // Verify live WCAG contrast & accessible brand palette generator tool
     const contrastRes = handleJsonRpcMessage({

@@ -1,0 +1,434 @@
+import { useState } from "react";
+import {
+  Calendar,
+  Clock,
+  Compass,
+  FileText,
+  House,
+  MapPin,
+  Person,
+  QrCode,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Ticket,
+} from "@gravity-ui/icons";
+import { QRCodeCard, toast, useIsDarkMode } from "@washi/web/core";
+import {
+  CapsuleNavbar,
+  CascaderPicker,
+  GridMenu,
+  MiniButton,
+  MiniCellGroup,
+  MiniPopup,
+  MiniTabBar,
+  NoticeBar,
+  PickupCodeCard,
+  SkuActionBar,
+  WashiMiniProvider,
+  type CascaderOption,
+} from "@washi/mini-app";
+import { MobileDeviceStage } from "./TemplateShell";
+
+/* ==========================================================================
+ * 15. mini-retail-order · 山野制茶 · 新零售点单与核销小程序 (@washi/mini-app)
+ * ========================================================================== */
+
+interface DrinkItem {
+  id: string;
+  name: string;
+  desc: string;
+  price: number;
+  tag?: string;
+}
+
+const DRINKS: DrinkItem[] = [
+  { id: "d1", name: "岚山焙茶鲜乳", desc: "宇治一段焙茶 · 低温鲜奶 · 轻烘烤香", price: 18, tag: "招牌" },
+  { id: "d2", name: "青提冷萃毛尖", desc: "当季阳光玫瑰 · 现萃明前绿茶", price: 21, tag: "当季" },
+  { id: "d3", name: "桂花酒酿燕麦拿铁", desc: "金桂蜜酿 · 0 乳糖醇厚燕麦", price: 22 },
+  { id: "d4", name: "冰摇白桃乌龙", desc: "蜜桃果肉 · 高山清香乌龙", price: 16 },
+];
+
+export function MiniRetailOrderView({ isThumb = false }: { isThumb?: boolean }) {
+  const isDark = useIsDarkMode();
+  const [tab, setTab] = useState("order");
+  const [specDrink, setSpecDrink] = useState<DrinkItem | null>(null);
+  const [ice, setIce] = useState("少冰");
+  const [sugar, setSugar] = useState("三分糖");
+  const [cart, setCart] = useState<Array<{ name: string; spec: string; price: number }>>([
+    { name: "岚山焙茶鲜乳", spec: "少冰 · 三分糖", price: 18 },
+  ]);
+  const [pickupCode, setPickupCode] = useState("A042");
+  const [qrOpen, setQrOpen] = useState(false);
+
+  const totalPrice = cart.reduce((sum, item) => sum + item.price, 0);
+
+  const handleAddSpecToCart = () => {
+    if (!specDrink) return;
+    setCart((prev) => [...prev, { name: specDrink.name, spec: `${ice} · ${sugar}`, price: specDrink.price }]);
+    toast.success(`已加入：${specDrink.name}（${ice}/${sugar}）`);
+    setSpecDrink(null);
+  };
+
+  const handleCheckout = () => {
+    if (cart.length === 0) {
+      toast.info("请先选购饮品");
+      return;
+    }
+    const nextNum = 43 + cart.length;
+    setPickupCode(`A0${nextNum}`);
+    setCart([]);
+    setTab("pickup");
+    toast.success(`下单成功，取餐号 A0${nextNum}`);
+  };
+
+  return (
+    <MobileDeviceStage
+      platformLabel="Taro 4 / 微信小程序 · Route B"
+      packageName="@washi/mini-app"
+      title="山野制茶 · 新零售点单与核销小程序"
+      summary="100% 基于 @washi/mini-app 零 DOM 原语与 WXSS 规范，直接替换注入 @tarojs/components 即可编译至微信/支付宝/抖音小程序。"
+      capabilities={[
+        "原生 CapsuleNavbar 胶囊避让顶栏与 NoticeBar 门店公告",
+        "MiniPopup 规格选配（冰度/甜度）实时联动吸底 SkuActionBar 计价",
+        "结算自动生成新取餐号，PickupCodeCard 支持唤起真实 ISO QR 核销码",
+      ]}
+      isThumb={isThumb}
+    >
+      <WashiMiniProvider theme={isDark ? "dark" : "light"} locale="zh-CN">
+        <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
+          <CapsuleNavbar title="山野制茶" subtitle="静安嘉里中心店 · 距您 180m" />
+          <NoticeBar text="早间现萃直减 ¥3 · 下单后约 4 分钟可取" tone="accent" />
+
+          <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+            {tab === "order" && (
+              <MiniCellGroup
+                title="当季现萃菜单（点击选规格）"
+                items={DRINKS.map((d) => ({
+                  id: d.id,
+                  label: d.name,
+                  description: d.desc,
+                  value: `¥${d.price}`,
+                  badge: d.tag,
+                  onPress: () => setSpecDrink(d),
+                }))}
+              />
+            )}
+
+            {tab === "pickup" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <PickupCodeCard
+                  code={pickupCode}
+                  storeName="山野制茶 · 静安嘉里中心店"
+                  statusLabel="制作中"
+                  etaText="前方 2 杯 · 预计 3 分钟"
+                  onShowQr={() => setQrOpen(true)}
+                />
+                <MiniCellGroup
+                  title="门店自提指引"
+                  items={[
+                    { id: "g1", label: "取餐台位置", value: "B1 层东区扶梯旁" },
+                    { id: "g2", label: "联系电话", value: "021-6288-4012" },
+                  ]}
+                />
+              </div>
+            )}
+
+            {tab === "me" && (
+              <MiniCellGroup
+                title="山野茶客会员"
+                items={[
+                  { id: "m1", label: "可用饮品券", value: "2 张", badge: 2 },
+                  { id: "m2", label: "茶芽积分", value: "480 分" },
+                  { id: "m3", label: "开具电子发票", value: "查看可开订单", onPress: () => toast.info("当前有 3 笔订单可开具数电发票") },
+                ]}
+              />
+            )}
+          </div>
+
+          {tab === "order" && (
+            <SkuActionBar
+              cartCount={cart.length}
+              priceLabel={`¥${totalPrice}`}
+              secondaryLabel="清空"
+              primaryLabel="立即结算"
+              onSecondaryPress={() => setCart([])}
+              onPrimaryPress={handleCheckout}
+            />
+          )}
+
+          <MiniTabBar
+            activeId={tab}
+            onChange={setTab}
+            items={[
+              { id: "order", label: "点单", icon: <ShoppingCart className="size-4" />, badge: cart.length || undefined },
+              { id: "pickup", label: "取餐", icon: <QrCode className="size-4" /> },
+              { id: "me", label: "我的", icon: <Person className="size-4" /> },
+            ]}
+          />
+
+          {/* Drink Spec Selector Popup */}
+          <MiniPopup
+            open={Boolean(specDrink)}
+            onClose={() => setSpecDrink(null)}
+            title={specDrink ? `${specDrink.name} · ¥${specDrink.price}` : "选配规格"}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div>
+                <div style={{ fontSize: 12, marginBottom: 6, opacity: 0.7 }}>冰度</div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {["正常冰", "少冰", "去冰", "热饮"].map((opt) => (
+                    <MiniButton
+                      key={opt}
+                      label={opt}
+                      size="sm"
+                      variant={ice === opt ? "primary" : "secondary"}
+                      onClick={() => setIce(opt)}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: 12, marginBottom: 6, opacity: 0.7 }}>甜度</div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {["标准糖", "五分糖", "三分糖", "不另外加糖"].map((opt) => (
+                    <MiniButton
+                      key={opt}
+                      label={opt}
+                      size="sm"
+                      variant={sugar === opt ? "primary" : "secondary"}
+                      onClick={() => setSugar(opt)}
+                    />
+                  ))}
+                </div>
+              </div>
+              <MiniButton label="加入购物袋" variant="primary" block onClick={handleAddSpecToCart} />
+            </div>
+          </MiniPopup>
+
+          {/* Real ISO QR Code Pickup Modal */}
+          <MiniPopup open={qrOpen} onClose={() => setQrOpen(false)} title={`核销取餐码 · ${pickupCode}`}>
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              <QRCodeCard
+                title={`取餐号 ${pickupCode}`}
+                subtitle="请向门店核销机出示此二维码"
+                value={`washi://pickup/shanye/${pickupCode}`}
+                sizePx={156}
+              />
+            </div>
+          </MiniPopup>
+        </div>
+      </WashiMiniProvider>
+    </MobileDeviceStage>
+  );
+}
+
+/* ==========================================================================
+ * 16. mini-service-booking · 城事通预约 · 本地生活与便民预约小程序 (@washi/mini-app)
+ * ========================================================================== */
+
+const BRANCH_OPTIONS: CascaderOption[] = [
+  {
+    value: "sh",
+    label: "上海市",
+    children: [
+      {
+        value: "pd",
+        label: "浦东新区",
+        children: [
+          { value: "pd-hall", label: "浦东市民中心 · 合欢路大厅" },
+          { value: "pd-zjk", label: "张江科学城分中心" },
+        ],
+      },
+      {
+        value: "ja",
+        label: "静安区",
+        children: [{ value: "ja-hall", label: "静安区政务服务中心" }],
+      },
+    ],
+  },
+  {
+    value: "hz",
+    label: "杭州市",
+    children: [
+      {
+        value: "xh",
+        label: "西湖区",
+        children: [{ value: "xh-hall", label: "西湖区行政服务中心" }],
+      },
+    ],
+  },
+];
+
+const TIME_SLOTS = [
+  { id: "ts1", label: "09:00 - 10:00", remain: 4 },
+  { id: "ts2", label: "10:00 - 11:00", remain: 2 },
+  { id: "ts3", label: "14:00 - 15:00", remain: 7 },
+  { id: "ts4", label: "15:00 - 16:00", remain: 5 },
+];
+
+interface BookingVoucher {
+  id: string;
+  code: string;
+  service: string;
+  branch: string;
+  slot: string;
+  status: "active" | "cancelled";
+}
+
+export function MiniServiceBookingView({ isThumb = false }: { isThumb?: boolean }) {
+  const isDark = useIsDarkMode();
+  const [tab, setTab] = useState("book");
+  const [serviceName, setServiceName] = useState("不动产登记办理");
+  const [branchLabel, setBranchLabel] = useState("上海市 / 浦东新区 / 浦东市民中心 · 合欢路大厅");
+  const [slotId, setSlotId] = useState("ts1");
+  const [voucherPopup, setVoucherPopup] = useState<BookingVoucher | null>(null);
+  const [bookings, setBookings] = useState<BookingVoucher[]>([
+    {
+      id: "bk-1",
+      code: "YY-20261230-081",
+      service: "出入境证照换发",
+      branch: "上海市 / 静安区 / 静安区政务服务中心",
+      slot: "明日 10:00 - 11:00",
+      status: "active",
+    },
+  ]);
+
+  const handleConfirmBooking = () => {
+    const slot = TIME_SLOTS.find((s) => s.id === slotId)?.label ?? "09:00 - 10:00";
+    const created: BookingVoucher = {
+      id: `bk-${Date.now()}`,
+      code: `YY-20261230-0${82 + bookings.length}`,
+      service: serviceName,
+      branch: branchLabel,
+      slot: `明日 ${slot}`,
+      status: "active",
+    };
+    setBookings((prev) => [created, ...prev]);
+    setVoucherPopup(created);
+    toast.success(`预约成功：${created.code}`);
+  };
+
+  const activeBookingsCount = bookings.filter((b) => b.status === "active").length;
+
+  return (
+    <MobileDeviceStage
+      platformLabel="Taro 4 / 微信小程序 · Route B"
+      packageName="@washi/mini-app"
+      title="城事通预约 · 本地生活与政务便民小程序"
+      summary="覆盖医院挂号、政务窗口预约与售后上门的高频国内小程序范式，使用 8 宫格入口、省市网点三级级联选择与预约凭证管理。"
+      capabilities={[
+        "GridMenu 8 宫格切换业务主题（自动过滤 0 角标）",
+        "CascaderPicker 真实三级省/市/网点级联选择",
+        "分时段余号选择提交后弹出凭证并写入「我的预约」支持在线取消",
+      ]}
+      isThumb={isThumb}
+    >
+      <WashiMiniProvider theme={isDark ? "dark" : "light"} locale="zh-CN">
+        <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
+          <CapsuleNavbar title="城事通预约" subtitle="全市 42 个便民大厅在线排号" />
+
+          <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 12 }}>
+            {tab === "book" ? (
+              <>
+                <GridMenu
+                  columns={4}
+                  items={[
+                    { id: "s1", label: "不动产", icon: <House className="size-4" />, onPress: () => setServiceName("不动产登记办理") },
+                    { id: "s2", label: "出入境", icon: <Compass className="size-4" />, onPress: () => setServiceName("出入境证照换发") },
+                    { id: "s3", label: "医保结算", icon: <ShieldCheck className="size-4" />, onPress: () => setServiceName("医保异地备案") },
+                    { id: "s4", label: "社保卡", icon: <Ticket className="size-4" />, onPress: () => setServiceName("三代社保卡补换") },
+                    { id: "s5", label: "税务发票", icon: <FileText className="size-4" />, onPress: () => setServiceName("税务专票核定") },
+                    { id: "s6", label: "场馆预约", icon: <Calendar className="size-4" />, onPress: () => setServiceName("公共体育场馆预约") },
+                    { id: "s7", label: "网点导航", icon: <MapPin className="size-4" />, onPress: () => toast.info("已按当前位置推荐最近大厅") },
+                    { id: "s8", label: "收藏事项", icon: <Star className="size-4" />, onPress: () => setServiceName("高频个人高频事项") },
+                  ]}
+                />
+
+                <CascaderPicker
+                  title={`已选事项：${serviceName} · 切换网点`}
+                  options={BRANCH_OPTIONS}
+                  onComplete={(path) => {
+                    const label = path.join(" / ");
+                    setBranchLabel(label);
+                    toast.info(`已切换网点：${path[path.length - 1]}`);
+                  }}
+                />
+
+                <MiniCellGroup
+                  title="选择明日可约时段"
+                  items={TIME_SLOTS.map((s) => ({
+                    id: s.id,
+                    label: s.label,
+                    description: `余号 ${s.remain} 个`,
+                    value: slotId === s.id ? "已选中" : "选择",
+                    onPress: () => setSlotId(s.id),
+                  }))}
+                />
+
+                <MiniButton label="提交实名预约" variant="primary" block onClick={handleConfirmBooking} />
+              </>
+            ) : (
+              <MiniCellGroup
+                title={`我的预约记录（有效 ${activeBookingsCount} 笔）`}
+                items={bookings.map((b) => ({
+                  id: b.id,
+                  label: `${b.service} · ${b.code}`,
+                  description: `${b.branch} · ${b.slot}`,
+                  value: b.status === "active" ? "取消" : "已取消",
+                  onPress:
+                    b.status === "active"
+                      ? () => {
+                          setBookings((prev) =>
+                            prev.map((item) =>
+                              item.id === b.id ? { ...item, status: "cancelled" } : item
+                            )
+                          );
+                          toast.warning(`已取消预约 ${b.code}`);
+                        }
+                      : undefined,
+                }))}
+              />
+            )}
+          </div>
+
+          <MiniTabBar
+            activeId={tab}
+            onChange={setTab}
+            items={[
+              { id: "book", label: "在线预约", icon: <Calendar className="size-4" /> },
+              { id: "mine", label: "我的预约", icon: <Clock className="size-4" />, badge: activeBookingsCount || undefined },
+            ]}
+          />
+
+          <MiniPopup
+            open={Boolean(voucherPopup)}
+            onClose={() => setVoucherPopup(null)}
+            title="预约凭证已生成"
+          >
+            {voucherPopup && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <MiniCellGroup
+                  items={[
+                    { id: "v1", label: "预约流水号", value: voucherPopup.code },
+                    { id: "v2", label: "办理事项", value: voucherPopup.service },
+                    { id: "v3", label: "预约时段", value: voucherPopup.slot },
+                  ]}
+                />
+                <MiniButton
+                  label="前往「我的预约」管理"
+                  variant="primary"
+                  block
+                  onClick={() => {
+                    setVoucherPopup(null);
+                    setTab("mine");
+                  }}
+                />
+              </div>
+            )}
+          </MiniPopup>
+        </div>
+      </WashiMiniProvider>
+    </MobileDeviceStage>
+  );
+}

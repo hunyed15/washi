@@ -26,7 +26,7 @@ const MCP_TOOLS: McpToolDef[] = [
   {
     name: "washi_list_modules",
     tag: "全景索引",
-    summary: "列出 6 大跨端模组（tokens / core / web / pc / app / mini-app）、Registry 组件条目与 54 套模板统计。",
+    summary: "列出 6 大跨端模组（tokens / core / web / pc / app / mini-app）、199 个 AST 符号与 16 套旗舰模板统计。",
     params: "无必填参数（{}）",
     sampleCall: `{
   "jsonrpc": "2.0",
@@ -35,7 +35,7 @@ const MCP_TOOLS: McpToolDef[] = [
   "params": { "name": "washi_list_modules", "arguments": {} }
 }`,
     sampleResponse: `{
-  "version": "2.1.0",
+  "version": "3.0.0",
   "platforms": ["web", "pc", "app", "mini-app"],
   "modules": [
     { "id": "tokens", "package": "@washi/tokens", "platform": "all" },
@@ -45,48 +45,48 @@ const MCP_TOOLS: McpToolDef[] = [
     { "id": "app", "package": "@washi/app", "platform": "app" },
     { "id": "mini-app", "package": "@washi/mini-app", "platform": "mini-app" }
   ],
-  "templateCount": 54
+  "templateCount": 16
 }`,
   },
   {
     name: "washi_search_components",
     tag: "多端检索",
-    summary: "按关键词、目标端（web / pc / app / mini-app）与业务域（gov / admin / saas / mobile…）实时检索组件与 54 套模板。",
-    params: "query?: string, platform?: string, group?: 'all' | 'gov' | 'admin' | 'saas' | 'marketing' | 'desktop' | 'mobile' | 'style'",
+    summary: "按关键词、目标端（web / pc / app / mini-app）与 8 大业务域（middle / admin / saas / crm / marketing / agent-pc / app / mini）实时检索组件与 16 套旗舰模板。",
+    params: "query?: string, platform?: string, group?: 'all' | 'middle' | 'admin' | 'saas' | 'crm' | 'marketing' | 'agent-pc' | 'app' | 'mini'",
     sampleCall: `{
   "jsonrpc": "2.0",
   "id": 2,
   "method": "tools/call",
   "params": {
     "name": "washi_search_components",
-    "arguments": { "query": "数据中台", "group": "gov" }
+    "arguments": { "query": "数据", "group": "middle" }
   }
 }`,
     sampleResponse: `{
   "modules": [],
   "items": [],
   "templates": [
-    { "id": "template-gov-data-hub", "title": "政务数据中台与云资源平台", "platforms": ["web", "pc"] }
+    { "id": "template-dataops-studio", "title": "数据研发与治理中台", "platforms": ["web", "pc"] }
   ]
 }`,
   },
   {
     name: "washi_get_source",
     tag: "实时源码",
-    summary: "按模组 ID、组件导出名、模板 ID（如 'gov-data-hub' / 'qdata-studio'）或源码路径读取最新代码，避免 AI 臆测 API。",
-    params: "idOrPath: string（必填，支持模组 / 导出名 / 54 套模板 ID）",
+    summary: "按模组 ID、组件导出名、模板 ID（如 'dataops-studio' / 'agent-desktop-studio'）或源码路径读取最新代码，避免 AI 臆测 API。",
+    params: "idOrPath: string（必填，支持模组 / 导出名 / 16 套旗舰模板 ID）",
     sampleCall: `{
   "jsonrpc": "2.0",
   "id": 3,
   "method": "tools/call",
   "params": {
     "name": "washi_get_source",
-    "arguments": { "idOrPath": "gov-data-hub" }
+    "arguments": { "idOrPath": "dataops-studio" }
   }
 }`,
-    sampleResponse: `// === apps/docs/src/views/templates/DataHubTemplate.tsx ===
-export function GovDataHubView() {
-  const [activeView, setActiveView] = useState<"overview" | "resources">("overview");
+    sampleResponse: `// === apps/docs/src/views/templates/MiddlePlatformTemplates.tsx ===
+export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
+  const [tasks, setTasks] = useState<DataTask[]>(INITIAL_TASKS);
   ...`,
   },
   {

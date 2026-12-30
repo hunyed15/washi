@@ -1,39 +1,56 @@
 export type TemplateGroup =
-  | "marketing"
-  | "gov"
+  | "middle"
   | "admin"
   | "saas"
-  | "desktop"
-  | "mobile"
-  | "style";
+  | "crm"
+  | "marketing"
+  | "agent-pc"
+  | "app"
+  | "mini";
 
 export type TemplatePlatform = "web" | "pc" | "app" | "mini";
 
+export type TemplatePalette = "default" | "gov-blue" | "washi";
+
 export interface TemplateMeta {
   id: string;
-  atlasId: string;
   group: TemplateGroup;
   platforms: TemplatePlatform[];
   title: string;
   productName: string;
-  atlasLabel: string;
-  reference: string;
+  scenario: string;
   description: string;
+  defaultPalette?: TemplatePalette;
+  components: string[];
+  highlights: string[];
+  sourceFile: string;
 }
 
+export const TEMPLATE_GROUP_ORDER: TemplateGroup[] = [
+  "middle",
+  "admin",
+  "saas",
+  "crm",
+  "marketing",
+  "agent-pc",
+  "app",
+  "mini",
+];
+
 export const TEMPLATE_GROUP_LABELS: Record<TemplateGroup, string> = {
+  middle: "中台",
+  admin: "后台与政务",
+  saas: "SaaS",
+  crm: "CRM",
   marketing: "官网与文档",
-  gov: "党政与政务",
-  admin: "后台与中台",
-  saas: "SaaS 与 CRM",
-  desktop: "PC 桌面软件",
-  mobile: "App 与 Mini App",
-  style: "风格皮肤归档",
+  "agent-pc": "Agent 桌面端",
+  app: "移动 App",
+  mini: "小程序",
 };
 
 export const PLATFORM_LABELS: Record<TemplatePlatform, string> = {
   web: "Web",
   pc: "PC 桌面",
   app: "移动 App",
-  mini: "Mini App",
+  mini: "小程序",
 };

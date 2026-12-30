@@ -914,15 +914,26 @@ export function MiniCellGroup({ title, items }: MiniCellGroupProps) {
                 borderTopColor: colors.separator,
               }}
             >
-              <View style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-                <Text style={{ fontSize: 13.5, fontWeight: "500", color: colors.fg }}>
+              <View
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  textAlign: "left",
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
+                <Text style={{ fontSize: 13.5, fontWeight: "500", color: colors.fg, textAlign: "left" }}>
                   {item.label}
                 </Text>
                 {item.description && (
-                  <Text style={{ fontSize: 11.5, color: colors.fgMuted }}>{item.description}</Text>
+                  <Text style={{ fontSize: 11.5, color: colors.fgMuted, textAlign: "left" }}>
+                    {item.description}
+                  </Text>
                 )}
               </View>
-              <View style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 }}>
                 {item.value && (
                   <Text style={{ fontSize: 12.5, color: colors.fgSecondary }}>{item.value}</Text>
                 )}
@@ -934,17 +945,25 @@ export function MiniCellGroup({ title, items }: MiniCellGroupProps) {
                     className="washi-mini-badge"
                     style={{
                       display: "flex",
-                      minWidth: 16,
-                      height: 16,
+                      minWidth: 18,
+                      height: 18,
                       borderRadius: radius.full,
-                      backgroundColor: colors.danger,
-                      paddingLeft: 5,
-                      paddingRight: 5,
+                      backgroundColor:
+                        typeof item.badge === "number" ? colors.danger : colors.accentSoft,
+                      paddingLeft: 6,
+                      paddingRight: 6,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <Text style={{ fontSize: 11, fontWeight: "600", color: colors.accentFg }}>
+                    <Text
+                      style={{
+                        fontSize: 10.5,
+                        fontWeight: "600",
+                        color:
+                          typeof item.badge === "number" ? colors.accentFg : colors.accentSoftFg,
+                      }}
+                    >
                       {item.badge}
                     </Text>
                   </View>
@@ -957,7 +976,11 @@ export function MiniCellGroup({ title, items }: MiniCellGroupProps) {
           );
 
           return item.onPress ? (
-            <Button key={item.id} onClick={item.onPress} style={{ display: "flex", width: "100%" }}>
+            <Button
+              key={item.id}
+              onClick={item.onPress}
+              style={{ display: "flex", width: "100%", textAlign: "left" }}
+            >
               {inner}
             </Button>
           ) : (

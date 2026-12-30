@@ -106,42 +106,29 @@ function toKebabSlug(name) {
 }
 
 function parseTemplates() {
-  const registryPath = path.join(rootDir, "apps/docs/src/views/templates/meta.ts");
-  if (!fs.existsSync(registryPath)) return [];
-  const text = fs.readFileSync(registryPath, "utf8");
+  const metaPath = path.join(rootDir, "apps/docs/src/views/templates/meta.ts");
+  if (!fs.existsSync(metaPath)) return [];
+  const text = fs.readFileSync(metaPath, "utf8");
   const blocks = [];
   const re =
-    /id:\s*"([^"]+)",\s*\r?\n\s*atlasId:\s*"([^"]+)",\s*\r?\n\s*group:\s*"([^"]+)",\s*\r?\n\s*platforms:\s*\[([^\]]+)\],\s*\r?\n\s*title:\s*"([^"]+)",\s*\r?\n\s*productName:\s*"([^"]+)"/g;
+    /id:\s*"([^"]+)",\s*\r?\n\s*group:\s*"([^"]+)",\s*\r?\n\s*platforms:\s*\[([^\]]+)\],\s*\r?\n\s*title:\s*"([^"]+)",\s*\r?\n\s*productName:\s*"([^"]+)",[\s\S]*?sourceFile:\s*"([^"]+)"/g;
   let m;
   while ((m = re.exec(text)) !== null) {
     const id = m[1];
-    const group = m[3];
-    const platforms = m[4]
+    const group = m[2];
+    const platforms = m[3]
       .split(",")
       .map((s) => s.trim().replace(/^"|"$/g, ""))
       .filter(Boolean);
-    const title = m[5];
-    const productName = m[6];
-    let sourceFile = "apps/docs/src/views/templates/registry.tsx";
-    const candidates = [
-      "apps/docs/src/views/templates/ScenarioTemplates.tsx",
-      "apps/docs/src/views/templates/QDataTemplate.tsx",
-      "apps/docs/src/views/templates/DataHubTemplate.tsx",
-      "apps/docs/src/views/templates/GovTemplates.tsx",
-      "apps/docs/src/views/templates/BusinessTemplatesP0.tsx",
-      "apps/docs/src/views/templates/BusinessTemplatesP1.tsx",
-      "apps/docs/src/views/templates/BrandTemplates.tsx",
-      "apps/docs/src/views/templates/AppTemplatesA.tsx",
-      "apps/docs/src/views/templates/AppTemplatesB.tsx",
-      "apps/docs/src/views/templates/ExperimentalTemplates.tsx",
-    ];
-    for (const cand of candidates) {
-      const full = path.join(rootDir, cand);
-      if (fs.existsSync(full) && fs.readFileSync(full, "utf8").includes(id)) {
-        sourceFile = cand;
-        break;
-      }
-    }
+    const title = m[4];
+    const productName = m[5];
+    const sourceFile = m[6];
+
+    const regDeps = new Set(["web"]);
+    if (platforms.includes("pc") && group === "agent-pc") regDeps.add("pc");
+    if (platforms.includes("app")) regDeps.add("app");
+    if (platforms.includes("mini")) regDeps.add("mini-app");
+
     blocks.push({
       id: `template-${id}`,
       templateId: id,
@@ -151,11 +138,10 @@ function parseTemplates() {
       productName,
       files: [
         sourceFile,
-        "apps/docs/src/views/templates/TemplateChrome.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
         "apps/docs/src/views/templates/types.ts",
-        "apps/docs/src/data/demo.ts",
       ],
-      registryDependencies: ["web"],
+      registryDependencies: Array.from(regDeps),
     });
   }
   return blocks;

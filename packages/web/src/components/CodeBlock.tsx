@@ -251,7 +251,7 @@ export function CodeBlock({
           ? shikiLines.map((toks, i) => (
               <div key={i} className="flex gap-4 whitespace-pre">
                 {showLineNumbers && (
-                  <span className="w-num w-5 shrink-0 text-right text-fg-muted/60 select-none">
+                  <span className="w-num w-5 shrink-0 text-right text-fg-muted select-none">
                     {i + 1}
                   </span>
                 )}
@@ -276,7 +276,7 @@ export function CodeBlock({
           : lines.map((line, i) => (
               <div key={i} className="flex gap-4 whitespace-pre">
                 {showLineNumbers && (
-                  <span className="w-num w-5 shrink-0 text-right text-fg-muted/60 select-none">
+                  <span className="w-num w-5 shrink-0 text-right text-fg-muted select-none">
                     {i + 1}
                   </span>
                 )}

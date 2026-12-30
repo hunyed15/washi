@@ -132,7 +132,7 @@ const CODE_TABS = {
 } as const;
 
 const MCP_TOOLS = [
-  { name: "washi_list_modules", desc: "6 个跨端模组与 54 套模板索引" },
+  { name: "washi_list_modules", desc: "6 个跨端模组与 16 套旗舰模板索引" },
   { name: "washi_search_components", desc: "按关键词、终端与业务域检索" },
   { name: "washi_get_source", desc: "读取任意组件或模板最新源码" },
   { name: "washi_get_tokens", desc: "导出 json / css / element-plus / wxss / rn" },
@@ -245,7 +245,7 @@ export function ShowcaseHomeView({
                 <ArrowRight className="w-nudge-arrow size-4" />
               </Button>
               <Button variant="secondary" size="md" onPress={onOpenTemplates}>
-                <span>查看 54 套模板</span>
+                <span>查看 16 套旗舰模板</span>
               </Button>
               {onOpenAiTooling && (
                 <Button variant="ghost" size="md" onPress={onOpenAiTooling}>

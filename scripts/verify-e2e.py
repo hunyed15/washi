@@ -143,6 +143,50 @@ def run_check() -> int:
             focused_tag = page.evaluate("document.activeElement?.tagName ?? ''")
             print(f"[PASS] keyboard Tab focused: <{focused_tag.lower()}>")
 
+            # Verify ALL 16 Flagship Templates render cleanly with 0 errors and 0px overflow
+            FLAGSHIP_IDS = [
+                "dataops-studio",
+                "cloud-ops-hub",
+                "rbac-iam-console",
+                "gov-affairs-workbench",
+                "saas-issue-tracker",
+                "saas-billing-settings",
+                "crm-revenue-pipeline",
+                "crm-support-desk",
+                "product-landing",
+                "dev-docs-playground",
+                "agent-desktop-studio",
+                "desktop-db-studio",
+                "app-mobile-office",
+                "app-fintech-assistant",
+                "mini-retail-order",
+                "mini-service-booking",
+            ]
+            shot_dir = os.environ.get("WASHI_SHOT_DIR")
+            if shot_dir:
+                Path(shot_dir).mkdir(parents=True, exist_ok=True)
+            page.goto(f"{url}#templates", wait_until="networkidle")
+            page.wait_for_timeout(350)
+            assert_no_overflow(page, "templates-gallery-light")
+            if shot_dir:
+                page.screenshot(path=str(Path(shot_dir) / "00-gallery.png"), full_page=False)
+
+            for tid in FLAGSHIP_IDS:
+                page.goto(f"{url}#templates/{tid}", wait_until="networkidle")
+                page.wait_for_timeout(280)
+                assert_no_overflow(page, f"tpl-{tid}")
+                if shot_dir and tid in (
+                    "dataops-studio",
+                    "gov-affairs-workbench",
+                    "saas-issue-tracker",
+                    "crm-revenue-pipeline",
+                    "product-landing",
+                    "agent-desktop-studio",
+                    "app-mobile-office",
+                    "mini-retail-order",
+                ):
+                    page.screenshot(path=str(Path(shot_dir) / f"tpl-{tid}.png"), full_page=False)
+
             if errs:
                 failures.extend([f"desktop-light: {e}" for e in errs])
             ctx.close()
