@@ -386,46 +386,46 @@ export function AppFintechAssistantView({ isThumb = false }: { isThumb?: boolean
         >
           {tab === "wallet" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {/* Deep Obsidian Premium Wealth Card */}
-              <div className="w-obsidian-card rounded-[14px] p-4">
+              {/* Luminous Sculpted Soft-Blue Wealth Card (BoardUI Finance Daylight Craft) */}
+              <div className="w-soft-blue-card rounded-[16px] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11.5px] opacity-75">可用活期资产（CNY）</span>
+                  <span className="text-[11.5px] font-medium text-fg-secondary">可用活期资产（CNY）</span>
                   <button
                     type="button"
                     onClick={() => setMasked((m) => !m)}
-                    className="cursor-pointer rounded-[6px] border border-accent-fg/20 bg-accent-fg/10 px-2 py-0.5 text-[11px] font-medium text-accent-fg"
+                    className="w-inner-tile cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium text-fg"
                   >
                     {masked ? "显示金额" : "隐私隐藏"}
                   </button>
                 </div>
-                <div className="w-num mt-1.5 text-[26px] font-bold tracking-[-0.02em]">
+                <div className="w-num mt-1.5 text-[28px] font-bold tracking-[-0.025em] text-fg">
                   {masked ? "¥ ••••••" : `¥${balance.toLocaleString("zh-CN", { minimumFractionDigits: 2 })}`}
                 </div>
-                <div className="mt-1 flex items-center gap-2 text-[11px] opacity-80">
-                  <span className="rounded-[4px] bg-success/25 px-1.5 py-0.5 font-medium text-success-soft">
-                    昨日收益 +¥19.42
+                <div className="mt-1.5 flex items-center gap-2 text-[11px]">
+                  <span className="rounded-full bg-success-soft px-2 py-0.5 font-semibold text-success-fg">
+                    昨日 +¥19.42
                   </span>
-                  <span>年化 2.85% · 实时计息</span>
+                  <span className="text-fg-secondary">年化 2.85% · 实时计息</span>
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-2 border-t border-accent-fg/15 pt-3">
+                <div className="mt-3.5 grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setTab("transfer")}
-                    className="cursor-pointer rounded-[8px] bg-accent py-1.5 text-[12px] font-medium text-accent-fg"
+                    className="w-nav-pill-active cursor-pointer rounded-[10px] py-2 text-[12px] font-medium"
                   >
                     极速转账
                   </button>
                   <button
                     type="button"
                     onClick={() => setTab("ai")}
-                    className="cursor-pointer rounded-[8px] border border-accent-fg/20 bg-accent-fg/10 py-1.5 text-[12px] font-medium text-accent-fg"
+                    className="w-inner-tile cursor-pointer rounded-[10px] py-2 text-[12px] font-medium text-fg"
                   >
                     AI 洞察
                   </button>
                   <button
                     type="button"
                     onClick={() => toast.info("已导出本月对账单 PDF")}
-                    className="cursor-pointer rounded-[8px] border border-accent-fg/20 bg-accent-fg/10 py-1.5 text-[12px] font-medium text-accent-fg"
+                    className="w-inner-tile cursor-pointer rounded-[10px] py-2 text-[12px] font-medium text-fg"
                   >
                     月度账单
                   </button>

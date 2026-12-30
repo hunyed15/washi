@@ -12,15 +12,15 @@
 export const palette = {
   ink: {
     0: "#FFFFFF",
-    25: "#F9FAFC",
-    50: "#F2F4F8",
-    100: "#E9EDF3",
-    150: "#DFE5EE",
-    200: "#CFD6E2",
-    300: "#B6C0D1",
-    400: "#8592A6",
-    500: "#526075",
-    600: "#334155",
+    25: "#FAFBFD",
+    50: "#F5F6F8",
+    100: "#ECEEF3",
+    150: "#E3E6EE",
+    200: "#D5DAE4",
+    300: "#BCC4D4",
+    400: "#8B95A9",
+    500: "#546075",
+    600: "#364152",
     700: "#1E293B",
     800: "#1C2029",
     850: "#161920",
@@ -86,9 +86,9 @@ export const color: { light: Theme; dark: Theme } = {
     surfaceMuted: p.ink[100],
     surfaceHover: p.ink[150],
     overlay: p.ink[0],
-    border: "rgba(15, 23, 42, 0.11)",
-    borderStrong: "rgba(15, 23, 42, 0.21)",
-    separator: "rgba(15, 23, 42, 0.08)",
+    border: "rgba(15, 23, 42, 0.085)",
+    borderStrong: "rgba(15, 23, 42, 0.16)",
+    separator: "rgba(15, 23, 42, 0.065)",
     fg: "#0F172A",
     fgSecondary: p.ink[600],
     fgMuted: p.ink[500],
@@ -143,8 +143,8 @@ export const color: { light: Theme; dark: Theme } = {
 };
 
 export const chart = {
-  light: ["#64748B", p.ai[500], p.green[500], "#18181B", p.amber[500], "#94A3B8"],
-  dark: ["#94A3B8", "#5C7CFA", "#20C990", "#E4E4E7", "#F59342", "#64748B"],
+  light: [p.ai[500], p.green[500], "#7C3AED", p.amber[500], "#EC4899", p.cyan[500]],
+  dark: ["#3B82F6", "#20C990", "#A78BFA", "#F59342", "#F472B6", "#22D3EE"],
 };
 
 export const iris = {

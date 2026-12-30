@@ -218,8 +218,9 @@ export function BarChartCard<TPeriod extends string = string>({
                   name={s.label}
                   stackId={stacked ? "stack" : undefined}
                   fill={col}
-                  radius={stacked ? [0, 0, 0, 0] : [4, 4, 0, 0]}
-                  maxBarSize={28}
+                  radius={stacked ? [0, 0, 0, 0] : [8, 8, 8, 8]}
+                  background={stacked ? undefined : { fill: "var(--w-surface-hover)", radius: 8 }}
+                  maxBarSize={24}
                   isAnimationActive={false}
                 />
               );
@@ -343,8 +344,9 @@ export function ComboChartCard<TPeriod extends string = string>({
               dataKey={barSeries.key}
               name={barSeries.label}
               fill={barCol}
-              radius={[4, 4, 0, 0]}
-              maxBarSize={28}
+              radius={[8, 8, 8, 8]}
+              background={{ fill: "var(--w-surface-hover)", radius: 8 }}
+              maxBarSize={24}
               isAnimationActive={false}
             />
             <Line
@@ -352,8 +354,8 @@ export function ComboChartCard<TPeriod extends string = string>({
               dataKey={lineSeries.key}
               name={lineSeries.label}
               stroke={lineCol}
-              strokeWidth={2}
-              dot={{ r: 3 }}
+              strokeWidth={2.2}
+              dot={{ r: 3.5, strokeWidth: 2, fill: "var(--w-surface)" }}
               isAnimationActive={false}
             />
           </ComposedChart>

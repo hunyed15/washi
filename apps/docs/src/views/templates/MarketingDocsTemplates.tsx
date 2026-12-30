@@ -134,8 +134,8 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
         </div>
       </header>
 
-      {/* Editorial Precision Hero on Subtle Grid Surface + Obsidian Interactive Edge Cockpit */}
-      <section className="w-landing-grid-bg border-b border-border">
+      {/* Luminous HeroUI / BoardUI Daylight Hero + Sculpted Soft-Gray Bento Live Edge Cockpit */}
+      <section className="w-hero-atmosphere border-b border-separator">
         <div className="mx-auto grid w-full max-w-[1140px] grid-cols-1 items-center gap-8 px-6 py-10 lg:grid-cols-12 lg:py-12">
           <div className="flex flex-col items-start gap-4 lg:col-span-5">
             <h1 className="text-[32px] font-bold leading-[1.14] tracking-[-0.03em] text-fg md:text-[38px]">
@@ -153,28 +153,28 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
                 查看审计回执
               </Button>
             </div>
-            <div className="grid w-full grid-cols-3 gap-3 border-t border-border pt-4">
+            <div className="grid w-full grid-cols-3 gap-3 border-t border-separator pt-4">
               <div>
-                <div className="w-num text-[17px] font-bold text-fg">99.99%</div>
+                <div className="w-num text-[18px] font-semibold text-fg">99.99%</div>
                 <div className="text-[11.5px] text-fg-muted">多活 SLA 赔付</div>
               </div>
               <div>
-                <div className="w-num text-[17px] font-bold text-fg">&lt; 18ms</div>
+                <div className="w-num text-[18px] font-semibold text-fg">&lt; 18ms</div>
                 <div className="text-[11.5px] text-fg-muted">边缘首包路由</div>
               </div>
               <div>
-                <div className="w-num text-[17px] font-bold text-fg">等保三级</div>
+                <div className="w-num text-[18px] font-semibold text-fg">等保三级</div>
                 <div className="text-[11.5px] text-fg-muted">国密 SM4 隧道</div>
               </div>
             </div>
           </div>
 
-          {/* Obsidian Dark Live Edge Topology Cockpit (Replaces generic v0 code-box hero) */}
-          <div data-theme="dark" className="w-obsidian-panel flex flex-col overflow-hidden rounded-[14px] lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+          {/* BoardUI Sculpted Light-Mode Edge Topology Cockpit (Pure White Tiles inside Soft-Gray Shell) */}
+          <div className="w-soft-panel flex flex-col gap-3 p-3.5 shadow-raised lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
                 <span className="size-2 rounded-full bg-success" />
-                <span className="font-mono text-[12px] font-medium text-fg">
+                <span className="font-mono text-[12px] font-semibold text-fg">
                   EDGE FABRIC · {selectedPop.code}
                 </span>
               </div>
@@ -198,8 +198,8 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
               </div>
             </div>
 
-            {/* Interactive Regional POP Grid */}
-            <div className="grid grid-cols-2 gap-2.5 border-b border-border p-3.5 sm:grid-cols-4">
+            {/* 4 Pure-White Elevated POP Region Cards */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {EDGE_REGIONS.map((pop) => {
                 const selected = pop.id === activeRegion;
                 const displayLatency = autoFailover ? pop.latencyMs : pop.latencyMs + 22;
@@ -209,22 +209,20 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
                     type="button"
                     onClick={() => setActiveRegion(pop.id)}
                     className={cn(
-                      "flex cursor-pointer flex-col gap-1.5 rounded-[9px] border p-2.5 text-left transition-colors",
-                      selected
-                        ? "border-accent bg-accent-soft"
-                        : "border-border bg-surface-muted/70 hover:border-border-strong"
+                      "w-inner-tile flex cursor-pointer flex-col gap-1.5 p-3 text-left transition-all",
+                      selected && "ring-2 ring-accent"
                     )}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] font-semibold text-fg">{pop.code}</span>
-                      <span className={cn("size-1.5 rounded-full", pop.status === "healthy" ? "bg-success" : "bg-warning")} />
+                      <span className={cn("size-2 rounded-full", pop.status === "healthy" ? "bg-success" : "bg-warning")} />
                     </div>
                     <div className="truncate text-[11.5px] text-fg-secondary">{pop.name}</div>
                     <div className="w-num flex items-baseline justify-between pt-0.5">
-                      <span className="text-[14px] font-bold text-fg">{displayLatency} ms</span>
+                      <span className="text-[15px] font-semibold text-fg">{displayLatency} ms</span>
                       <span className="text-[10.5px] text-fg-muted">{pop.qps}/s</span>
                     </div>
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-surface">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-canvas">
                       <div className="h-full rounded-full bg-accent" style={{ width: `${pop.load}%` }} />
                     </div>
                   </button>
@@ -232,32 +230,30 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
               })}
             </div>
 
-            <div className="grid grid-cols-3 divide-x divide-border border-b border-border bg-surface/40">
-              <div className="px-4 py-2.5">
+            <div className="w-inner-tile grid grid-cols-3 divide-x divide-separator">
+              <div className="px-3.5 py-2.5">
                 <div className="text-[11px] text-fg-muted">当前主路由节点</div>
                 <div className="mt-0.5 text-[13.5px] font-semibold text-fg">{selectedPop.name}</div>
               </div>
-              <div className="px-4 py-2.5">
+              <div className="px-3.5 py-2.5">
                 <div className="text-[11px] text-fg-muted">P99 尾延迟</div>
                 <div className="w-num mt-0.5 text-[13.5px] font-semibold text-success-fg">
                   {autoFailover ? activeMode.p99 : "94 ms"}
                 </div>
               </div>
-              <div className="px-4 py-2.5">
+              <div className="px-3.5 py-2.5">
                 <div className="text-[11px] text-fg-muted">吞吐规格</div>
-                <div className="w-num mt-0.5 text-[13.5px] font-semibold text-accent-soft-fg">
+                <div className="w-num mt-0.5 text-[13.5px] font-semibold text-accent">
                   {activeMode.throughput}
                 </div>
               </div>
             </div>
 
-            <div className="p-3.5">
-              <CodeBlock
-                filename={`${selectedPop.code.toLowerCase()} · ${activeMode.label}`}
-                language={consoleTab === "audit" ? "json" : consoleTab === "private" ? "bash" : "ts"}
-                code={activeMode.snippet}
-              />
-            </div>
+            <CodeBlock
+              filename={`${selectedPop.code.toLowerCase()} · ${activeMode.label}`}
+              language={consoleTab === "audit" ? "json" : consoleTab === "private" ? "bash" : "ts"}
+              code={activeMode.snippet}
+            />
           </div>
         </div>
       </section>
@@ -666,11 +662,8 @@ export function DevDocsPlaygroundView({ isThumb = false }: { isThumb?: boolean }
           </div>
         </main>
 
-        {/* Right Sticky Obsidian Dark SDK Console + Live Try-It Sandbox (Stripe Docs Dual-Tone) */}
-        <aside
-          data-theme="dark"
-          className="flex flex-col gap-3.5 overflow-y-auto border-l border-border bg-canvas p-4 text-fg"
-        >
+        {/* Right Sticky Sculpted Soft-Gray SDK & Try-It Sandbox (Luminous Daylight) */}
+        <aside className="flex flex-col gap-3.5 overflow-y-auto border-l border-separator bg-canvas p-4 text-fg">
           <div className="flex items-center justify-between">
             <span className="text-[12.5px] font-semibold text-fg">SDK 调用示例</span>
             <Segment

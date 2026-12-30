@@ -297,17 +297,17 @@ export function CrmRevenuePipelineView({ isThumb = false }: { isThumb?: boolean 
 
   return (
     <ConsoleShell
-      variant="obsidian-rail"
+      variant="board"
       brand={
         <span className="flex items-center gap-2">
-          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
             <Briefcase className="size-3.5" />
           </span>
-          <span>Meridian CRM</span>
+          <span className="text-[14px]">Meridian CRM</span>
         </span>
       }
-      brandBadge="Q1 预测"
-      sidebarWidth="w-[184px]"
+      brandBadge="Q1"
+      sidebarWidth="w-[202px]"
       sidebarItems={[
         { id: "pipeline", label: "营收漏斗", icon: <Briefcase />, badge: deals.length, group: "销售推进" },
         { id: "closed", label: "已签约回款", icon: <Briefcase />, badge: deals.filter((d) => d.stage === "closed").length, group: "销售推进" },
@@ -319,8 +319,8 @@ export function CrmRevenuePipelineView({ isThumb = false }: { isThumb?: boolean 
       }}
       sidebarFooter={
         <div className="flex items-center justify-between">
-          <span>Q1 目标达成</span>
-          <span className="w-num font-semibold text-success">84%</span>
+          <span className="font-medium text-fg">Q1 目标达成</span>
+          <span className="w-num font-semibold text-success-fg">84%</span>
         </div>
       }
       headerLeft={

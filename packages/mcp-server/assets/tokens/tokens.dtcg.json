@@ -4,7 +4,7 @@
     "$type": "color",
     "light": {
       "canvas": {
-        "$value": "#F2F4F8",
+        "$value": "#F5F6F8",
         "$type": "color"
       },
       "surface": {
@@ -12,11 +12,11 @@
         "$type": "color"
       },
       "surfaceMuted": {
-        "$value": "#E9EDF3",
+        "$value": "#ECEEF3",
         "$type": "color"
       },
       "surfaceHover": {
-        "$value": "#DFE5EE",
+        "$value": "#E3E6EE",
         "$type": "color"
       },
       "overlay": {
@@ -24,15 +24,15 @@
         "$type": "color"
       },
       "border": {
-        "$value": "rgba(15, 23, 42, 0.11)",
+        "$value": "rgba(15, 23, 42, 0.085)",
         "$type": "color"
       },
       "borderStrong": {
-        "$value": "rgba(15, 23, 42, 0.21)",
+        "$value": "rgba(15, 23, 42, 0.16)",
         "$type": "color"
       },
       "separator": {
-        "$value": "rgba(15, 23, 42, 0.08)",
+        "$value": "rgba(15, 23, 42, 0.065)",
         "$type": "color"
       },
       "fg": {
@@ -40,11 +40,11 @@
         "$type": "color"
       },
       "fgSecondary": {
-        "$value": "#334155",
+        "$value": "#364152",
         "$type": "color"
       },
       "fgMuted": {
-        "$value": "#526075",
+        "$value": "#546075",
         "$type": "color"
       },
       "accent": {

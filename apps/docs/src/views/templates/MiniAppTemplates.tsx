@@ -114,16 +114,16 @@ export function MiniRetailOrderView({ isThumb = false }: { isThumb?: boolean }) 
           <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
             {tab === "order" && (
               <div className="flex flex-col gap-2.5">
-                {/* Warm Storefront Promo Card */}
-                <div className="w-obsidian-card flex items-center justify-between rounded-[12px] px-3.5 py-3">
+                {/* Fresh Botanical Daylight Tea Promo Card */}
+                <div className="w-soft-botanical-card flex items-center justify-between rounded-[14px] px-3.5 py-3">
                   <div>
-                    <div className="text-[11px] opacity-75">当季限定 · 现萃直减</div>
-                    <div className="mt-0.5 text-[14px] font-bold">岚山焙茶系列领券立减 ¥3</div>
+                    <div className="text-[11px] font-medium text-success-fg">当季限定 · 现萃直减</div>
+                    <div className="mt-0.5 text-[14px] font-bold text-fg">岚山焙茶系列领券立减 ¥3</div>
                   </div>
                   <button
                     type="button"
                     onClick={() => toast.success("已领取 ¥3 早间现萃立减券")}
-                    className="cursor-pointer rounded-full bg-accent px-3 py-1 text-[11.5px] font-semibold text-accent-fg"
+                    className="w-nav-pill-active cursor-pointer rounded-full px-3 py-1.5 text-[11.5px] font-semibold"
                   >
                     立即领取
                   </button>
@@ -136,8 +136,8 @@ export function MiniRetailOrderView({ isThumb = false }: { isThumb?: boolean }) 
                     onClick={() => setActiveCat("all")}
                     className={`cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium ${
                       activeCat === "all"
-                        ? "bg-fg text-surface"
-                        : "border border-border bg-surface text-fg-secondary"
+                        ? "w-nav-pill-active"
+                        : "w-inner-tile text-fg-secondary"
                     }`}
                   >
                     全部现萃
@@ -149,8 +149,8 @@ export function MiniRetailOrderView({ isThumb = false }: { isThumb?: boolean }) 
                       onClick={() => setActiveCat(c.id)}
                       className={`cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium ${
                         activeCat === c.id
-                          ? "bg-fg text-surface"
-                          : "border border-border bg-surface text-fg-secondary"
+                          ? "w-nav-pill-active"
+                          : "w-inner-tile text-fg-secondary"
                       }`}
                     >
                       {c.label}

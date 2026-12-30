@@ -331,17 +331,17 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
 
   return (
     <ConsoleShell
-      variant="enterprise-navy"
+      variant="board"
       brand={
         <span className="flex items-center gap-2">
-          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
             <ShieldCheck className="size-3.5" />
           </span>
-          <span>鉴权中枢 IAM</span>
+          <span className="text-[14px]">鉴权中枢 IAM</span>
         </span>
       }
       brandBadge="等保三级"
-      sidebarWidth="w-[186px]"
+      sidebarWidth="w-[208px]"
       sidebarItems={[
         { id: "members", label: "组织与成员", icon: <FileText />, badge: members.length, group: "身份治理" },
         { id: "roles", label: "RBAC 权限矩阵", icon: <ShieldCheck />, badge: Object.keys(savedRolePerms).length, group: "身份治理" },
@@ -351,8 +351,8 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
       onNavChange={(id) => setTab(id as typeof tab)}
       sidebarFooter={
         <div className="flex items-center justify-between">
-          <span>MFA 绑定率</span>
-          <span className="w-num font-medium text-success">{mfaPct}%</span>
+          <span className="font-medium text-fg">MFA 覆盖</span>
+          <span className="w-num font-semibold text-success-fg">{mfaPct}%</span>
         </div>
       }
       headerLeft={
@@ -379,7 +379,7 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {tab === "members" && (
           <>
-            <aside className="hidden w-[214px] shrink-0 flex-col border-r border-border bg-surface p-3 xl:flex">
+            <aside className="w-soft-panel mr-3 hidden w-[214px] shrink-0 flex-col p-3 xl:flex">
               <div className="mb-2 px-1 text-[12px] font-semibold text-fg">组织架构树</div>
               <TreeView
                 nodes={ORG_TREE}
@@ -388,45 +388,45 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
                 onSelect={(id) => setDeptId(id)}
               />
             </aside>
-            <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-              {/* Security Posture KPI Cards */}
+            <div className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto px-1 pb-3">
+              {/* BoardUI Soft-Gray Security Posture Cards */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="w-gov-kpi-blue flex items-center gap-3 rounded-[10px] px-3.5 py-2.5">
-                  <span className="w-icon-tile-blue flex size-8 shrink-0 items-center justify-center rounded-[8px]">
+                <div className="w-soft-panel flex items-center gap-3 p-3.5">
+                  <span className="w-inner-tile flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent">
                     <FileText className="size-4" />
                   </span>
                   <div>
-                    <div className="text-[11px] text-fg-secondary">在册成员</div>
-                    <div className="w-num text-[18px] font-bold text-fg">{members.length}</div>
+                    <div className="text-[11.5px] text-fg-secondary">在册成员</div>
+                    <div className="w-num text-[20px] font-semibold text-fg">{members.length}</div>
                   </div>
                 </div>
-                <div className="w-gov-kpi-green flex items-center gap-3 rounded-[10px] px-3.5 py-2.5">
-                  <span className="w-icon-tile-green flex size-8 shrink-0 items-center justify-center rounded-[8px]">
+                <div className="w-soft-panel flex items-center gap-3 p-3.5">
+                  <span className="w-inner-tile flex size-8 shrink-0 items-center justify-center rounded-[10px] text-success-fg">
                     <ShieldCheck className="size-4" />
                   </span>
                   <div>
-                    <div className="text-[11px] text-fg-secondary">MFA 覆盖率</div>
-                    <div className="w-num text-[18px] font-bold text-fg">{mfaPct}%</div>
+                    <div className="text-[11.5px] text-fg-secondary">MFA 覆盖率</div>
+                    <div className="w-num text-[20px] font-semibold text-fg">{mfaPct}%</div>
                   </div>
                 </div>
-                <div className="w-gov-kpi-amber flex items-center gap-3 rounded-[10px] px-3.5 py-2.5">
-                  <span className="w-icon-tile-amber flex size-8 shrink-0 items-center justify-center rounded-[8px]">
+                <div className="w-soft-panel flex items-center gap-3 p-3.5">
+                  <span className="w-inner-tile flex size-8 shrink-0 items-center justify-center rounded-[10px] text-warning-fg">
                     <Clock className="size-4" />
                   </span>
                   <div>
-                    <div className="text-[11px] text-fg-secondary">待绑定 MFA</div>
-                    <div className="w-num text-[18px] font-bold text-warning-fg">
+                    <div className="text-[11.5px] text-fg-secondary">待绑定 MFA</div>
+                    <div className="w-num text-[20px] font-semibold text-warning-fg">
                       {members.filter((m) => !m.mfa).length}
                     </div>
                   </div>
                 </div>
-                <div className="w-gov-kpi-red flex items-center gap-3 rounded-[10px] px-3.5 py-2.5">
-                  <span className="w-icon-tile-red flex size-8 shrink-0 items-center justify-center rounded-[8px]">
+                <div className="w-soft-panel flex items-center gap-3 p-3.5">
+                  <span className="w-inner-tile flex size-8 shrink-0 items-center justify-center rounded-[10px] text-danger-fg">
                     <ShieldCheck className="size-4" />
                   </span>
                   <div>
-                    <div className="text-[11px] text-fg-secondary">高敏审计事件</div>
-                    <div className="w-num text-[18px] font-bold text-danger-fg">
+                    <div className="text-[11.5px] text-fg-secondary">高敏审计事件</div>
+                    <div className="w-num text-[20px] font-semibold text-danger-fg">
                       {AUDIT_LOGS.filter((a) => a.risk === "high").length}
                     </div>
                   </div>

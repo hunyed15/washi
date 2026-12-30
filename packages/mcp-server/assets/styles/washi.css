@@ -366,12 +366,12 @@ a:hover > .w-nudge-arrow {
 }
 
 .w-btn-primary {
-  background-color: var(--w-accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--w-accent) 88%, #ffffff) 0%, var(--w-accent) 100%);
   color: var(--w-accent-fg);
-  border: 1px solid rgba(10, 42, 110, 0.22);
+  border: 1px solid color-mix(in srgb, var(--w-accent-hover) 85%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 1px 2px rgba(15, 23, 42, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 2px 6px -1px color-mix(in srgb, var(--w-accent) 32%, transparent);
   --button-bg: var(--w-accent);
   --button-bg-hover: var(--w-accent-hover);
   --button-bg-pressed: var(--w-accent-hover);
@@ -379,10 +379,10 @@ a:hover > .w-nudge-arrow {
 }
 
 .w-btn-primary:hover {
-  background-color: var(--w-accent-hover);
+  background: linear-gradient(180deg, var(--w-accent) 0%, var(--w-accent-hover) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 2px 5px -1px rgba(15, 23, 42, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 10px -2px color-mix(in srgb, var(--w-accent) 38%, transparent);
 }
 
 .w-btn-ink {
@@ -836,6 +836,114 @@ a:hover > .w-nudge-arrow {
     linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Luminous Light-Mode Sculpted Surfaces (BoardUI Pro × HeroUI Pro Daylight Craft) */
+.w-inset-sidebar {
+  border-radius: 20px;
+  background-color: var(--w-canvas);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.055),
+    0 4px 16px -6px rgba(15, 23, 42, 0.07);
+}
+
+.w-inset-sidebar-gov {
+  border-radius: 20px;
+  background: linear-gradient(180deg, #eff6ff 0%, #e6f0ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(22, 100, 229, 0.10),
+    0 4px 16px -6px rgba(22, 100, 229, 0.08);
+}
+
+[data-theme="dark"] .w-inset-sidebar,
+.dark .w-inset-sidebar,
+[data-theme="dark"] .w-inset-sidebar-gov,
+.dark .w-inset-sidebar-gov {
+  background: var(--w-surface);
+  border-color: var(--w-border);
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-nav-pill-active {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--w-accent) 86%, #ffffff) 0%, var(--w-accent) 100%);
+  color: var(--w-accent-fg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 4px 12px -2px color-mix(in srgb, var(--w-accent) 34%, transparent);
+}
+
+.w-nav-pill-soft {
+  background-color: var(--w-surface);
+  color: var(--w-fg);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.05),
+    0 2px 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+/* BoardUI 3-step light-mode depth: Pure White Stage -> Soft Gray Panel -> Pure White Elevated Inner Tile */
+.w-soft-panel {
+  border-radius: 18px;
+  background-color: var(--w-canvas);
+  border: 1px solid rgba(15, 23, 42, 0.045);
+}
+
+.w-inner-tile {
+  border-radius: 13px;
+  background-color: var(--w-surface);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.05),
+    0 1px 3px 0 rgba(15, 23, 42, 0.055);
+}
+
+[data-theme="dark"] .w-soft-panel,
+.dark .w-soft-panel {
+  background-color: var(--w-surface-muted);
+  border-color: var(--w-border);
+}
+
+[data-theme="dark"] .w-inner-tile,
+.dark .w-inner-tile {
+  background-color: var(--w-surface);
+  box-shadow: var(--w-shadow-paper);
+}
+
+.w-hero-atmosphere {
+  background:
+    radial-gradient(ellipse 65% 58% at 78% 12%, rgba(56, 139, 253, 0.13) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 48% at 18% 82%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafd 100%);
+}
+
+[data-theme="dark"] .w-hero-atmosphere,
+.dark .w-hero-atmosphere {
+  background:
+    radial-gradient(ellipse 65% 58% at 78% 12%, rgba(37, 99, 235, 0.18) 0%, transparent 62%),
+    linear-gradient(180deg, var(--w-surface) 0%, var(--w-canvas) 100%);
+}
+
+.w-soft-blue-card {
+  background: linear-gradient(135deg, #edf4ff 0%, #f6f9ff 58%, #e4efff 100%);
+  border: 1px solid rgba(22, 100, 229, 0.14);
+  box-shadow: 0 2px 10px -4px rgba(22, 100, 229, 0.10);
+}
+
+[data-theme="dark"] .w-soft-blue-card,
+.dark .w-soft-blue-card {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18) 0%, var(--w-surface) 100%);
+  border-color: rgba(147, 197, 253, 0.22);
+}
+
+.w-soft-botanical-card {
+  background: linear-gradient(135deg, #eefaf4 0%, #f8fdf9 55%, #fef6ea 100%);
+  border: 1px solid rgba(16, 185, 129, 0.18);
+}
+
+[data-theme="dark"] .w-soft-botanical-card,
+.dark .w-soft-botanical-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, var(--w-surface) 100%);
+  border-color: rgba(115, 230, 191, 0.2);
 }
 
 /* Crisp gallery thumbnails: prevent nested GPU layers inside scaled cards from blurring */

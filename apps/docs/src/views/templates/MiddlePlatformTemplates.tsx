@@ -521,13 +521,13 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
 
   return (
     <ConsoleShell
-      variant="enterprise-navy"
+      variant="board"
       brand={
-        <span className="flex items-center gap-2">
-          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+        <span className="flex items-center gap-2 whitespace-nowrap">
+          <span className="w-nav-pill-active inline-flex size-6.5 shrink-0 items-center justify-center rounded-[8px]">
             <Database className="size-3.5" />
           </span>
-          <span>数枢 DataOps</span>
+          <span className="text-[13.5px]">数枢 DataOps</span>
         </span>
       }
       brandBadge="v3.2"
@@ -543,7 +543,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
         setTopModule(id);
         toast.info(`已切换业务域视图`);
       }}
-      sidebarWidth="w-[172px]"
+      sidebarWidth="w-[208px]"
       sidebarItems={[
         { id: "sync", label: "数据集成", icon: <ArrowsRotateRight />, badge: tasks.length, group: "任务管理" },
         { id: "sql", label: "数据开发", icon: <Database />, group: "任务管理" },
@@ -554,8 +554,8 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
       onNavChange={setSideNav}
       sidebarFooter={
         <div className="flex items-center justify-between">
-          <span>Flink 1.19 集群</span>
-          <span className="inline-flex items-center gap-1 text-success">
+          <span className="font-medium text-fg">Flink 1.19</span>
+          <span className="inline-flex items-center gap-1 font-medium text-success-fg">
             <span className="size-1.5 rounded-full bg-success" />
             正常
           </span>
@@ -601,12 +601,12 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
       statusRight={<span className="w-num">调度队列积压 0 · 时区 Asia/Shanghai</span>}
     >
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Business Domain Tree */}
+        {/* Left Business Domain Tree (BoardUI Sculpted Soft Panel) */}
         {!isThumb && (
-          <aside className="hidden w-[212px] shrink-0 flex-col border-r border-border bg-surface p-3 xl:flex">
+          <aside className="w-soft-panel mr-3 hidden w-[212px] shrink-0 flex-col p-3 xl:flex">
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[12px] font-semibold text-fg">数据开发类目</span>
-              <span className="w-num rounded-[5px] bg-surface-muted px-1.5 py-0.5 text-[11px] text-fg-secondary">{tasks.length}</span>
+              <span className="w-inner-tile w-num rounded-full px-2 py-0.5 text-[11px] font-medium text-fg-secondary">{tasks.length}</span>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
               <TreeView
@@ -620,9 +620,9 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
         )}
 
         {/* Right Operations Workspace */}
-        <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto px-1 pb-3">
           {showNotice && (
-            <div className="w-qdata-notice flex items-center justify-between gap-3 rounded-[10px] px-3.5 py-2 text-[12px]">
+            <div className="w-qdata-notice flex items-center justify-between gap-3 rounded-[14px] px-4 py-2.5 text-[12px]">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="size-2 shrink-0 rounded-full bg-warning" />
                 <span className="truncate font-medium text-fg">
@@ -638,66 +638,66 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
             </div>
           )}
 
-          {/* Enterprise Medallion KPI Strip */}
+          {/* BoardUI Sculpted Soft-Gray KPI Cards with Elevated White Icon Chips */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="w-gov-kpi-blue flex items-center gap-3 rounded-[10px] px-3.5 py-3">
-              <span className="w-icon-tile-blue flex size-9 shrink-0 items-center justify-center rounded-[9px]">
-                <Database className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[11.5px] text-fg-secondary">启用中作业</div>
-                <div className="mt-0.5 flex items-baseline gap-1.5">
-                  <span className="w-num text-[20px] font-bold tracking-[-0.02em] text-fg">
-                    {activeCount}/{tasks.length}
-                  </span>
-                  <span className="text-[11px] text-fg-muted">24 槽</span>
+            <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-accent">
+                  <Database className="size-4" />
+                </span>
+                <span className="text-[11px] text-fg-muted">24 槽并行</span>
+              </div>
+              <div>
+                <div className="text-[12px] text-fg-secondary">启用中作业</div>
+                <div className="w-num mt-0.5 text-[22px] font-semibold tracking-[-0.025em] text-fg">
+                  {activeCount}/{tasks.length}
                 </div>
               </div>
             </div>
-            <div className="w-gov-kpi-green flex items-center gap-3 rounded-[10px] px-3.5 py-3">
-              <span className="w-icon-tile-green flex size-9 shrink-0 items-center justify-center rounded-[9px]">
-                <ArrowsRotateRight className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[11.5px] text-fg-secondary">今日入湖吞吐</div>
-                <div className="mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span className="w-num text-[20px] font-bold tracking-[-0.02em] text-fg">
-                    {(totalRowsToday / 10000).toFixed(1)} 万
-                  </span>
-                  <TrendChip value="+8.4%" direction="up" />
+            <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-success-fg">
+                  <ArrowsRotateRight className="size-4" />
+                </span>
+                <TrendChip value="+8.4%" direction="up" />
+              </div>
+              <div>
+                <div className="text-[12px] text-fg-secondary">今日入湖吞吐</div>
+                <div className="w-num mt-0.5 whitespace-nowrap text-[22px] font-semibold tracking-[-0.025em] text-fg">
+                  {(totalRowsToday / 10000).toFixed(1)} 万行
                 </div>
               </div>
             </div>
-            <div className="w-gov-kpi-amber flex items-center gap-3 rounded-[10px] px-3.5 py-3">
-              <span className="w-icon-tile-amber flex size-9 shrink-0 items-center justify-center rounded-[9px]">
-                <ShieldCheck className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[11.5px] text-fg-secondary">稽核通过率</div>
-                <div className="mt-0.5 flex items-baseline gap-1.5">
-                  <span className="w-num text-[20px] font-bold tracking-[-0.02em] text-fg">
-                    99.6%
-                  </span>
-                  <span className="text-[11px] text-success-fg">28/28</span>
+            <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-warning-fg">
+                  <ShieldCheck className="size-4" />
+                </span>
+                <Chip tone="success" size="xs">28/28</Chip>
+              </div>
+              <div>
+                <div className="text-[12px] text-fg-secondary">稽核通过率</div>
+                <div className="w-num mt-0.5 text-[22px] font-semibold tracking-[-0.025em] text-fg">
+                  99.6%
                 </div>
               </div>
             </div>
-            <div className="w-gov-kpi-red flex items-center gap-3 rounded-[10px] px-3.5 py-3">
-              <span className="w-icon-tile-red flex size-9 shrink-0 items-center justify-center rounded-[9px]">
-                <Server className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[11.5px] text-fg-secondary">异常待处置</div>
-                <div className="mt-0.5 flex items-baseline gap-1.5">
-                  <span
-                    className={cn(
-                      "w-num text-[20px] font-bold tracking-[-0.02em]",
-                      failedCount > 0 ? "text-danger-fg" : "text-fg"
-                    )}
-                  >
-                    {failedCount}
-                  </span>
-                  <span className="text-[11px] text-fg-muted">SLA 99.2%</span>
+            <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-danger-fg">
+                  <Server className="size-4" />
+                </span>
+                <span className="text-[11px] text-fg-muted">SLA 99.2%</span>
+              </div>
+              <div>
+                <div className="text-[12px] text-fg-secondary">异常待处置</div>
+                <div
+                  className={cn(
+                    "w-num mt-0.5 text-[22px] font-semibold tracking-[-0.025em]",
+                    failedCount > 0 ? "text-danger-fg" : "text-fg"
+                  )}
+                >
+                  {failedCount} 项
                 </div>
               </div>
             </div>
@@ -1118,17 +1118,17 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
 
   return (
     <ConsoleShell
-      variant="enterprise-navy"
+      variant="board"
       brand={
         <span className="flex items-center gap-2">
-          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
             <Cloud className="size-3.5" />
           </span>
-          <span>星云算力 Hub</span>
+          <span className="text-[14px]">星云算力 Hub</span>
         </span>
       }
-      brandBadge="多云调度"
-      sidebarWidth="w-[196px]"
+      brandBadge="多云"
+      sidebarWidth="w-[208px]"
       sidebarItems={[
         { id: "overview", label: "算力全景", icon: <ChartColumn />, group: "资源观测" },
         { id: "hosts", label: "主机与 GPU 池", icon: <Server />, badge: hosts.length, group: "资源观测" },
@@ -1139,8 +1139,8 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
       onNavChange={setNav}
       sidebarFooter={
         <div className="flex items-center justify-between">
-          <span>3 大可用区在线</span>
-          <span className="w-num font-medium text-success">99.96%</span>
+          <span className="font-medium text-fg">3 可用区</span>
+          <span className="w-num font-semibold text-success-fg">99.96%</span>
         </div>
       }
       headerLeft={
@@ -1196,50 +1196,54 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
       statusLeft={<span className="w-num">在线节点 {runningCount}/{hosts.length}</span>}
       statusRight={<span className="w-num">近 30 天可用率 99.96%</span>}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
-        {/* Cloud Resource KPI Medallions */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-2 pb-4">
+        {/* BoardUI Soft-Gray Sculpted KPI Cards with Pure-White Icon Chips */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="w-gov-kpi-blue flex items-center gap-3 rounded-[10px] px-3.5 py-3">
-            <span className="w-icon-tile-blue flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+          <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
+            <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-accent">
               <Server className="size-4" />
             </span>
             <div>
-              <div className="text-[11.5px] text-fg-secondary">纳管节点总数</div>
-              <div className="w-num mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-fg">
-                {hosts.length} <span className="text-[12px] font-normal text-fg-muted">台</span>
+              <div className="text-[12px] text-fg-secondary">纳管节点总数</div>
+              <div className="w-num mt-0.5 flex items-baseline gap-2 text-[22px] font-semibold tracking-[-0.025em] text-fg">
+                <span>{hosts.length} 台</span>
+                <TrendChip value="+2" direction="up" />
               </div>
             </div>
           </div>
-          <div className="w-gov-kpi-green flex items-center gap-3 rounded-[10px] px-3.5 py-3">
-            <span className="w-icon-tile-green flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+          <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
+            <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-success-fg">
               <Cpu className="size-4" />
             </span>
             <div>
-              <div className="text-[11.5px] text-fg-secondary">健康运行节点</div>
-              <div className="w-num mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-fg">
-                {runningCount} <span className="text-[12px] font-normal text-success-fg">在线</span>
+              <div className="text-[12px] text-fg-secondary">健康运行节点</div>
+              <div className="w-num mt-0.5 flex items-baseline gap-2 text-[22px] font-semibold tracking-[-0.025em] text-fg">
+                <span>{runningCount} 台</span>
+                <Chip tone="success" size="xs">在线</Chip>
               </div>
             </div>
           </div>
-          <div className="w-gov-kpi-amber flex items-center gap-3 rounded-[10px] px-3.5 py-3">
-            <span className="w-icon-tile-amber flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+          <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
+            <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-warning-fg">
               <ChartColumn className="size-4" />
             </span>
             <div>
-              <div className="text-[11.5px] text-fg-secondary">GPU 峰值利用</div>
-              <div className="w-num mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-fg">
-                79.8%
+              <div className="text-[12px] text-fg-secondary">GPU 峰值利用</div>
+              <div className="w-num mt-0.5 flex items-baseline gap-2 text-[22px] font-semibold tracking-[-0.025em] text-fg">
+                <span>79.8%</span>
+                <TrendChip value="+4.2%" direction="up" />
               </div>
             </div>
           </div>
-          <div className="w-gov-kpi-red flex items-center gap-3 rounded-[10px] px-3.5 py-3">
-            <span className="w-icon-tile-red flex size-9 shrink-0 items-center justify-center rounded-[9px]">
+          <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
+            <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-danger-fg">
               <ShieldCheck className="size-4" />
             </span>
             <div>
-              <div className="text-[11.5px] text-fg-secondary">高负载告警</div>
-              <div className="w-num mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-danger-fg">
-                {warningCount} <span className="text-[12px] font-normal text-fg-muted">台</span>
+              <div className="text-[12px] text-fg-secondary">高负载告警</div>
+              <div className="w-num mt-0.5 flex items-baseline gap-2 text-[22px] font-semibold tracking-[-0.025em] text-danger-fg">
+                <span>{warningCount} 台</span>
+                <Chip tone="danger" size="xs">需关注</Chip>
               </div>
             </div>
           </div>

@@ -355,17 +355,17 @@ export function SaasIssueTrackerView({ isThumb = false }: { isThumb?: boolean })
 
   return (
     <ConsoleShell
-      variant="obsidian-rail"
+      variant="hero"
       brand={
         <span className="flex items-center gap-2">
-          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-fg text-surface">
+          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
             <ListCheck className="size-3.5" />
           </span>
-          <span>Linearis</span>
+          <span className="text-[14px]">Linearis</span>
         </span>
       }
       brandBadge="Sprint 24"
-      sidebarWidth="w-[196px]"
+      sidebarWidth="w-[208px]"
       sidebarItems={[
         { id: "sprint", label: "当前迭代", icon: <Layers />, badge: issues.length, group: "研发协作" },
         { id: "inbox", label: "待规划收件箱", icon: <ListCheck />, badge: issues.filter((i) => i.status === "backlog").length, group: "研发协作" },
@@ -373,10 +373,10 @@ export function SaasIssueTrackerView({ isThumb = false }: { isThumb?: boolean })
       sidebarFooter={
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-[11px]">
-            <span>Sprint 24 燃尽进度</span>
-            <span className="w-num font-medium text-accent-fg">{sprintPct}%</span>
+            <span className="font-medium text-fg">Sprint 24 燃尽</span>
+            <span className="w-num font-semibold text-accent">{sprintPct}%</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-accent-fg/15">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
             <div className="h-full rounded-full bg-accent" style={{ width: `${sprintPct}%` }} />
           </div>
         </div>
@@ -752,17 +752,17 @@ export function SaasBillingSettingsView({ isThumb = false }: { isThumb?: boolean
 
   return (
     <ConsoleShell
-      variant="obsidian-rail"
+      variant="hero"
       brand={
         <span className="flex items-center gap-2">
-          <span className="inline-flex size-6 items-center justify-center rounded-[6px] bg-accent text-accent-fg">
+          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
             <CreditCard className="size-3.5" />
           </span>
-          <span>PulseCloud</span>
+          <span className="text-[14px]">PulseCloud</span>
         </span>
       }
-      brandBadge="工作区设置"
-      sidebarWidth="w-[200px]"
+      brandBadge="计费"
+      sidebarWidth="w-[212px]"
       sidebarItems={[
         { id: "usage", label: "用量与账单", icon: <Receipt />, group: "计费中心" },
         { id: "plans", label: "订阅套餐", icon: <Briefcase />, group: "计费中心" },
@@ -774,33 +774,31 @@ export function SaasBillingSettingsView({ isThumb = false }: { isThumb?: boolean
       onNavChange={(id) => setSection(id as typeof section)}
       sidebarFooter={
         <div className="flex items-center justify-between">
-          <span>企业主账户</span>
-          <span className="rounded-[4px] bg-accent/30 px-1.5 py-0.5 text-[10px] font-medium text-accent-fg">PRO</span>
+          <span className="font-medium text-fg">企业主账户</span>
+          <Chip tone="accent" size="xs">PRO</Chip>
         </div>
       }
       statusLeft={<span>当前方案：{currentPlan.toUpperCase()} · {billingCycle === "annual" ? "按年结算" : "按月结算"}</span>}
       statusRight={<span className="w-num">下次扣费日 2027-01-01</span>}
     >
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto p-5">
+      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-3 pb-5">
         <div className="flex w-full max-w-[820px] flex-col gap-4">
           {section === "usage" && (
             <>
-              {/* Obsidian Pro Plan Summary Card */}
-              <div className="w-obsidian-card flex flex-wrap items-center justify-between gap-4 rounded-[12px] px-5 py-4">
+              {/* Luminous Soft-Blue Sculpted Plan Summary Card (HeroUI / BoardUI Daylight Craft) */}
+              <div className="w-soft-blue-card flex flex-wrap items-center justify-between gap-4 rounded-[18px] px-5 py-4">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-[5px] bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-fg">
-                      {currentPlan.toUpperCase()} PLAN
-                    </span>
-                    <span className="text-[12px] text-accent-fg/70">
+                    <Chip tone="accent" size="xs">{currentPlan.toUpperCase()} PLAN</Chip>
+                    <span className="text-[12px] text-fg-secondary">
                       {billingCycle === "annual" ? "按年结算 · 已享 8 折" : "按月结算"} · 12 个活跃席位
                     </span>
                   </div>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="w-num text-[24px] font-bold tracking-[-0.02em] text-accent-fg">
+                    <span className="w-num text-[26px] font-semibold tracking-[-0.025em] text-fg">
                       ¥4,680
                     </span>
-                    <span className="text-[12.5px] text-accent-fg/70">/ 月 · 下次出账 2027-01-01</span>
+                    <span className="text-[12.5px] text-fg-secondary">/ 月 · 下次出账 2027-01-01</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
