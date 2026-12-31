@@ -56,7 +56,7 @@ export function DonutChartCard({
   const total = safeSlices.reduce((sum, s) => sum + s.value, 0);
 
   return (
-    <div className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}>
+    <div className={cn("w-paper flex flex-col gap-3 rounded-[var(--w-radius-lg)] p-4", className)}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="text-[13.5px] font-medium text-fg">{title}</div>
@@ -68,7 +68,7 @@ export function DonutChartCard({
       </div>
 
       {safeSlices.length === 0 || total <= 0 ? (
-        <div className="flex h-36 items-center justify-center rounded-[10px] border border-dashed border-separator bg-surface-muted/30 text-[12.5px] text-fg-muted">
+        <div className="flex h-36 items-center justify-center rounded-[var(--w-radius-lg)] border border-dashed border-separator bg-surface-muted/30 text-[12.5px] text-fg-muted">
           {emptyText ?? messages.emptyData}
         </div>
       ) : (

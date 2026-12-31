@@ -183,7 +183,7 @@ export function ContextMenu({ sections, onAction, children, className }: Context
             data-state={exiting ? "closed" : "open"}
             style={{ position: "fixed", top: coords.y, left: coords.x, zIndex }}
             className={cn(
-              "w-overlay max-h-[min(360px,calc(100vh-16px))] w-56 overflow-y-auto rounded-[12px] p-1.5 outline-none",
+              "w-overlay max-h-[min(360px,calc(100vh-16px))] w-56 overflow-y-auto rounded-[var(--w-radius-lg)] p-1.5 outline-none",
               exiting ? "w-popover-exit" : "w-popover-enter"
             )}
           >
@@ -216,7 +216,7 @@ export function ContextMenu({ sections, onAction, children, className }: Context
                         closeMenu();
                       }}
                       className={cn(
-                        "flex w-full items-center justify-between gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[12.5px] transition-colors",
+                        "flex w-full items-center justify-between gap-2 rounded-[var(--w-radius-md)] px-2.5 py-1.5 text-left text-[12.5px] transition-colors",
                         item.disabled
                           ? "cursor-not-allowed opacity-45"
                           : "cursor-pointer",
@@ -236,7 +236,7 @@ export function ContextMenu({ sections, onAction, children, className }: Context
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.shortcut && (
-                        <kbd className="shrink-0 rounded-[4px] bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
+                        <kbd className="shrink-0 rounded-[var(--w-radius-sm)] bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
                           {item.shortcut}
                         </kbd>
                       )}

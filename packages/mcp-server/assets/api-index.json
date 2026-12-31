@@ -2663,7 +2663,7 @@
       "platform": "web",
       "category": "charts",
       "file": "packages/web/src/components/Charts.tsx",
-      "line": 388,
+      "line": 386,
       "props": [
         {
           "name": "title",
@@ -3246,7 +3246,7 @@
       "platform": "web",
       "category": "charts",
       "file": "packages/web/src/components/Charts.tsx",
-      "line": 302,
+      "line": 301,
       "props": [
         {
           "name": "title",
@@ -5045,7 +5045,7 @@
       "platform": "web",
       "category": "charts",
       "file": "packages/web/src/components/Charts.tsx",
-      "line": 239,
+      "line": 238,
       "props": [
         {
           "name": "title",

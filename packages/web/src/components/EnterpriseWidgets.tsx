@@ -67,7 +67,7 @@ export function Timeline({ items, className }: TimelineProps) {
                 <div className="flex items-center gap-2 text-[13.5px] font-medium text-fg">
                   <span>{item.title}</span>
                   {item.actor && (
-                    <span className="rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] font-normal text-fg-secondary">
+                    <span className="rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 text-[11px] font-normal text-fg-secondary">
                       {item.actor}
                     </span>
                   )}
@@ -119,7 +119,7 @@ export function Descriptions({
         : "grid-cols-1 sm:grid-cols-2";
 
   return (
-    <div className={cn("w-paper overflow-hidden rounded-[14px]", className)}>
+    <div className={cn("w-paper overflow-hidden rounded-[var(--w-radius-lg)]", className)}>
       {title && (
         <div className="border-b border-separator px-4 py-2.5 text-[13px] font-medium text-fg">
           {title}
@@ -168,7 +168,7 @@ export function Descriptions({
                         setCopiedIdx(idx);
                         window.setTimeout(() => setCopiedIdx(null), 1400);
                       }}
-                      className="shrink-0 cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+                      className="shrink-0 cursor-pointer rounded-[var(--w-radius-sm)] p-1 text-fg-muted hover:bg-fill hover:text-fg"
                     >
                       {copiedIdx === idx ? (
                         <Check className="size-3.5 text-success-fg" />
@@ -403,7 +403,7 @@ export function TreeView({
           <div
             style={{ paddingLeft: `${depth * 14 + 6}px` }}
             className={cn(
-              "group flex h-8 w-full items-center gap-1 rounded-[8px] pr-2 text-[13px] transition-colors",
+              "group flex h-8 w-full items-center gap-1 rounded-[var(--w-radius-md)] pr-2 text-[13px] transition-colors",
               node.disabled && "opacity-50",
               isSelected
                 ? "bg-accent-soft font-medium text-accent-soft-fg"
@@ -416,7 +416,7 @@ export function TreeView({
                 tabIndex={-1}
                 aria-label={isOpen ? `收起${node.label}` : `展开${node.label}`}
                 onClick={() => toggle(node.id)}
-                className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill-hover hover:text-fg"
+                className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] text-fg-muted transition-colors hover:bg-fill-hover hover:text-fg"
               >
                 <ChevronRight
                   className={cn(
@@ -444,7 +444,7 @@ export function TreeView({
                   toggleCheck(node);
                 }}
                 className={cn(
-                  "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border transition-colors disabled:cursor-not-allowed",
+                  "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] border transition-colors disabled:cursor-not-allowed",
                   checkState === "unchecked"
                     ? "border-border-strong bg-surface hover:border-accent"
                     : "border-accent bg-accent text-accent-fg"
@@ -517,7 +517,7 @@ export function TreeView({
             </button>
 
             {node.badge !== undefined && (
-              <span className="w-num shrink-0 rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] font-medium text-fg-muted">
+              <span className="w-num shrink-0 rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 text-[11px] font-medium text-fg-muted">
                 {node.badge}
               </span>
             )}
@@ -559,7 +559,7 @@ export function TreeView({
       <div
         role="alert"
         className={cn(
-          "flex flex-col items-start gap-2 rounded-[10px] border border-separator bg-surface-muted/40 p-3 text-[12.5px]",
+          "flex flex-col items-start gap-2 rounded-[var(--w-radius-lg)] border border-separator bg-surface-muted/40 p-3 text-[12.5px]",
           className
         )}
       >
@@ -572,7 +572,7 @@ export function TreeView({
           <button
             type="button"
             onClick={onRetry}
-            className="w-btn-secondary inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-2.5 text-[12px] font-medium"
+            className="w-btn-secondary inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--w-radius-md)] px-2.5 text-[12px] font-medium"
           >
             <ArrowRotateLeft className="size-3" />
             <span>重试</span>
@@ -655,7 +655,7 @@ export function FileDropzone({
           if (e.dataTransfer.files.length && onFilesAdd) onFilesAdd(e.dataTransfer.files);
         }}
         className={cn(
-          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[14px] border border-dashed px-5 py-7 text-center transition-colors",
+          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--w-radius-lg)] border border-dashed px-5 py-7 text-center transition-colors",
           dragging
             ? "border-accent bg-accent-soft/60"
             : "border-border-strong bg-surface hover:bg-surface-muted/45"
@@ -674,7 +674,7 @@ export function FileDropzone({
             }
           }}
         />
-        <span className="flex size-10 items-center justify-center rounded-[10px] bg-fill text-accent">
+        <span className="flex size-10 items-center justify-center rounded-[var(--w-radius-lg)] bg-fill text-accent">
           <CloudArrowUpIn className="size-5" />
         </span>
         <div className="text-[13.5px] font-medium text-fg">{title}</div>
@@ -682,7 +682,7 @@ export function FileDropzone({
       </div>
 
       {files.length > 0 && (
-        <div className="w-paper divide-y divide-separator rounded-[12px]">
+        <div className="w-paper divide-y divide-separator rounded-[var(--w-radius-lg)]">
           {files.map((f) => (
             <div key={f.id} className="flex items-center gap-3 px-3.5 py-2.5">
               <FileText className="size-4 shrink-0 text-fg-muted" />
@@ -755,14 +755,14 @@ export function Stepper({ steps, activeIndex, onStepClick, className }: StepperP
               aria-current={active ? "step" : undefined}
               onClick={() => onStepClick?.(idx)}
               className={cn(
-                "w-paper w-focus-ring flex w-full items-start gap-3 rounded-[12px] p-3.5 text-left transition-shadow",
+                "w-paper w-focus-ring flex w-full items-start gap-3 rounded-[var(--w-radius-lg)] p-3.5 text-left transition-shadow",
                 onStepClick && "cursor-pointer hover:shadow-raised",
                 active && "w-active-ring"
               )}
             >
               <span
                 className={cn(
-                  "w-num flex size-6 shrink-0 items-center justify-center rounded-[7px] text-[12px] font-medium",
+                  "w-num flex size-6 shrink-0 items-center justify-center rounded-[var(--w-radius-md)] text-[12px] font-medium",
                   done
                     ? "bg-success-soft text-success-fg"
                     : active
@@ -823,7 +823,7 @@ export function ChartCard<T extends string = string>({
   className,
 }: ChartCardProps<T>) {
   return (
-    <div className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}>
+    <div className={cn("w-paper flex flex-col gap-3 rounded-[var(--w-radius-lg)] p-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="text-[13.5px] font-medium text-fg">{title}</div>
@@ -831,7 +831,7 @@ export function ChartCard<T extends string = string>({
           {metric && (
             <div className="mt-2 flex items-center gap-2">
               {loading ? (
-                <span className="w-skeleton inline-block h-6 w-24 rounded-[6px]" aria-busy="true" />
+                <span className="w-skeleton inline-block h-6 w-24 rounded-[var(--w-radius-md)]" aria-busy="true" />
               ) : (
                 <>
                   <span className="w-num text-[24px] leading-none font-medium tracking-[-0.024em] text-fg">
@@ -869,7 +869,7 @@ export function ChartCard<T extends string = string>({
         ) : error ? (
           <div
             role="alert"
-            className="flex h-40 flex-col items-center justify-center gap-2 rounded-[10px] border border-separator bg-surface-muted/35 px-4 text-center text-[12.5px]"
+            className="flex h-40 flex-col items-center justify-center gap-2 rounded-[var(--w-radius-lg)] border border-separator bg-surface-muted/35 px-4 text-center text-[12.5px]"
           >
             <div className="flex items-center gap-1.5 font-medium text-danger-fg">
               <CircleExclamation className="size-4" />
@@ -880,7 +880,7 @@ export function ChartCard<T extends string = string>({
               <button
                 type="button"
                 onClick={onRetry}
-                className="w-btn-secondary inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-2.5 text-[12px] font-medium"
+                className="w-btn-secondary inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--w-radius-md)] px-2.5 text-[12px] font-medium"
               >
                 <ArrowRotateLeft className="size-3" />
                 <span>重新加载</span>

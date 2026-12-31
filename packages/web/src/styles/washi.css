@@ -247,15 +247,15 @@ a:hover > .w-nudge-arrow {
 
 .w-segment [data-slot="tabs-list-container"],
 .w-segment [data-slot="tabs-list"] {
-  border-radius: 8px;
+  border-radius: var(--w-radius-md);
 }
 
 .w-segment [data-slot="tabs-tab"],
 .w-segment [data-slot="tabs-indicator"] {
-  border-radius: 6px;
+  border-radius: var(--w-radius-sm);
 }
 
-/* Whisper-ring sculpted surfaces (HeroUI light separation without hard wireframes) */
+/* Crisp enterprise surfaces (Arco Design Pro × Baidu Cloud: clean 1px border separation) */
 .w-paper {
   background-color: var(--w-surface);
   border: 1px solid var(--w-border);
@@ -264,7 +264,8 @@ a:hover > .w-nudge-arrow {
 
 .w-field-surface {
   background-color: var(--field-background);
-  box-shadow: var(--w-shadow-field);
+  border: 1px solid var(--w-border-strong);
+  box-shadow: none;
 }
 
 .w-raised {
@@ -289,23 +290,23 @@ a:hover > .w-nudge-arrow {
   box-shadow: var(--w-shadow-overlay);
 }
 
-/* Refined Stage Frame: subtle whisper-ring outer shell + flush inner stage */
+/* Refined Stage Frame: crisp 1px outer shell + flush inner stage */
 .w-bezel {
-  border-radius: 8px;
+  border-radius: var(--w-radius-lg);
   background-color: var(--w-surface);
   border: 1px solid var(--w-border);
   overflow: hidden;
 }
 
 .w-bezel-lg {
-  border-radius: 8px;
+  border-radius: var(--w-radius-lg);
   background-color: var(--w-surface);
   border: 1px solid var(--w-border);
   overflow: hidden;
 }
 
 .w-bezel-stage {
-  border-radius: 6px;
+  border-radius: var(--w-radius-md);
   background-color: var(--w-canvas);
 }
 

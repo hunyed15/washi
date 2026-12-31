@@ -62,9 +62,9 @@ export function QuestionnaireCard({
 
   if (submitted) {
     return (
-      <div className={cn("w-paper flex items-center justify-between rounded-[14px] px-4 py-3", className)}>
+      <div className={cn("w-paper flex items-center justify-between rounded-[var(--w-radius-lg)] px-4 py-3", className)}>
         <div className="flex items-center gap-2.5 text-[13px] font-medium text-fg">
-          <span className="flex size-6 items-center justify-center rounded-[6px] bg-success-soft text-success-fg">
+          <span className="flex size-6 items-center justify-center rounded-[var(--w-radius-md)] bg-success-soft text-success-fg">
             <Check className="size-3.5" />
           </span>
           <span>已完成 {questions.length} 项偏好确认，智能体正在按此方案执行</span>
@@ -77,7 +77,7 @@ export function QuestionnaireCard({
   }
 
   return (
-    <div className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}>
+    <div className={cn("w-paper flex flex-col gap-3 rounded-[var(--w-radius-lg)] p-4", className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-[12.5px] font-medium text-fg-secondary">
           <Layers className="size-3.5 text-accent" />
@@ -99,7 +99,7 @@ export function QuestionnaireCard({
               type="button"
               onClick={() => toggleOption(opt.id)}
               className={cn(
-                "flex w-full cursor-pointer items-start justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
+                "flex w-full cursor-pointer items-start justify-between gap-3 rounded-[var(--w-radius-lg)] px-3.5 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
                 picked
                   ? "bg-accent-soft/75 shadow-[0_0_0_1.5px_var(--w-accent)]"
                   : "bg-surface-muted/65 hover:bg-surface-muted"
@@ -129,7 +129,7 @@ export function QuestionnaireCard({
             }));
           }}
           placeholder="可选：补充说明你的具体约束…"
-          className="w-field-surface h-8.5 w-full rounded-[8px] px-3 text-[12.5px] text-fg placeholder:text-fg-muted focus:shadow-[0_0_0_2px_var(--w-accent)] focus:outline-none"
+          className="w-field-surface h-8.5 w-full rounded-[var(--w-radius-md)] px-3 text-[12.5px] text-fg placeholder:text-fg-muted focus:shadow-[0_0_0_2px_var(--w-accent)] focus:outline-none"
         />
       )}
 

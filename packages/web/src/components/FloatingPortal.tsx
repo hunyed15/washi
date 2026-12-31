@@ -191,7 +191,7 @@ export function FloatingPortal({
         minWidth: !matchWidth ? minWidth : undefined,
       }}
       className={cn(
-        "w-overlay rounded-[12px]",
+        "w-overlay rounded-[var(--w-radius-lg)]",
         exiting ? "w-popover-exit" : "w-popover-enter",
         className
       )}

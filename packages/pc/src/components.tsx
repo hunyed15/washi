@@ -89,7 +89,7 @@ export function ShortcutBadge({ keys, className }: ShortcutBadgeProps) {
       {keys.map((k, idx) => (
         <kbd
           key={`${k}-${idx}`}
-          className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-separator bg-surface px-1 font-mono text-[11px] font-medium text-fg-secondary"
+          className="inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--w-radius-sm)] border border-separator bg-surface px-1 font-mono text-[11px] font-medium text-fg-secondary"
         >
           {k}
         </kbd>
@@ -161,7 +161,7 @@ export function WindowTitlebar({
         <div data-tauri-drag-region="" className="flex min-w-0 items-center gap-2">
           <span className="truncate text-[13px] font-medium text-fg">{title}</span>
           {subtitle && (
-            <span className="shrink-0 whitespace-nowrap rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
+            <span className="shrink-0 whitespace-nowrap rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
               {subtitle}
             </span>
           )}
@@ -173,7 +173,7 @@ export function WindowTitlebar({
           type="button"
           style={noDragRegionStyle}
           onClick={onSearchClick}
-          className="w-focus-ring hidden h-7 w-56 shrink-0 cursor-pointer items-center justify-between rounded-[8px] border border-separator bg-surface-muted/60 px-2.5 text-[12px] text-fg-muted transition-colors hover:bg-fill sm:flex"
+          className="w-focus-ring hidden h-7 w-56 shrink-0 cursor-pointer items-center justify-between rounded-[var(--w-radius-md)] border border-separator bg-surface-muted/60 px-2.5 text-[12px] text-fg-muted transition-colors hover:bg-fill sm:flex"
         >
           <span className="inline-flex items-center gap-1.5 truncate">
             <Magnifier className="size-3.5 shrink-0" />
@@ -191,7 +191,7 @@ export function WindowTitlebar({
               type="button"
               aria-label="最小化窗口"
               onClick={onMinimize}
-              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[5px] hover:bg-fill hover:text-fg"
+              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] hover:bg-fill hover:text-fg"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
                 <path d="M1.5 5h7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
@@ -201,7 +201,7 @@ export function WindowTitlebar({
               type="button"
               aria-label="最大化窗口"
               onClick={onMaximize}
-              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[5px] hover:bg-fill hover:text-fg"
+              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] hover:bg-fill hover:text-fg"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
                 <rect
@@ -219,7 +219,7 @@ export function WindowTitlebar({
               type="button"
               aria-label="关闭窗口"
               onClick={onClose}
-              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[5px] hover:bg-danger-soft hover:text-danger-fg"
+              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] hover:bg-danger-soft hover:text-danger-fg"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
                 <path
@@ -313,7 +313,7 @@ export function ActivityRail({
                 }
               }}
               className={cn(
-                "w-focus-ring relative flex size-9 cursor-pointer items-center justify-center rounded-[9px] transition-colors [&_svg]:size-4",
+                "w-focus-ring relative flex size-9 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] transition-colors [&_svg]:size-4",
                 active
                   ? "bg-accent text-accent-fg shadow-field"
                   : "text-fg-muted hover:bg-fill hover:text-fg"
@@ -433,7 +433,7 @@ export function WorkbenchTabs({
                 }
               }}
               className={cn(
-                "w-focus-ring group flex h-7 max-w-[180px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] px-2.5 text-[12px] select-none transition-colors",
+                "w-focus-ring group flex h-7 max-w-[180px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-md)] px-2.5 text-[12px] select-none transition-colors",
                 active
                   ? "bg-surface font-medium text-fg shadow-field"
                   : "text-fg-secondary hover:bg-fill hover:text-fg"
@@ -459,7 +459,7 @@ export function WorkbenchTabs({
                     e.stopPropagation();
                     onClose(tab.id);
                   }}
-                  className="cursor-pointer rounded-[4px] p-0.5 text-fg-muted opacity-70 hover:bg-fill hover:text-fg hover:opacity-100"
+                  className="cursor-pointer rounded-[var(--w-radius-sm)] p-0.5 text-fg-muted opacity-70 hover:bg-fill hover:text-fg hover:opacity-100"
                 >
                   <Xmark className="size-3" aria-hidden="true" />
                 </span>
@@ -474,7 +474,7 @@ export function WorkbenchTabs({
           type="button"
           aria-label="新建标签页"
           onClick={onNewTab}
-          className="w-focus-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-fg-muted hover:bg-fill hover:text-fg"
+          className="w-focus-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] text-fg-muted hover:bg-fill hover:text-fg"
         >
           <Plus className="size-3.5" />
         </button>

@@ -28,7 +28,7 @@ export function Alert({ ref, tone = "info", title, description, action, classNam
     <HeroAlert
       ref={ref}
       status={statusMap[tone]}
-      className={cn("items-center gap-3 rounded-[12px] px-3.5 py-2.5", className)}
+      className={cn("items-center gap-3 rounded-[var(--w-radius-lg)] px-3.5 py-2.5", className)}
     >
       <HeroAlert.Indicator className="self-start pt-0.5" />
       <HeroAlert.Content>

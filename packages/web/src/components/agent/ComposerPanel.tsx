@@ -257,7 +257,7 @@ export function ComposerPanel({
       <div
         ref={sheetRef}
         className={cn(
-          "w-raised relative rounded-[14px] p-3 transition-shadow",
+          "w-raised relative rounded-[var(--w-radius-lg)] p-3 transition-shadow",
           isStreaming && "w-iris-ring"
         )}
       >
@@ -286,7 +286,7 @@ export function ComposerPanel({
                   onMouseEnter={() => setMenuIndex(idx)}
                   onClick={() => insertToken(`@${m.label}`)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-[12.5px]",
+                    "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--w-radius-md)] px-2.5 py-1.5 text-left text-[12.5px]",
                     idx === menuIndex ? "bg-fill" : "hover:bg-fill"
                   )}
                 >
@@ -307,7 +307,7 @@ export function ComposerPanel({
                 onMouseEnter={() => setMenuIndex(idx)}
                 onClick={() => insertToken(c.command)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-[12.5px]",
+                  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--w-radius-md)] px-2.5 py-1.5 text-left text-[12.5px]",
                   idx === menuIndex ? "bg-fill" : "hover:bg-fill"
                 )}
               >
@@ -323,7 +323,7 @@ export function ComposerPanel({
             {queued.map((q) => (
               <div
                 key={q.id}
-                className="flex items-center justify-between gap-2 rounded-[8px] bg-fill px-3 py-1.5 text-[12px] text-fg-secondary"
+                className="flex items-center justify-between gap-2 rounded-[var(--w-radius-md)] bg-fill px-3 py-1.5 text-[12px] text-fg-secondary"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <Layers className="size-3.5 shrink-0 text-accent" />
@@ -349,7 +349,7 @@ export function ComposerPanel({
             {attachments.map((a) => (
               <span
                 key={a.id}
-                className="inline-flex items-center gap-1.5 rounded-[8px] bg-fill py-1 pr-2 pl-2.5 text-[12px] text-fg"
+                className="inline-flex items-center gap-1.5 rounded-[var(--w-radius-md)] bg-fill py-1 pr-2 pl-2.5 text-[12px] text-fg"
               >
                 <FileCode className="size-3.5 text-accent" />
                 <span className="max-w-[180px] truncate font-medium">{a.name}</span>
@@ -393,7 +393,7 @@ export function ComposerPanel({
               onClick={onAddAttachment}
               aria-label="添加上下文文件"
               title="添加上下文文件"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-[8px] bg-fill text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] bg-fill text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg"
             >
               {attachments.length > 0 ? (
                 <Paperclip className="size-3.5" />
@@ -405,7 +405,7 @@ export function ComposerPanel({
             <button
               type="button"
               onClick={() => setOpenMenu((m) => (m === "mention" ? null : "mention"))}
-              className="hidden h-8 cursor-pointer items-center rounded-[8px] bg-fill px-2 font-mono text-[12px] font-medium text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg sm:inline-flex"
+              className="hidden h-8 cursor-pointer items-center rounded-[var(--w-radius-md)] bg-fill px-2 font-mono text-[12px] font-medium text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg sm:inline-flex"
             >
               @
             </button>
@@ -413,7 +413,7 @@ export function ComposerPanel({
             <button
               type="button"
               onClick={() => setOpenMenu((m) => (m === "slash" ? null : "slash"))}
-              className="hidden h-8 cursor-pointer items-center rounded-[8px] bg-fill px-2 font-mono text-[12px] font-medium text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg sm:inline-flex"
+              className="hidden h-8 cursor-pointer items-center rounded-[var(--w-radius-md)] bg-fill px-2 font-mono text-[12px] font-medium text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg sm:inline-flex"
             >
               /
             </button>
@@ -424,7 +424,7 @@ export function ComposerPanel({
                 type="button"
                 aria-expanded={openMenu === "permission"}
                 onClick={() => setOpenMenu((m) => (m === "permission" ? null : "permission"))}
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[8px] bg-fill px-2.5 text-[12.5px] font-medium text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--w-radius-md)] bg-fill px-2.5 text-[12.5px] font-medium text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg"
               >
                 <Shield className="size-3.5 text-fg-muted" />
                 <span>{permissionLabels[permission].label}</span>
@@ -437,7 +437,7 @@ export function ComposerPanel({
                 onClose={() => setOpenMenu(null)}
                 placement="top-start"
                 minWidth={256}
-                className="rounded-[14px] p-1.5"
+                className="rounded-[var(--w-radius-lg)] p-1.5"
               >
                 {(Object.keys(permissionLabels) as PermissionMode[]).map((mode) => {
                   const active = permission === mode;
@@ -450,7 +450,7 @@ export function ComposerPanel({
                         setOpenMenu(null);
                       }}
                       className={cn(
-                        "flex w-full cursor-pointer items-start justify-between gap-2 rounded-[8px] px-2.5 py-2 text-left transition-colors",
+                        "flex w-full cursor-pointer items-start justify-between gap-2 rounded-[var(--w-radius-md)] px-2.5 py-2 text-left transition-colors",
                         active ? "bg-fill" : "hover:bg-fill"
                       )}
                     >
@@ -477,12 +477,12 @@ export function ComposerPanel({
                 type="button"
                 aria-expanded={openMenu === "model"}
                 onClick={() => setOpenMenu((m) => (m === "model" ? null : "model"))}
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 text-[12.5px] font-medium text-fg-secondary transition-colors hover:bg-fill hover:text-fg"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--w-radius-md)] px-2.5 text-[12.5px] font-medium text-fg-secondary transition-colors hover:bg-fill hover:text-fg"
               >
                 <span className="max-w-[116px] truncate sm:max-w-[140px]">
                   {activeModel?.name}
                 </span>
-                <span className="hidden shrink-0 whitespace-nowrap rounded-[6px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted sm:inline-flex">
+                <span className="hidden shrink-0 whitespace-nowrap rounded-[var(--w-radius-md)] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted sm:inline-flex">
                   {effortLabels[effort]}
                 </span>
                 <ChevronDown className="size-3 text-fg-muted" />
@@ -494,7 +494,7 @@ export function ComposerPanel({
                 onClose={() => setOpenMenu(null)}
                 placement="top-end"
                 minWidth={288}
-                className="rounded-[14px] p-2"
+                className="rounded-[var(--w-radius-lg)] p-2"
               >
                 <div className="px-2 pb-1.5 text-[11.5px] font-medium text-fg-muted">模型选择</div>
                 <div className="flex flex-col gap-0.5">
@@ -506,7 +506,7 @@ export function ComposerPanel({
                         type="button"
                         onClick={() => onModelChange(m.id)}
                         className={cn(
-                          "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-left transition-colors",
+                          "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--w-radius-md)] px-2.5 py-2 text-left transition-colors",
                           active ? "bg-fill" : "hover:bg-fill"
                         )}
                       >
@@ -514,7 +514,7 @@ export function ComposerPanel({
                           <div className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
                             <span className="truncate">{m.name}</span>
                             {m.badge && (
-                              <span className="rounded-[6px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-secondary">
+                              <span className="rounded-[var(--w-radius-md)] bg-fill px-1.5 py-0.5 text-[11px] text-fg-secondary">
                                 {m.badge}
                               </span>
                             )}
@@ -532,14 +532,14 @@ export function ComposerPanel({
                     <Sliders className="size-3" />
                     <span>推理深度</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-1 rounded-[8px] bg-fill p-0.5">
+                  <div className="grid grid-cols-3 gap-1 rounded-[var(--w-radius-md)] bg-fill p-0.5">
                     {(["fast", "balanced", "deep"] as EffortLevel[]).map((lvl) => (
                       <button
                         key={lvl}
                         type="button"
                         onClick={() => onEffortChange(lvl)}
                         className={cn(
-                          "h-7 cursor-pointer rounded-[6px] text-[12px] font-medium transition-[background-color,color,box-shadow] duration-[var(--w-dur-fast)]",
+                          "h-7 cursor-pointer rounded-[var(--w-radius-md)] text-[12px] font-medium transition-[background-color,color,box-shadow] duration-[var(--w-dur-fast)]",
                           effort === lvl
                             ? "bg-surface text-fg shadow-thumb"
                             : "text-fg-secondary hover:text-fg"
@@ -558,7 +558,7 @@ export function ComposerPanel({
                 type="button"
                 onClick={onStop}
                 aria-label="停止生成"
-                className="flex size-8 cursor-pointer items-center justify-center rounded-[8px] bg-fg text-surface transition-transform duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)] active:translate-y-[0.5px] motion-reduce:active:translate-y-0"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] bg-fg text-surface transition-transform duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)] active:translate-y-[0.5px] motion-reduce:active:translate-y-0"
               >
                 <SquareFill className="size-3" />
               </button>
@@ -570,7 +570,7 @@ export function ComposerPanel({
                 aria-label={isStreaming ? "加入发送队列" : "发送消息"}
                 title={isStreaming ? "加入发送队列" : "发送消息"}
                 className={cn(
-                  "flex size-8 items-center justify-center rounded-[8px] transition-[background-color,color,transform] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)]",
+                  "flex size-8 items-center justify-center rounded-[var(--w-radius-md)] transition-[background-color,color,transform] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)]",
                   hasText
                     ? "cursor-pointer bg-accent text-accent-fg hover:bg-accent-hover active:translate-y-[0.5px] motion-reduce:active:translate-y-0"
                     : "cursor-not-allowed bg-fill text-fg-muted"

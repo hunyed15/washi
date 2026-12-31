@@ -178,6 +178,22 @@ def run_check() -> int:
             page.goto(f"{url}#templates", wait_until="networkidle")
             page.wait_for_timeout(350)
             assert_no_overflow(page, "templates-gallery-light")
+
+            # Verify Templates gallery is genuinely mouse-wheel scrollable down to all 16 cards
+            page.mouse.move(720, 480)
+            page.mouse.wheel(0, 900)
+            page.wait_for_timeout(200)
+            scrolled_top = page.evaluate("""() => {
+              const scrollers = Array.from(document.querySelectorAll('div')).filter((el) => el.scrollTop > 0);
+              return scrollers.reduce((max, el) => Math.max(max, el.scrollTop), 0);
+            }""")
+            if scrolled_top < 200:
+                failures.append(f"Templates gallery failed mouse-wheel scroll check (scrollTop={scrolled_top})")
+            else:
+                print(f"[PASS] templates-gallery wheel scrollTop = {scrolled_top}px")
+            page.evaluate("document.querySelectorAll('div').forEach((el) => { if (el.scrollTop > 0) el.scrollTop = 0; })")
+            page.wait_for_timeout(150)
+
             if shot_dir:
                 page.screenshot(path=str(Path(shot_dir) / "00-gallery.png"), full_page=False)
 

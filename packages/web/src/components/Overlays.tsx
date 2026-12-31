@@ -36,7 +36,7 @@ export function Dialog({
       variant="blur"
     >
       <Modal.Container size={size} placement="center">
-        <Modal.Dialog className={cn("rounded-[14px] shadow-overlay", className)}>
+        <Modal.Dialog className={cn("rounded-[var(--w-radius-xl)] border border-border shadow-overlay", className)}>
           <Modal.CloseTrigger aria-label="关闭" />
           <Modal.Header>
             <Modal.Heading className="text-[16px] font-semibold tracking-[-0.014em] text-fg">
@@ -150,7 +150,7 @@ export function AlertDialog({
       variant="blur"
     >
       <HeroAlertDialog.Container size="sm" placement="center">
-        <HeroAlertDialog.Dialog className="rounded-[14px] shadow-overlay">
+        <HeroAlertDialog.Dialog className="rounded-[var(--w-radius-xl)] border border-border shadow-overlay">
           <HeroAlertDialog.Header>
             <HeroAlertDialog.Icon status={tone} />
             <HeroAlertDialog.Heading className="text-[15.5px] font-semibold text-fg">

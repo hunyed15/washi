@@ -18,7 +18,7 @@ export function ToolCallCard({ tool, defaultOpen = false, className }: ToolCallC
   const expandable = Boolean(tool.input || tool.output);
 
   return (
-    <div className={cn("w-paper rounded-[14px] transition-shadow", className)}>
+    <div className={cn("w-paper rounded-[var(--w-radius-lg)] transition-shadow", className)}>
       <button
         type="button"
         disabled={!expandable}
@@ -30,7 +30,7 @@ export function ToolCallCard({ tool, defaultOpen = false, className }: ToolCallC
         )}
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-[8px] bg-fill text-fg-secondary">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-[var(--w-radius-md)] bg-fill text-fg-secondary">
             <Terminal className="size-3.5" />
           </span>
           <span className="shrink-0 font-mono text-[12.5px] font-medium text-fg">{tool.name}</span>
@@ -72,7 +72,7 @@ export function ToolCallCard({ tool, defaultOpen = false, className }: ToolCallC
               {tool.input && (
                 <div>
                   <div className="mb-1 text-[11px] font-medium text-fg-muted">{messages.inputLabel}</div>
-                  <pre className="overflow-x-auto rounded-[10px] bg-canvas px-2.5 py-2 font-mono text-[12px] leading-[18px] text-fg-secondary">
+                  <pre className="overflow-x-auto rounded-[var(--w-radius-lg)] bg-canvas px-2.5 py-2 font-mono text-[12px] leading-[18px] text-fg-secondary">
                     {tool.input}
                   </pre>
                 </div>
@@ -80,7 +80,7 @@ export function ToolCallCard({ tool, defaultOpen = false, className }: ToolCallC
               {tool.output && (
                 <div>
                   <div className="mb-1 text-[11px] font-medium text-fg-muted">{messages.outputLabel}</div>
-                  <pre className="overflow-x-auto rounded-[10px] bg-canvas px-2.5 py-2 font-mono text-[12px] leading-[18px] text-fg">
+                  <pre className="overflow-x-auto rounded-[var(--w-radius-lg)] bg-canvas px-2.5 py-2 font-mono text-[12px] leading-[18px] text-fg">
                     {tool.output}
                   </pre>
                 </div>

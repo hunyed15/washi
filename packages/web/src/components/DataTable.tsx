@@ -275,7 +275,7 @@ export function DataTable<T>({
                     setQuery("");
                     setPage(1);
                   }}
-                  className="absolute right-2 flex size-5 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill hover:text-fg"
+                  className="absolute right-2 flex size-5 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] text-fg-muted transition-colors hover:bg-fill hover:text-fg"
                 >
                   <Xmark className="size-3" />
                 </button>
@@ -329,7 +329,7 @@ export function DataTable<T>({
       )}
 
       {selectable && selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-accent-soft px-3.5 py-2 text-[12.5px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--w-radius-lg)] bg-accent-soft px-3.5 py-2 text-[12.5px]">
           <span className="w-num font-medium text-accent-soft-fg">
             {messages.selectedCountPrefix} {selectedIds.length} {messages.selectedCountSuffix}
           </span>
@@ -339,7 +339,7 @@ export function DataTable<T>({
               <button
                 type="button"
                 onClick={() => onSelectionChange([])}
-                className="cursor-pointer rounded-[6px] px-2 py-1 text-[12px] text-fg-secondary hover:bg-surface/60"
+                className="cursor-pointer rounded-[var(--w-radius-md)] px-2 py-1 text-[12px] text-fg-secondary hover:bg-surface/60"
               >
                 {messages.clearSelection}
               </button>
@@ -446,7 +446,7 @@ export function DataTable<T>({
                       >
                         <span
                           className={cn(
-                            "w-skeleton block h-3.5 rounded-[5px]",
+                            "w-skeleton block h-3.5 rounded-[var(--w-radius-sm)]",
                             cIdx === 0 ? "w-3/4" : cIdx % 2 === 0 ? "w-1/2" : "w-2/3"
                           )}
                         />
@@ -464,7 +464,7 @@ export function DataTable<T>({
                       role="alert"
                       className="mx-auto flex max-w-md flex-col items-center gap-2 text-[13px]"
                     >
-                      <span className="flex size-8 items-center justify-center rounded-[8px] bg-danger-soft text-danger-fg">
+                      <span className="flex size-8 items-center justify-center rounded-[var(--w-radius-md)] bg-danger-soft text-danger-fg">
                         <CircleExclamation className="size-4" />
                       </span>
                       <p className="font-medium text-fg">{messages.loadFailed}</p>
@@ -473,7 +473,7 @@ export function DataTable<T>({
                         <button
                           type="button"
                           onClick={onRetry}
-                          className="w-btn-secondary mt-1 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium transition-colors"
+                          className="w-btn-secondary mt-1 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-md)] px-3 text-[12.5px] font-medium transition-colors"
                         >
                           <ArrowRotateLeft className="size-3.5" />
                           <span>{messages.retry}</span>
@@ -516,7 +516,7 @@ export function DataTable<T>({
                                 aria-expanded={row.getIsExpanded()}
                                 aria-label="展开行详情"
                                 onClick={row.getToggleExpandedHandler()}
-                                className="flex size-6 cursor-pointer items-center justify-center rounded-[5px] text-fg-muted hover:bg-fill hover:text-fg"
+                                className="flex size-6 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] text-fg-muted hover:bg-fill hover:text-fg"
                               >
                                 {row.getIsExpanded() ? (
                                   <ChevronDown className="size-3.5" />
@@ -612,7 +612,7 @@ export function DataTable<T>({
                                 setQuery("");
                                 setPage(1);
                               }}
-                              className="cursor-pointer rounded-[7px] px-2.5 py-1 text-[12px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
+                              className="cursor-pointer rounded-[var(--w-radius-md)] px-2.5 py-1 text-[12px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
                             >
                               {messages.clearSearch}
                             </button>

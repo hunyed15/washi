@@ -71,7 +71,7 @@ function ChartEmpty({ height, text }: { height: number; text: string }) {
   return (
     <div
       style={{ height }}
-      className="flex w-full items-center justify-center rounded-[10px] border border-dashed border-separator text-[12.5px] text-fg-muted"
+      className="flex w-full items-center justify-center rounded-[var(--w-radius-lg)] border border-dashed border-separator text-[12.5px] text-fg-muted"
     >
       {text}
     </div>
@@ -218,9 +218,8 @@ export function BarChartCard<TPeriod extends string = string>({
                   name={s.label}
                   stackId={stacked ? "stack" : undefined}
                   fill={col}
-                  radius={stacked ? [0, 0, 0, 0] : [8, 8, 8, 8]}
-                  background={stacked ? undefined : { fill: "var(--w-surface-hover)", radius: 8 }}
-                  maxBarSize={24}
+                  radius={stacked ? [0, 0, 0, 0] : [4, 4, 0, 0]}
+                  maxBarSize={26}
                   isAnimationActive={false}
                 />
               );
@@ -344,9 +343,8 @@ export function ComboChartCard<TPeriod extends string = string>({
               dataKey={barSeries.key}
               name={barSeries.label}
               fill={barCol}
-              radius={[8, 8, 8, 8]}
-              background={{ fill: "var(--w-surface-hover)", radius: 8 }}
-              maxBarSize={24}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={26}
               isAnimationActive={false}
             />
             <Line
@@ -403,7 +401,7 @@ export function BarList({
   const maxVal = Math.max(1, ...sorted.map((it) => it.value));
 
   return (
-    <div className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}>
+    <div className={cn("w-paper flex flex-col gap-3 rounded-[var(--w-radius-lg)] p-4", className)}>
       {(title || subtitle) && (
         <div>
           {title && <div className="text-[13.5px] font-medium text-fg">{title}</div>}
@@ -423,10 +421,10 @@ export function BarList({
 
           return (
             <div key={item.key ?? `${item.name}-${idx}`} className="flex items-center gap-3">
-              <div className="relative flex h-8 min-w-0 flex-1 items-center overflow-hidden rounded-[7px] bg-fill/55 px-2.5">
+              <div className="relative flex h-8 min-w-0 flex-1 items-center overflow-hidden rounded-[var(--w-radius-md)] bg-fill/55 px-2.5">
                 <div
                   style={{ width: `${pct}%` }}
-                  className="pointer-events-none absolute inset-y-0 left-0 rounded-[7px] bg-accent-soft transition-[width] duration-[var(--w-dur-base)]"
+                  className="pointer-events-none absolute inset-y-0 left-0 rounded-[var(--w-radius-md)] bg-accent-soft transition-[width] duration-[var(--w-dur-base)]"
                 />
                 {item.href ? (
                   <a

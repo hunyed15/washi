@@ -87,7 +87,7 @@ export function FacetedFilter({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "w-focus-ring inline-flex h-[var(--w-h-sm)] cursor-pointer items-center gap-1.5 rounded-[8px] border border-dashed px-2.5 text-[12.5px] font-medium transition-colors",
+          "w-focus-ring inline-flex h-[var(--w-h-sm)] cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-md)] border border-dashed px-2.5 text-[12.5px] font-medium transition-colors",
           selected.length > 0
             ? "border-border-strong bg-surface text-fg hover:bg-surface-muted/60"
             : "border-border-strong bg-surface text-fg-secondary hover:bg-fill hover:text-fg"
@@ -100,7 +100,7 @@ export function FacetedFilter({
           <>
             <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-separator" />
             {selected.length > maxVisibleTags || selectedOptions.length !== selected.length ? (
-              <span className="w-num rounded-[5px] bg-accent-soft px-1.5 py-0.5 text-[11px] font-medium text-accent-soft-fg">
+              <span className="w-num rounded-[var(--w-radius-sm)] bg-accent-soft px-1.5 py-0.5 text-[11px] font-medium text-accent-soft-fg">
                 {selected.length}
               </span>
             ) : (
@@ -108,7 +108,7 @@ export function FacetedFilter({
                 {selectedOptions.map((o) => (
                   <span
                     key={o.value}
-                    className="rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] font-medium text-fg"
+                    className="rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 text-[11px] font-medium text-fg"
                   >
                     {o.label}
                   </span>
@@ -129,7 +129,7 @@ export function FacetedFilter({
         }}
         placement="bottom-start"
         minWidth={224}
-        className="rounded-[12px] p-1.5"
+        className="rounded-[var(--w-radius-lg)] p-1.5"
       >
         {showSearch && (
           <div className="relative mb-1.5">
@@ -153,7 +153,7 @@ export function FacetedFilter({
               }}
               placeholder={messages.searchPlaceholder}
               aria-label={title}
-              className="w-field-surface w-focus-ring h-8 w-full rounded-[7px] pr-2.5 pl-8 text-[12.5px] text-fg placeholder:text-fg-muted"
+              className="w-field-surface w-focus-ring h-8 w-full rounded-[var(--w-radius-md)] pr-2.5 pl-8 text-[12.5px] text-fg placeholder:text-fg-muted"
             />
           </div>
         )}
@@ -198,13 +198,13 @@ export function FacetedFilter({
                   tabIndex={idx === activeIdx ? 0 : -1}
                   onFocus={() => setActiveIdx(idx)}
                   onClick={() => toggle(opt.value)}
-                  className="w-focus-ring flex w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12.5px] text-fg transition-colors hover:bg-fill"
+                  className="w-focus-ring flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--w-radius-md)] px-2 py-1.5 text-left text-[12.5px] text-fg transition-colors hover:bg-fill"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                        "flex size-4 shrink-0 items-center justify-center rounded-[var(--w-radius-sm)] border transition-colors",
                         checked
                           ? "border-accent bg-accent text-accent-fg"
                           : "border-border-strong bg-surface"
@@ -234,7 +234,7 @@ export function FacetedFilter({
             <button
               type="button"
               onClick={() => onChange([])}
-              className="w-focus-ring w-full cursor-pointer rounded-[7px] px-2 py-1.5 text-center text-[12px] font-medium text-fg-secondary transition-colors hover:bg-fill hover:text-fg"
+              className="w-focus-ring w-full cursor-pointer rounded-[var(--w-radius-md)] px-2 py-1.5 text-center text-[12px] font-medium text-fg-secondary transition-colors hover:bg-fill hover:text-fg"
             >
               {messages.clearFilters}
             </button>

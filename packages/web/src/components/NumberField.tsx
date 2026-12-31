@@ -65,7 +65,7 @@ export function NumberField({
 
       <HeroNumberField.Group
         className={cn(
-          "rounded-[8px]",
+          "rounded-[var(--w-radius-md)]",
           size === "sm"
             ? "h-[var(--w-h-sm)] min-h-[var(--w-h-sm)] text-[13px]"
             : "h-[var(--w-h-md)] min-h-[var(--w-h-md)] text-[13.5px]"

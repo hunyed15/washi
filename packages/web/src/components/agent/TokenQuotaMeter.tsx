@@ -47,13 +47,13 @@ export function TokenQuotaMeter({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-paper inline-flex h-8 cursor-pointer items-center gap-2 rounded-[8px] px-3 text-[12px] font-medium text-fg transition-shadow hover:shadow-raised"
+        className="w-paper inline-flex h-8 cursor-pointer items-center gap-2 rounded-[var(--w-radius-md)] px-3 text-[12px] font-medium text-fg transition-shadow hover:shadow-raised"
       >
         <Layers className="size-3.5 text-accent" />
         <span className="w-num font-mono">
           {formatK(usedTokens)} / {formatK(limitTokens)}
         </span>
-        <span className="w-num rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-secondary">
+        <span className="w-num rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 text-[11px] text-fg-secondary">
           {pct}%
         </span>
         <ChevronDown
@@ -67,7 +67,7 @@ export function TokenQuotaMeter({
         onClose={() => setOpen(false)}
         placement="bottom-start"
         minWidth={288}
-        className="rounded-[14px] p-3.5"
+        className="rounded-[var(--w-radius-lg)] p-3.5"
       >
         <div className="flex items-center justify-between text-[12.5px] font-medium text-fg">
           <span>{messages.contextDetail}</span>

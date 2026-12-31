@@ -41,10 +41,10 @@ export function ArtifactCard({
   const [tab, setTab] = useState<"preview" | "code">(preview ? "preview" : "code");
 
   return (
-    <div className={cn("w-paper overflow-hidden rounded-[14px]", className)}>
+    <div className={cn("w-paper overflow-hidden rounded-[var(--w-radius-lg)]", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-separator bg-surface-muted/45 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-accent-soft text-accent">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-[var(--w-radius-md)] bg-accent-soft text-accent">
             {kind === "code" ? (
               <Code className="size-4" />
             ) : kind === "document" ? (

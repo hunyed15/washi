@@ -35,7 +35,7 @@ export function BottomTabBar({
   return (
     <nav
       aria-label="底部导航"
-      className={cn("w-paper grid w-full rounded-[12px] px-2 py-1.5", className)}
+      className={cn("w-paper grid w-full rounded-[var(--w-radius-lg)] px-2 py-1.5", className)}
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
     >
       {items.map((item) => {
@@ -47,7 +47,7 @@ export function BottomTabBar({
             aria-current={active ? "page" : undefined}
             onClick={() => onChange(item.id)}
             className={cn(
-              "w-touch-target relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[8px] py-1 text-[11px] transition-colors",
+              "w-touch-target relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--w-radius-md)] py-1 text-[11px] transition-colors",
               active ? "font-medium text-accent-soft-fg" : "text-fg-muted hover:text-fg"
             )}
           >
@@ -127,7 +127,7 @@ export function ActionSheet({
         className="fixed inset-0 bg-[var(--w-scrim)] backdrop-blur-[2px]"
       />
       <div className="relative z-10 flex w-full max-w-[390px] flex-col gap-2">
-        <div className="w-overlay overflow-hidden rounded-[14px]">
+        <div className="w-overlay overflow-hidden rounded-[var(--w-radius-lg)]">
           {title && (
             <div className="border-b border-separator px-4 py-2.5 text-center text-[12px] font-medium text-fg-muted">
               {title}
@@ -163,7 +163,7 @@ export function ActionSheet({
         <button
           type="button"
           onClick={onClose}
-          className="w-overlay w-focus-ring h-11 w-full cursor-pointer rounded-[14px] text-[14px] font-medium text-fg transition-colors hover:bg-surface-muted"
+          className="w-overlay w-focus-ring h-11 w-full cursor-pointer rounded-[var(--w-radius-lg)] text-[14px] font-medium text-fg transition-colors hover:bg-surface-muted"
         >
           {cancelLabel ?? messages.cancel}
         </button>

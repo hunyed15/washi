@@ -82,7 +82,7 @@ function SortableTaskCard({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "w-paper group flex w-full flex-col rounded-[10px] p-3 text-left transition-shadow duration-[var(--w-dur-fast)] hover:shadow-raised",
+        "w-paper group flex w-full flex-col rounded-[var(--w-radius-lg)] p-3 text-left transition-shadow duration-[var(--w-dur-fast)] hover:shadow-raised",
         isDragging && "z-20 opacity-45 shadow-raised"
       )}
     >
@@ -108,7 +108,7 @@ function SortableTaskCard({
             aria-label={`拖拽排序：${task.title}`}
             {...attributes}
             {...listeners}
-            className="mt-0.5 flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-[5px] text-fg-muted transition-colors hover:bg-fill hover:text-fg active:cursor-grabbing"
+            className="mt-0.5 flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-[var(--w-radius-sm)] text-fg-muted transition-colors hover:bg-fill hover:text-fg active:cursor-grabbing"
           >
             <Grip className="size-3.5" />
           </button>
@@ -130,7 +130,7 @@ function SortableTaskCard({
             </span>
           )}
           {task.tag && (
-            <span className="rounded-[4px] bg-fill px-1.5 py-0.5 text-[11px] font-medium text-fg-secondary">
+            <span className="rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 text-[11px] font-medium text-fg-secondary">
               {task.tag}
             </span>
           )}
@@ -143,7 +143,7 @@ function SortableTaskCard({
               aria-label={`移至${columns[colIdx - 1].title}`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => onMoveTask(task.id, columnId, columns[colIdx - 1].id)}
-              className="cursor-pointer rounded-[5px] p-0.5 text-fg-muted opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:bg-fill hover:text-fg"
+              className="cursor-pointer rounded-[var(--w-radius-sm)] p-0.5 text-fg-muted opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:bg-fill hover:text-fg"
             >
               <ChevronLeft className="size-3.5" />
             </button>
@@ -154,7 +154,7 @@ function SortableTaskCard({
               aria-label={`移至${columns[colIdx + 1].title}`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => onMoveTask(task.id, columnId, columns[colIdx + 1].id)}
-              className="cursor-pointer rounded-[5px] p-0.5 text-fg-muted opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:bg-fill hover:text-fg"
+              className="cursor-pointer rounded-[var(--w-radius-sm)] p-0.5 text-fg-muted opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:bg-fill hover:text-fg"
             >
               <ChevronRight className="size-3.5" />
             </button>
@@ -192,14 +192,14 @@ function DroppableColumn({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex flex-col gap-2 rounded-[14px] bg-fill p-2.5 transition-shadow",
+        "flex flex-col gap-2 rounded-[var(--w-radius-lg)] bg-fill p-2.5 transition-shadow",
         isOver && "w-active-ring"
       )}
     >
       <div className="flex items-center justify-between px-1.5 py-0.5">
         <div className="flex items-center gap-1.5">
           <span className="text-[13px] font-medium text-fg">{col.title}</span>
-          <span className="w-num rounded-[5px] bg-surface/80 px-1.5 py-0.5 text-[11px] font-medium text-fg-muted shadow-thumb">
+          <span className="w-num rounded-[var(--w-radius-sm)] bg-surface/80 px-1.5 py-0.5 text-[11px] font-medium text-fg-muted shadow-thumb">
             {col.tasks.length}
           </span>
         </div>
@@ -207,7 +207,7 @@ function DroppableColumn({
           type="button"
           aria-label={`在${col.title}中添加任务`}
           onClick={() => onAddClick?.(col.id)}
-          className="flex size-6 cursor-pointer items-center justify-center rounded-[7px] bg-surface text-fg-secondary shadow-thumb transition-colors hover:bg-fg hover:text-surface"
+          className="flex size-6 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] bg-surface text-fg-secondary shadow-thumb transition-colors hover:bg-fg hover:text-surface"
         >
           <Plus className="size-3.5" />
         </button>
@@ -315,7 +315,7 @@ export function KanbanBoard({
 
       <DragOverlay>
         {activeTask ? (
-          <div className="w-paper rounded-[10px] p-3 text-left shadow-overlay">
+          <div className="w-paper rounded-[var(--w-radius-lg)] p-3 text-left shadow-overlay">
             <div className="text-[13px] font-medium leading-[19px] text-fg">{activeTask.title}</div>
             {activeTask.description && (
               <p className="mt-1 line-clamp-2 text-[12px] leading-[17px] text-fg-secondary">

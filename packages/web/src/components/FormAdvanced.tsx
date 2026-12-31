@@ -74,13 +74,13 @@ export function DatePicker({
       <DateField.Group
         variant={variant}
         fullWidth
-        className="h-[var(--w-h-md)] min-h-[var(--w-h-md)] rounded-[8px] px-2.5 text-[13.5px]"
+        className="h-[var(--w-h-md)] min-h-[var(--w-h-md)] rounded-[var(--w-radius-md)] px-2.5 text-[13.5px]"
       >
         <DateField.Input>
           {(segment) => <DateField.Segment segment={segment} />}
         </DateField.Input>
         <DateField.Suffix className="pr-0.5">
-          <HeroDatePicker.Trigger className="flex size-7 cursor-pointer items-center justify-center rounded-[6px] text-fg-muted transition-colors hover:bg-fill hover:text-fg">
+          <HeroDatePicker.Trigger className="flex size-7 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] text-fg-muted transition-colors hover:bg-fill hover:text-fg">
             <HeroDatePicker.TriggerIndicator>
               <CalendarIcon className="size-3.5" />
             </HeroDatePicker.TriggerIndicator>
@@ -181,7 +181,7 @@ export function DateRangePicker({
       <DateField.Group
         variant={variant}
         fullWidth
-        className="h-[var(--w-h-md)] min-h-[var(--w-h-md)] rounded-[8px] px-2.5 text-[13.5px]"
+        className="h-[var(--w-h-md)] min-h-[var(--w-h-md)] rounded-[var(--w-radius-md)] px-2.5 text-[13.5px]"
       >
         <DateField.Input slot="start">
           {(segment) => <DateField.Segment segment={segment} />}
@@ -193,7 +193,7 @@ export function DateRangePicker({
           {(segment) => <DateField.Segment segment={segment} />}
         </DateField.Input>
         <DateField.Suffix className="pr-0.5">
-          <HeroDateRangePicker.Trigger className="flex size-7 cursor-pointer items-center justify-center rounded-[6px] text-fg-muted transition-colors hover:bg-fill hover:text-fg">
+          <HeroDateRangePicker.Trigger className="flex size-7 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] text-fg-muted transition-colors hover:bg-fill hover:text-fg">
             <HeroDateRangePicker.TriggerIndicator>
               <CalendarIcon className="size-3.5" />
             </HeroDateRangePicker.TriggerIndicator>
@@ -288,11 +288,11 @@ export function ComboBox({
     >
       {label && <Label className="text-[13px] font-medium text-fg">{label}</Label>}
 
-      <HeroComboBox.InputGroup className="h-[var(--w-h-md)] min-h-[var(--w-h-md)] rounded-[8px]">
+      <HeroComboBox.InputGroup className="h-[var(--w-h-md)] min-h-[var(--w-h-md)] rounded-[var(--w-radius-md)]">
         <HeroInput
           placeholder={placeholder}
           variant={variant}
-          className="h-[var(--w-h-md)] min-h-[var(--w-h-md)] rounded-[8px] text-[13.5px]"
+          className="h-[var(--w-h-md)] min-h-[var(--w-h-md)] rounded-[var(--w-radius-md)] text-[13.5px]"
         />
         <HeroComboBox.Trigger aria-label="展开列表" />
       </HeroComboBox.InputGroup>
@@ -380,13 +380,13 @@ export function OtpInput({
       >
         <InputOTP.Group>
           {Array.from({ length: half }, (_, i) => (
-            <InputOTP.Slot key={i} index={i} className="w-num rounded-[8px] font-mono text-[15px] font-medium" />
+            <InputOTP.Slot key={i} index={i} className="w-num rounded-[var(--w-radius-md)] font-mono text-[15px] font-medium" />
           ))}
         </InputOTP.Group>
         <InputOTP.Separator />
         <InputOTP.Group>
           {Array.from({ length: length - half }, (_, i) => (
-            <InputOTP.Slot key={i + half} index={i + half} className="w-num rounded-[8px] font-mono text-[15px] font-medium" />
+            <InputOTP.Slot key={i + half} index={i + half} className="w-num rounded-[var(--w-radius-md)] font-mono text-[15px] font-medium" />
           ))}
         </InputOTP.Group>
       </InputOTP>

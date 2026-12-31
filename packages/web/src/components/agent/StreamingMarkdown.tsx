@@ -80,7 +80,7 @@ function MathBlock({ tex, katexApi }: { tex: string; katexApi: KatexApi | null }
     <div
       role="math"
       aria-label={tex}
-      className="overflow-x-auto rounded-[10px] border border-separator bg-surface-muted/50 px-4 py-3 text-center text-fg"
+      className="overflow-x-auto rounded-[var(--w-radius-lg)] border border-separator bg-surface-muted/50 px-4 py-3 text-center text-fg"
     >
       {html ? (
         <div dangerouslySetInnerHTML={{ __html: html }} />
@@ -138,13 +138,13 @@ function MermaidDiagramBlock({ code, streaming }: { code: string; streaming?: bo
   );
 
   return (
-    <div className="w-paper overflow-hidden rounded-[12px]">
+    <div className="w-paper overflow-hidden rounded-[var(--w-radius-lg)]">
       <div className="flex items-center justify-between border-b border-separator bg-surface-muted/50 px-3 py-1.5 text-[11.5px]">
         <span className="inline-flex items-center gap-1.5 font-medium text-fg">
           <CodeFork className="size-3.5 text-accent" />
           Mermaid
         </span>
-        <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
+        <span className="rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
           {svg ? "svg" : "diagram"}
         </span>
       </div>
@@ -162,7 +162,7 @@ function MermaidDiagramBlock({ code, streaming }: { code: string; streaming?: bo
                 const clean = node.replace(/^[^[]+\[([^\]]+)\]$/, "$1");
                 return (
                   <Fragment key={ni}>
-                    <span className="rounded-[7px] border border-border-strong bg-surface-muted/50 px-2.5 py-1 font-mono text-[12px] font-medium text-fg">
+                    <span className="rounded-[var(--w-radius-md)] border border-border-strong bg-surface-muted/50 px-2.5 py-1 font-mono text-[12px] font-medium text-fg">
                       {clean}
                     </span>
                     {ni < nodes.length - 1 && (
@@ -256,7 +256,7 @@ export function StreamingMarkdown({
         return (
           <code
             key={idx}
-            className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[12px] text-fg"
+            className="rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 font-mono text-[12px] text-fg"
           >
             {part.slice(1, -1)}
           </code>
@@ -312,7 +312,7 @@ export function StreamingMarkdown({
           return (
             <span
               key={idx}
-              className="w-num mx-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-fill px-1 align-baseline font-mono text-[11px] font-medium text-fg-muted"
+              className="w-num mx-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[var(--w-radius-sm)] bg-fill px-1 align-baseline font-mono text-[11px] font-medium text-fg-muted"
             >
               {num}
             </span>
@@ -327,7 +327,7 @@ export function StreamingMarkdown({
               setActiveCit((cur) => (cur?.idx === num ? null : { idx: num, source: src }));
               onCitationClick?.(src, num);
             }}
-            className="w-num w-focus-ring mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-[4px] bg-accent-soft px-1 align-baseline font-mono text-[11px] font-medium text-accent-soft-fg transition-colors hover:bg-accent hover:text-accent-fg"
+            className="w-num w-focus-ring mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] bg-accent-soft px-1 align-baseline font-mono text-[11px] font-medium text-accent-soft-fg transition-colors hover:bg-accent hover:text-accent-fg"
           >
             {num}
           </button>
@@ -361,7 +361,7 @@ export function StreamingMarkdown({
         }
         if (blk.type === "table" && blk.headers) {
           return (
-            <div key={idx} className="w-paper overflow-x-auto rounded-[12px]">
+            <div key={idx} className="w-paper overflow-x-auto rounded-[var(--w-radius-lg)]">
               <table className="w-full border-collapse text-left text-[12.5px]">
                 <thead>
                   <tr className="border-b border-separator bg-surface-muted/50">
@@ -454,9 +454,9 @@ export function StreamingMarkdown({
       })}
 
       {activeCit && (
-        <div className="w-paper flex items-start justify-between gap-3 rounded-[10px] p-3 text-[12.5px]">
+        <div className="w-paper flex items-start justify-between gap-3 rounded-[var(--w-radius-lg)] p-3 text-[12.5px]">
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[6px] bg-accent-soft text-accent">
+            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[var(--w-radius-md)] bg-accent-soft text-accent">
               <Globe className="size-3.5" />
             </span>
             <div>
@@ -473,7 +473,7 @@ export function StreamingMarkdown({
             type="button"
             aria-label={messages.close}
             onClick={() => setActiveCit(null)}
-            className="w-focus-ring cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+            className="w-focus-ring cursor-pointer rounded-[var(--w-radius-sm)] p-1 text-fg-muted hover:bg-fill hover:text-fg"
           >
             <Xmark className="size-3.5" />
           </button>

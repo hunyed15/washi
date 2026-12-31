@@ -41,7 +41,7 @@ export function Tracker({ title = "服务可用性", uptimeLabel, data, classNam
   const [hovered, setHovered] = useState<TrackerSlot | null>(null);
 
   return (
-    <div className={cn("w-paper flex flex-col gap-2.5 rounded-[12px] p-3.5", className)}>
+    <div className={cn("w-paper flex flex-col gap-2.5 rounded-[var(--w-radius-lg)] p-3.5", className)}>
       <div className="flex items-center justify-between gap-2 text-[12.5px]">
         <span className="font-medium text-fg">{title}</span>
         <span className="w-num font-mono text-[12px] text-fg-secondary">
@@ -91,7 +91,7 @@ export function CategoryBar({ title, segments, markerPercent, className }: Categ
   const tones: WashiTone[] = ["accent", "success", "warning", "danger", "neutral"];
 
   return (
-    <div className={cn("w-paper flex flex-col gap-2.5 rounded-[12px] p-3.5", className)}>
+    <div className={cn("w-paper flex flex-col gap-2.5 rounded-[var(--w-radius-lg)] p-3.5", className)}>
       {title && <div className="text-[12.5px] font-medium text-fg">{title}</div>}
 
       <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-fill">
@@ -167,7 +167,7 @@ export function PackageManagerCode({
   };
 
   return (
-    <div className={cn("w-paper overflow-hidden rounded-[12px]", className)}>
+    <div className={cn("w-paper overflow-hidden rounded-[var(--w-radius-lg)]", className)}>
       <div className="flex items-center justify-between border-b border-separator bg-surface-muted/50 px-3 py-1.5">
         <div className="flex items-center gap-2">
           <Terminal className="size-3.5 text-fg-muted" />
@@ -179,7 +179,7 @@ export function PackageManagerCode({
                 type="button"
                 onClick={() => setActive(c.manager)}
                 className={cn(
-                  "cursor-pointer rounded-[5px] px-2 py-0.5 font-mono text-[11px] transition-colors",
+                  "cursor-pointer rounded-[var(--w-radius-sm)] px-2 py-0.5 font-mono text-[11px] transition-colors",
                   c.manager === active
                     ? "bg-surface font-medium text-fg shadow-field"
                     : "text-fg-muted hover:text-fg"
@@ -195,7 +195,7 @@ export function PackageManagerCode({
           type="button"
           onClick={handleCopy}
           aria-label={messages.copy}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] font-medium text-fg-secondary hover:bg-fill hover:text-fg"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--w-radius-md)] px-2 py-1 text-[11px] font-medium text-fg-secondary hover:bg-fill hover:text-fg"
         >
           {copied ? <Check className="size-3.5 text-success-fg" /> : <Copy className="size-3.5" />}
           <span>{copied ? messages.copied : messages.copy}</span>
@@ -234,8 +234,8 @@ export function QRCodeCard({
   const vb = n + quietZone * 2;
 
   return (
-    <div className={cn("w-paper inline-flex items-center gap-3.5 rounded-[12px] p-3.5", className)}>
-      <div className="shrink-0 rounded-[8px] border border-separator bg-surface p-2">
+    <div className={cn("w-paper inline-flex items-center gap-3.5 rounded-[var(--w-radius-lg)] p-3.5", className)}>
+      <div className="shrink-0 rounded-[var(--w-radius-md)] border border-separator bg-surface p-2">
         <svg
           width={sizePx}
           height={sizePx}
@@ -268,7 +268,7 @@ export function QRCodeCard({
           <span>{title}</span>
         </div>
         {subtitle && <div className="mt-0.5 text-[12px] text-fg-secondary">{subtitle}</div>}
-        <div className="mt-2 max-w-[200px] truncate rounded-[6px] bg-fill px-2 py-1 font-mono text-[11px] text-fg-muted">
+        <div className="mt-2 max-w-[200px] truncate rounded-[var(--w-radius-md)] bg-fill px-2 py-1 font-mono text-[11px] text-fg-muted">
           {value}
         </div>
       </div>
@@ -315,7 +315,7 @@ export function ImageZoom({ src, alt, caption, fallback, className }: ImageZoomP
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "w-paper group relative block w-full cursor-zoom-in overflow-hidden rounded-[12px] text-left",
+          "w-paper group relative block w-full cursor-zoom-in overflow-hidden rounded-[var(--w-radius-lg)] text-left",
           className
         )}
       >
@@ -330,7 +330,7 @@ export function ImageZoom({ src, alt, caption, fallback, className }: ImageZoomP
             {fallback}
           </div>
         )}
-        <span className="w-overlay absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-[7px] px-2 py-1 text-[11px] font-medium text-fg opacity-90">
+        <span className="w-overlay absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-[var(--w-radius-md)] px-2 py-1 text-[11px] font-medium text-fg opacity-90">
           <MagnifierPlus className="size-3.5" />
           放大查看
         </span>
@@ -352,14 +352,14 @@ export function ImageZoom({ src, alt, caption, fallback, className }: ImageZoomP
               onClick={() => setOpen(false)}
               className="fixed inset-0 bg-[var(--w-scrim)] backdrop-blur-[3px]"
             />
-            <div className="w-overlay relative z-10 max-w-2xl overflow-hidden rounded-[16px] p-3">
+            <div className="w-overlay relative z-10 max-w-2xl overflow-hidden rounded-[var(--w-radius-xl)] p-3">
               <div className="mb-2 flex items-center justify-between gap-3 px-1">
                 <span className="text-[13px] font-medium text-fg">{caption ?? alt}</span>
                 <button
                   type="button"
                   aria-label={messages.close}
                   onClick={() => setOpen(false)}
-                  className="w-focus-ring cursor-pointer rounded-[6px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+                  className="w-focus-ring cursor-pointer rounded-[var(--w-radius-md)] p-1 text-fg-muted hover:bg-fill hover:text-fg"
                 >
                   <Xmark className="size-4" />
                 </button>
@@ -368,10 +368,10 @@ export function ImageZoom({ src, alt, caption, fallback, className }: ImageZoomP
                 <img
                   src={src}
                   alt={alt}
-                  className="max-h-[75vh] w-full rounded-[10px] object-contain"
+                  className="max-h-[75vh] w-full rounded-[var(--w-radius-lg)] object-contain"
                 />
               ) : (
-                <div className="flex min-h-64 min-w-[360px] items-center justify-center rounded-[10px] bg-surface-muted p-6">
+                <div className="flex min-h-64 min-w-[360px] items-center justify-center rounded-[var(--w-radius-lg)] bg-surface-muted p-6">
                   {fallback}
                 </div>
               )}
@@ -471,7 +471,7 @@ export function Marquee({
     items.map((item, idx) => (
       <span
         key={`${dupPrefix}-${idx}`}
-        className="shrink-0 rounded-[6px] border border-separator bg-surface-muted/50 px-2.5 py-1 text-[12px] font-medium text-fg-secondary"
+        className="shrink-0 rounded-[var(--w-radius-md)] border border-separator bg-surface-muted/50 px-2.5 py-1 text-[12px] font-medium text-fg-secondary"
       >
         {item}
       </span>
@@ -479,7 +479,7 @@ export function Marquee({
 
   return (
     <div
-      className={cn("w-marquee-wrap w-paper overflow-hidden rounded-[10px] py-2.5", className)}
+      className={cn("w-marquee-wrap w-paper overflow-hidden rounded-[var(--w-radius-lg)] py-2.5", className)}
       style={{ ["--w-marquee-dur" as string]: `${durationSec}s` }}
     >
       <div

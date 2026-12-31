@@ -100,11 +100,11 @@ export function EmptyState({ icon, title, description, action, className }: Empt
   return (
     <div
       className={cn(
-        "w-paper flex flex-col items-center justify-center rounded-[14px] px-6 py-9 text-center",
+        "w-paper flex flex-col items-center justify-center rounded-[var(--w-radius-lg)] px-6 py-9 text-center",
         className
       )}
     >
-      <span className="flex size-10 items-center justify-center rounded-[12px] bg-fill text-fg-secondary [&_svg]:size-4">
+      <span className="flex size-10 items-center justify-center rounded-[var(--w-radius-lg)] bg-fill text-fg-secondary [&_svg]:size-4">
         {icon}
       </span>
       <h3 className="mt-3 text-[14px] font-medium text-fg">{title}</h3>

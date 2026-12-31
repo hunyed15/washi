@@ -33,7 +33,7 @@ const stripColor: Record<ScheduleEvent["tone"], string> = {
 
 export function ScheduleCard({ weekday, day, events, onJoin, className }: ScheduleCardProps) {
   return (
-    <div className={cn("w-studio flex gap-4 rounded-[12px] p-4 text-left", className)}>
+    <div className={cn("w-studio flex gap-4 rounded-[var(--w-radius-lg)] p-4 text-left", className)}>
       <div className="flex w-11 shrink-0 flex-col items-center pt-0.5">
         <span className="text-[12px] font-medium text-fg-muted">{weekday}</span>
         <span className="w-num mt-0.5 text-[28px] font-semibold leading-none tracking-[-0.03em] text-fg">
@@ -46,7 +46,7 @@ export function ScheduleCard({ weekday, day, events, onJoin, className }: Schedu
           <div key={ev.id} className="flex flex-col gap-2">
             <div
               className={cn(
-                "flex items-center justify-between gap-2.5 rounded-[8px] border px-3 py-2.5",
+                "flex items-center justify-between gap-2.5 rounded-[var(--w-radius-md)] border px-3 py-2.5",
                 ev.highlighted || ev.joinable
                   ? "border-border-strong bg-surface shadow-paper"
                   : "border-transparent bg-surface-muted/80"

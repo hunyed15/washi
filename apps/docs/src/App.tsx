@@ -347,7 +347,7 @@ export function App() {
                 setSearchCursor(0);
                 setSearchOpen(true);
               }}
-              className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[8px] bg-fill px-3 text-[12.5px] text-fg-muted transition-colors hover:bg-fill-hover hover:text-fg"
+              className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[var(--w-radius-md)] border border-border bg-surface-muted px-3 text-[12.5px] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
             >
               <Magnifier className="size-3.5" />
               <span className="hidden sm:inline">搜索组件或模板…</span>
@@ -513,7 +513,7 @@ export function App() {
       {/* Quick Search Dialog (Full Keyboard Navigation · Nielsen H3 & H7) */}
       <Dialog open={searchOpen} onClose={() => setSearchOpen(false)} title="快速检索" size="md">
         <div className="flex flex-col gap-3 pb-2">
-          <div className="flex items-center gap-2 rounded-[8px] border border-border-strong bg-surface-muted px-3 py-2 focus-within:border-accent focus-within:bg-surface">
+          <div className="flex items-center gap-2 rounded-[var(--w-radius-md)] border border-border-strong bg-surface-muted px-3 py-2 focus-within:border-accent focus-within:bg-surface">
             <Magnifier className="size-4 shrink-0 text-fg-muted" />
             <input
               autoFocus

@@ -68,7 +68,7 @@ export function Textarea({
         rows={rows}
         variant={variant}
         fullWidth
-        className={cn("rounded-[8px] text-[13.5px] leading-[20px]", className)}
+        className={cn("rounded-[var(--w-radius-md)] text-[13.5px] leading-[20px]", className)}
       />
 
       {error ? (

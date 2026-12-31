@@ -61,7 +61,7 @@ export function ListFilterBar({
     <div
       className={cn(
         "flex flex-col gap-3",
-        !flat && "w-paper rounded-[14px] p-4",
+        !flat && "w-paper rounded-[var(--w-radius-lg)] p-4",
         className
       )}
     >
@@ -88,7 +88,7 @@ export function ListFilterBar({
                   type="button"
                   aria-expanded={expanded}
                   onClick={() => setExpanded((v) => !v)}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[8px] px-2.5 text-[12.5px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--w-radius-md)] px-2.5 text-[12.5px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
                 >
                   <span>{expanded ? messages.collapseFilters : messages.advancedFilters}</span>
                   {advancedCount !== undefined && advancedCount > 0 && (
@@ -126,7 +126,7 @@ export function ListFilterBar({
       )}
 
       {selectionBar && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-accent-soft px-3 py-2 text-[12.5px] text-accent-soft-fg">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--w-radius-lg)] bg-accent-soft px-3 py-2 text-[12.5px] text-accent-soft-fg">
           {selectionBar}
         </div>
       )}

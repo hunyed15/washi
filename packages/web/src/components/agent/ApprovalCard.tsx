@@ -65,7 +65,7 @@ export function ApprovalCard({
     return (
       <div
         className={cn(
-          "w-paper flex items-center justify-between gap-3 rounded-[14px] px-4 py-3",
+          "w-paper flex items-center justify-between gap-3 rounded-[var(--w-radius-lg)] px-4 py-3",
           className
         )}
       >
@@ -103,7 +103,7 @@ export function ApprovalCard({
       ref={sectionRef}
       data-washi-approval="active"
       aria-label="需要你的确认"
-      className={cn("w-paper overflow-hidden rounded-[14px]", className)}
+      className={cn("w-paper overflow-hidden rounded-[var(--w-radius-lg)]", className)}
     >
       <div className="flex items-center justify-between gap-2 border-b border-separator px-4 py-2.5">
         <div className="flex items-center gap-2 text-[13.5px] font-medium text-fg">
@@ -147,7 +147,7 @@ export function ApprovalCard({
                   }
                 }}
                 className={cn(
-                  "w-focus-ring flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
+                  "w-focus-ring flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--w-radius-lg)] px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-[var(--w-dur-fast)]",
                   active
                     ? "bg-surface w-active-ring"
                     : "bg-fill hover:bg-fill-hover"
@@ -176,7 +176,7 @@ export function ApprovalCard({
                     )}
                   </div>
                 </div>
-                <kbd className="w-num hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-surface px-1.5 font-mono text-[11px] text-fg-muted shadow-paper sm:inline-flex">
+                <kbd className="w-num hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-[var(--w-radius-md)] bg-surface px-1.5 font-mono text-[11px] text-fg-muted shadow-paper sm:inline-flex">
                   {idx + 1}
                 </kbd>
               </button>
@@ -191,7 +191,7 @@ export function ApprovalCard({
             onChange={(e) => setNote(e.target.value)}
             placeholder="补充约束条件（可选）…"
             aria-label="补充约束条件"
-            className="h-8 flex-1 rounded-[8px] bg-fill px-3 text-[13px] text-fg placeholder:text-fg-muted focus:bg-surface focus:shadow-[0_0_0_2px_var(--w-accent)] focus:outline-none"
+            className="h-8 flex-1 rounded-[var(--w-radius-md)] bg-fill px-3 text-[13px] text-fg placeholder:text-fg-muted focus:bg-surface focus:shadow-[0_0_0_2px_var(--w-accent)] focus:outline-none"
           />
           <div className="flex items-center justify-end gap-2">
             {onSkip && (

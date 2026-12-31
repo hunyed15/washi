@@ -36,7 +36,7 @@ function safeStringify(value: unknown): string {
 function ReadySlot({ renderReady, data }: { renderReady?: () => ReactNode; data?: unknown }) {
   if (!renderReady) {
     return (
-      <pre className="overflow-x-auto rounded-[8px] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
+      <pre className="overflow-x-auto rounded-[var(--w-radius-md)] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
         {safeStringify(data)}
       </pre>
     );
@@ -72,7 +72,7 @@ export function GenerativeUIContainer({
         fallback={({ error, reset }) => (
           <div
             role="alert"
-            className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-4", className)}
+            className={cn("w-paper flex flex-col gap-2.5 rounded-[var(--w-radius-lg)] p-4", className)}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-medium text-danger-fg">
@@ -89,13 +89,13 @@ export function GenerativeUIContainer({
                 {messages.retry}
               </Button>
             </div>
-            <pre className="overflow-x-auto rounded-[8px] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
+            <pre className="overflow-x-auto rounded-[var(--w-radius-md)] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
               {safeStringify(data)}
             </pre>
           </div>
         )}
       >
-        <div className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-4", className)}>
+        <div className={cn("w-paper flex flex-col gap-2.5 rounded-[var(--w-radius-lg)] p-4", className)}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[12.5px] font-medium text-fg">
               <Layers className="size-3.5 text-accent" />
@@ -119,15 +119,15 @@ export function GenerativeUIContainer({
         role="status"
         aria-busy="true"
         aria-label={messages.loading}
-        className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}
+        className={cn("w-paper flex flex-col gap-3 rounded-[var(--w-radius-lg)] p-4", className)}
       >
         <div className="flex items-center justify-between">
-          <Skeleton className="h-4 w-36 rounded-[6px]" />
+          <Skeleton className="h-4 w-36 rounded-[var(--w-radius-md)]" />
           <Chip tone="accent" size="xs">
             {messages.loading}
           </Chip>
         </div>
-        <Skeleton className="h-20 w-full rounded-[10px]" />
+        <Skeleton className="h-20 w-full rounded-[var(--w-radius-lg)]" />
       </div>
     );
   }
@@ -135,7 +135,7 @@ export function GenerativeUIContainer({
   return (
     <div
       role="alert"
-      className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-4", className)}
+      className={cn("w-paper flex flex-col gap-2.5 rounded-[var(--w-radius-lg)] p-4", className)}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-medium text-danger-fg">
@@ -147,7 +147,7 @@ export function GenerativeUIContainer({
           </Button>
         )}
       </div>
-      <pre className="overflow-x-auto rounded-[8px] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
+      <pre className="overflow-x-auto rounded-[var(--w-radius-md)] bg-surface-muted p-3 font-mono text-[11.5px] text-fg-secondary">
         {safeStringify(data ?? { error: "schema mismatch" })}
       </pre>
     </div>

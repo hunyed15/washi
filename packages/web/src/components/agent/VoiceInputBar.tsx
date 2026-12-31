@@ -29,7 +29,7 @@ export function VoiceInputBar({
 }: VoiceInputBarProps) {
   const { messages } = useWashi();
   return (
-    <div className={cn("w-paper flex flex-col gap-2.5 rounded-[14px] p-3.5", className)}>
+    <div className={cn("w-paper flex flex-col gap-2.5 rounded-[var(--w-radius-lg)] p-3.5", className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <button
@@ -37,7 +37,7 @@ export function VoiceInputBar({
             onClick={onToggleRecord}
             aria-label={recording ? messages.stopVoice : messages.startVoice}
             className={cn(
-              "w-focus-ring flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] transition-colors",
+              "w-focus-ring flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] transition-colors",
               recording ? "bg-danger text-accent-fg" : "bg-accent text-accent-fg"
             )}
           >
@@ -81,7 +81,7 @@ export function VoiceInputBar({
       </div>
 
       {transcript && (
-        <div className="rounded-[8px] bg-surface-muted/65 px-3 py-2 text-[12.5px] text-fg">
+        <div className="rounded-[var(--w-radius-md)] bg-surface-muted/65 px-3 py-2 text-[12.5px] text-fg">
           {transcript}
         </div>
       )}

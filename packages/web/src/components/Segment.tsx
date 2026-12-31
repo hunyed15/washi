@@ -43,22 +43,22 @@ export function Segment<T extends string>({
       onSelectionChange={(k) => onChange(String(k) as T)}
       className={cn("w-segment w-fit", className)}
     >
-      <Tabs.ListContainer className="rounded-[8px] bg-fill">
+      <Tabs.ListContainer className="rounded-[var(--w-radius-md)] bg-surface-muted">
         <Tabs.List aria-label={ariaLabel} className={size === "xs" ? "p-0.5" : "p-1"}>
           {options.map((opt) => (
             <Tabs.Tab
               key={opt.value}
               id={opt.value}
-              className={cn("w-auto gap-1.5 rounded-[6px] whitespace-nowrap", tabSizeCls)}
+              className={cn("w-auto gap-1.5 rounded-[var(--w-radius-sm)] whitespace-nowrap", tabSizeCls)}
             >
               {opt.icon && <span className="inline-flex shrink-0 items-center [&_svg]:size-3.5">{opt.icon}</span>}
               <span>{opt.label}</span>
               {opt.badge !== undefined && (
-                <span className="w-num rounded-[4px] bg-surface/80 px-1.5 py-0.5 text-[11px] leading-none font-medium text-fg-secondary">
+                <span className="w-num rounded-[var(--w-radius-sm)] bg-surface px-1.5 py-0.5 text-[11px] leading-none font-medium text-fg-secondary">
                   {opt.badge}
                 </span>
               )}
-              <Tabs.Indicator className="rounded-[6px] shadow-thumb" />
+              <Tabs.Indicator className="rounded-[var(--w-radius-sm)] shadow-thumb" />
             </Tabs.Tab>
           ))}
         </Tabs.List>

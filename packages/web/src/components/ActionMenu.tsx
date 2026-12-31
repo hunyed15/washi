@@ -66,7 +66,7 @@ export function ActionMenu({
                   textValue={item.label}
                   variant={item.tone === "danger" ? "danger" : "default"}
                   isDisabled={item.disabled}
-                  className="rounded-[6px]"
+                  className="rounded-[var(--w-radius-md)]"
                 >
                   {item.icon && (
                     <span className="inline-flex shrink-0 items-center text-fg-muted [&_svg]:size-3.5">
@@ -82,7 +82,7 @@ export function ActionMenu({
                     )}
                   </div>
                   {item.shortcut && (
-                    <Kbd className="ml-auto rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted">
+                    <Kbd className="ml-auto rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted">
                       {item.shortcut}
                     </Kbd>
                   )}

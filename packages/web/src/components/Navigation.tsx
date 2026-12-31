@@ -176,7 +176,7 @@ export function Pagination({
                 aria-label={messages.pageSizeAria}
                 onClick={() => setSizeMenuOpen((o) => !o)}
                 className={cn(
-                  "w-num w-field-surface w-focus-ring inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] text-fg transition-colors hover:bg-surface-muted",
+                  "w-num w-field-surface w-focus-ring inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-md)] px-2.5 text-[12.5px] text-fg transition-colors hover:bg-surface-muted",
                   sizeMenuOpen && "w-active-ring"
                 )}
               >
@@ -214,7 +214,7 @@ export function Pagination({
                         setSizeMenuOpen(false);
                       }}
                       className={cn(
-                        "w-num flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-[12.5px] transition-colors",
+                        "w-num flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--w-radius-md)] px-2.5 py-1.5 text-left text-[12.5px] transition-colors",
                         selected
                           ? "bg-accent-soft font-medium text-accent-soft-fg"
                           : "text-fg hover:bg-fill"
@@ -248,7 +248,7 @@ export function Pagination({
                   }
                 }}
                 onBlur={commitJump}
-                className="w-num w-field-surface h-8 w-12 rounded-[8px] px-2 text-center text-[12.5px] text-fg placeholder:text-fg-muted placeholder:opacity-100 transition-shadow focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
+                className="w-num w-field-surface h-8 w-12 rounded-[var(--w-radius-md)] px-2 text-center text-[12.5px] text-fg placeholder:text-fg-muted placeholder:opacity-100 transition-shadow focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
               />
               {messages.pageUnit && <span>{messages.pageUnit}</span>}
             </div>

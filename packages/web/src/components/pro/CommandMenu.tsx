@@ -100,7 +100,7 @@ export function CommandMenu({
   };
 
   return (
-    <div className={cn("w-studio overflow-hidden rounded-[12px] text-left", className)}>
+    <div className={cn("w-studio overflow-hidden rounded-[var(--w-radius-lg)] text-left", className)}>
       <div className="flex items-center gap-2.5 border-b border-separator px-3.5 py-2.5">
         <Magnifier className="size-3.5 shrink-0 text-fg-muted" />
         <input
@@ -117,7 +117,7 @@ export function CommandMenu({
           aria-label={placeholder ?? messages.commandPlaceholder}
           className="w-full bg-transparent text-[13px] text-fg placeholder:text-fg-muted focus:outline-none"
         />
-        <kbd className="rounded-[4px] border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
+        <kbd className="rounded-[var(--w-radius-sm)] border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
           ESC
         </kbd>
       </div>
@@ -153,7 +153,7 @@ export function CommandMenu({
                       item.onSelect?.();
                     }}
                     className={cn(
-                      "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-[13px] transition-colors",
+                      "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--w-radius-md)] px-2.5 py-1.5 text-[13px] transition-colors",
                       active ? "bg-fill font-medium text-fg" : "text-fg-secondary hover:text-fg"
                     )}
                   >
@@ -161,7 +161,7 @@ export function CommandMenu({
                       {item.icon && (
                         <span
                           className={cn(
-                            "flex size-6 shrink-0 items-center justify-center rounded-[5px] [&_svg]:size-3.5",
+                            "flex size-6 shrink-0 items-center justify-center rounded-[var(--w-radius-sm)] [&_svg]:size-3.5",
                             active
                               ? "border border-border bg-surface text-fg shadow-thumb"
                               : "bg-fill text-fg-muted"
@@ -178,7 +178,7 @@ export function CommandMenu({
                         {item.shortcut.map((k, ki) => (
                           <kbd
                             key={`${k}-${ki}`}
-                            className="inline-flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-surface px-1 font-mono text-[11px] text-fg-muted shadow-paper"
+                            className="inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--w-radius-md)] bg-surface px-1 font-mono text-[11px] text-fg-muted shadow-paper"
                           >
                             {k}
                           </kbd>
@@ -198,7 +198,7 @@ export function CommandMenu({
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
+                className="cursor-pointer rounded-[var(--w-radius-md)] px-2.5 py-1 text-[12px] font-medium text-accent-soft-fg transition-colors hover:bg-accent-soft"
               >
                 {messages.clearSearch}
               </button>

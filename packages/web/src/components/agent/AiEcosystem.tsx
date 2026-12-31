@@ -41,9 +41,9 @@ export function WelcomePrompts({
   className,
 }: WelcomePromptsProps) {
   return (
-    <div className={cn("w-paper flex flex-col gap-4 rounded-[14px] p-5", className)}>
+    <div className={cn("w-paper flex flex-col gap-4 rounded-[var(--w-radius-lg)] p-5", className)}>
       <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-accent-fg">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[var(--w-radius-lg)] bg-accent text-accent-fg">
           <Terminal className="size-4" />
         </span>
         <div>
@@ -58,7 +58,7 @@ export function WelcomePrompts({
             key={item.id}
             type="button"
             onClick={() => onSelect(item)}
-            className="flex cursor-pointer flex-col items-start gap-1.5 rounded-[10px] border border-separator bg-surface-muted/40 p-3 text-left transition-[background-color,border-color,box-shadow] duration-[var(--w-dur-fast)] hover:border-accent/40 hover:bg-surface hover:shadow-raised"
+            className="flex cursor-pointer flex-col items-start gap-1.5 rounded-[var(--w-radius-lg)] border border-separator bg-surface-muted/40 p-3 text-left transition-[background-color,border-color,box-shadow] duration-[var(--w-dur-fast)] hover:border-accent/40 hover:bg-surface hover:shadow-raised"
           >
             <div className="flex w-full items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[13px] font-medium text-fg">
@@ -66,7 +66,7 @@ export function WelcomePrompts({
                 <span>{item.title}</span>
               </div>
               {item.tag && (
-                <span className="rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted">
+                <span className="rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted">
                   {item.tag}
                 </span>
               )}
@@ -122,13 +122,13 @@ export function MessageActions({
   return (
     <div className={cn("flex flex-wrap items-center gap-1 text-[11.5px] text-fg-muted", className)}>
       {branchCount > 1 && (
-        <div className="mr-1 inline-flex items-center gap-0.5 rounded-[7px] border border-separator bg-surface px-1 py-0.5">
+        <div className="mr-1 inline-flex items-center gap-0.5 rounded-[var(--w-radius-md)] border border-separator bg-surface px-1 py-0.5">
           <button
             type="button"
             disabled={branchIndex <= 1}
             aria-label="上一版本回复"
             onClick={() => onBranchChange?.(branchIndex - 1)}
-            className="cursor-pointer rounded-[4px] p-0.5 hover:bg-fill hover:text-fg disabled:cursor-not-allowed disabled:opacity-35"
+            className="cursor-pointer rounded-[var(--w-radius-sm)] p-0.5 hover:bg-fill hover:text-fg disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronLeft className="size-3" />
           </button>
@@ -140,7 +140,7 @@ export function MessageActions({
             disabled={branchIndex >= branchCount}
             aria-label="下一版本回复"
             onClick={() => onBranchChange?.(branchIndex + 1)}
-            className="cursor-pointer rounded-[4px] p-0.5 hover:bg-fill hover:text-fg disabled:cursor-not-allowed disabled:opacity-35"
+            className="cursor-pointer rounded-[var(--w-radius-sm)] p-0.5 hover:bg-fill hover:text-fg disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronRight className="size-3" />
           </button>
@@ -150,7 +150,7 @@ export function MessageActions({
       <button
         type="button"
         onClick={handleCopy}
-        className="w-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 transition-colors hover:bg-fill hover:text-fg"
+        className="w-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-[var(--w-radius-md)] px-2 py-1 transition-colors hover:bg-fill hover:text-fg"
       >
         {copied ? <Check className="size-3.5 text-success-fg" /> : <Copy className="size-3.5" />}
         <span>{copied ? messages.copied : messages.copy}</span>
@@ -160,7 +160,7 @@ export function MessageActions({
         <button
           type="button"
           onClick={onRegenerate}
-          className="w-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 transition-colors hover:bg-fill hover:text-fg"
+          className="w-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-[var(--w-radius-md)] px-2 py-1 transition-colors hover:bg-fill hover:text-fg"
         >
           <ArrowRotateRight className="size-3.5" />
           <span>{messages.regenerate}</span>
@@ -173,7 +173,7 @@ export function MessageActions({
         aria-pressed={vote === "up"}
         onClick={() => toggleVote("up")}
         className={cn(
-          "w-focus-ring cursor-pointer rounded-[6px] p-1.5 transition-colors",
+          "w-focus-ring cursor-pointer rounded-[var(--w-radius-md)] p-1.5 transition-colors",
           vote === "up"
             ? "bg-success-soft text-success-fg"
             : "hover:bg-fill hover:text-fg"
@@ -188,7 +188,7 @@ export function MessageActions({
         aria-pressed={vote === "down"}
         onClick={() => toggleVote("down")}
         className={cn(
-          "w-focus-ring cursor-pointer rounded-[6px] p-1.5 transition-colors",
+          "w-focus-ring cursor-pointer rounded-[var(--w-radius-md)] p-1.5 transition-colors",
           vote === "down"
             ? "bg-danger-soft text-danger-fg"
             : "hover:bg-fill hover:text-fg"

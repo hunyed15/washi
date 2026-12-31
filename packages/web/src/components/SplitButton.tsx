@@ -84,7 +84,7 @@ export function SplitButton({
   };
 
   return (
-    <div ref={groupRef} className={cn("inline-flex items-stretch rounded-[8px]", className)}>
+    <div ref={groupRef} className={cn("inline-flex items-stretch rounded-[var(--w-radius-md)]", className)}>
       <button
         type="button"
         disabled={disabled || loading}
@@ -148,7 +148,7 @@ export function SplitButton({
         }}
         placement="bottom-end"
         minWidth={200}
-        className="rounded-[12px] p-1"
+        className="rounded-[var(--w-radius-lg)] p-1"
       >
         <div
           role="menu"
@@ -191,7 +191,7 @@ export function SplitButton({
                 menuTriggerRef.current?.focus();
               }}
               className={cn(
-                "w-focus-ring flex w-full cursor-pointer items-start gap-2 rounded-[8px] px-2.5 py-2 text-left text-[12.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+                "w-focus-ring flex w-full cursor-pointer items-start gap-2 rounded-[var(--w-radius-md)] px-2.5 py-2 text-left text-[12.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-45",
                 opt.tone === "danger"
                   ? "text-danger-fg hover:bg-danger-soft"
                   : "text-fg hover:bg-fill"

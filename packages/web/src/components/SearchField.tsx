@@ -49,7 +49,7 @@ export function SearchField({
   disabled = false,
   className,
 }: SearchFieldProps) {
-  const pillCls = shape === "pill" ? "rounded-full" : "rounded-[8px]";
+  const pillCls = shape === "pill" ? "rounded-full" : "rounded-[var(--w-radius-md)]";
 
   return (
     <HeroSearchField
@@ -75,7 +75,7 @@ export function SearchField({
           className="py-1 text-[13.5px] placeholder:text-fg-muted placeholder:opacity-100"
         />
         {shortcut && !value && (
-          <Kbd className="mr-1 hidden rounded-[5px] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted sm:inline-flex">
+          <Kbd className="mr-1 hidden rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 text-[11px] text-fg-muted sm:inline-flex">
             {shortcut}
           </Kbd>
         )}

@@ -31,7 +31,7 @@ export function Chip({ ref, tone = "neutral", size = "sm", icon, className, chil
       color={colorMap[tone]}
       size={size === "xs" ? "sm" : "md"}
       className={cn(
-        "rounded-[6px] font-medium",
+        "rounded-[var(--w-radius-md)] font-medium",
         tone === "neutral" && "bg-fill text-fg-secondary",
         size === "xs" ? "h-5 px-2 text-[11px]" : "h-6 px-2.5 text-[12px]",
         className

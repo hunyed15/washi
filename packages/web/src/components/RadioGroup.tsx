@@ -69,7 +69,7 @@ export function RadioGroup<T extends string = string>({
             isDisabled={opt.disabled}
             className={cn(
               layout === "card" &&
-                "rounded-[8px] border border-border bg-surface-muted/60 px-3.5 py-3 transition-[border-color,background-color,box-shadow] duration-[var(--w-dur-fast)] data-[selected=true]:border-accent data-[selected=true]:bg-surface data-[selected=true]:shadow-[0_0_0_1px_var(--w-accent)]"
+                "rounded-[var(--w-radius-md)] border border-border bg-surface-muted/60 px-3.5 py-3 transition-[border-color,background-color,box-shadow] duration-[var(--w-dur-fast)] data-[selected=true]:border-accent data-[selected=true]:bg-surface data-[selected=true]:shadow-[0_0_0_1px_var(--w-accent)]"
             )}
           >
             <Radio.Content>

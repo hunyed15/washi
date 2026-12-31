@@ -145,8 +145,8 @@ export function TemplatesView({
     const installCmd = `pnpm washi:add template-${meta.id}`;
 
     return (
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden px-4 pt-3 pb-6 md:px-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden bg-canvas px-4 pt-3 pb-8 md:px-6">
+        <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <Button variant="secondary" size="sm" onPress={() => setActive(null)}>
               <ArrowLeft className="size-3.5" />
@@ -212,11 +212,11 @@ export function TemplatesView({
         </div>
 
         {/* Interactive Template Live Stage */}
-        <div className="flex h-[700px] min-w-0 justify-center overflow-hidden">
+        <div className="flex h-[clamp(620px,calc(100vh-185px),820px)] min-w-0 shrink-0 justify-center overflow-hidden">
           <div
             data-palette={previewPalette !== "default" ? previewPalette : undefined}
             className={cn(
-              "flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[14px] border border-border bg-canvas transition-[max-width] duration-200",
+              "flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--w-radius-lg)] border border-border bg-canvas transition-[max-width] duration-200",
               frameWidth
             )}
           >
@@ -241,7 +241,8 @@ export function TemplatesView({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-5 px-4 pt-6 pb-12 md:px-6">
+    <div className="min-h-0 flex-1 overflow-y-auto bg-canvas">
+      <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 pt-6 pb-16 md:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-separator pb-5">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-fg">
@@ -356,7 +357,7 @@ export function TemplatesView({
                 {tpl.highlights.map((h) => (
                   <span
                     key={h}
-                    className="rounded-[5px] bg-surface-muted px-2 py-0.5 text-[11px] text-fg-muted"
+                    className="rounded-[var(--w-radius-sm)] bg-surface-muted px-2 py-0.5 text-[11px] text-fg-muted"
                   >
                     {h}
                   </span>
@@ -365,6 +366,7 @@ export function TemplatesView({
             </div>
           </div>
         ))}
+      </div>
       </div>
     </div>
   );

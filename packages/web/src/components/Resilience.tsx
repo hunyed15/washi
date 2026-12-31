@@ -41,12 +41,12 @@ function DefaultErrorFallback({
     <div
       role="alert"
       className={cn(
-        "w-paper flex flex-col items-start gap-3 rounded-[14px] p-4 text-left",
+        "w-paper flex flex-col items-start gap-3 rounded-[var(--w-radius-lg)] p-4 text-left",
         className
       )}
     >
       <div className="flex items-start gap-2.5">
-        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-danger-soft text-danger-fg">
+        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-[var(--w-radius-md)] bg-danger-soft text-danger-fg">
           <CircleExclamation className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -63,7 +63,7 @@ function DefaultErrorFallback({
         <button
           type="button"
           onClick={reset}
-          className="w-btn-secondary w-focus-ring inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium"
+          className="w-btn-secondary w-focus-ring inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-md)] px-3 text-[12.5px] font-medium"
         >
           <ArrowRotateLeft className="size-3.5" aria-hidden="true" />
           <span>{messages.retry}</span>
@@ -73,7 +73,7 @@ function DefaultErrorFallback({
           type="button"
           aria-expanded={showDetails}
           onClick={() => setShowDetails((v) => !v)}
-          className="w-focus-ring inline-flex h-8 cursor-pointer items-center gap-1 rounded-[8px] px-2.5 text-[12px] font-medium text-fg-muted transition-colors hover:bg-fill hover:text-fg"
+          className="w-focus-ring inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--w-radius-md)] px-2.5 text-[12px] font-medium text-fg-muted transition-colors hover:bg-fill hover:text-fg"
         >
           <span>{messages.errorDetails}</span>
           <ChevronDown
@@ -84,7 +84,7 @@ function DefaultErrorFallback({
       </div>
 
       {showDetails && (
-        <pre className="w-full overflow-x-auto rounded-[8px] border border-separator bg-surface-muted/60 p-3 font-mono text-[11.5px] leading-[18px] text-fg-secondary">
+        <pre className="w-full overflow-x-auto rounded-[var(--w-radius-md)] border border-separator bg-surface-muted/60 p-3 font-mono text-[11.5px] leading-[18px] text-fg-secondary">
           {error.message || String(error)}
         </pre>
       )}
@@ -151,7 +151,7 @@ export interface SkeletonBlockProps {
 }
 
 export function SkeletonBlock({ className }: SkeletonBlockProps) {
-  return <span aria-hidden="true" className={cn("w-skeleton block rounded-[8px]", className)} />;
+  return <span aria-hidden="true" className={cn("w-skeleton block rounded-[var(--w-radius-md)]", className)} />;
 }
 
 export interface SkeletonCardProps {
@@ -167,11 +167,11 @@ export function SkeletonCard({ lines = 3, hasHeader = true, className }: Skeleto
       role="status"
       aria-busy="true"
       aria-label={messages.loading}
-      className={cn("w-paper flex flex-col gap-3 rounded-[14px] p-4", className)}
+      className={cn("w-paper flex flex-col gap-3 rounded-[var(--w-radius-lg)] p-4", className)}
     >
       {hasHeader && (
         <div className="flex items-center justify-between gap-3">
-          <SkeletonBlock className="h-4 w-36 rounded-[6px]" />
+          <SkeletonBlock className="h-4 w-36 rounded-[var(--w-radius-md)]" />
           <SkeletonBlock className="h-5 w-14 rounded-full" />
         </div>
       )}
@@ -180,7 +180,7 @@ export function SkeletonCard({ lines = 3, hasHeader = true, className }: Skeleto
           <SkeletonBlock
             key={idx}
             className={cn(
-              "h-3 rounded-[5px]",
+              "h-3 rounded-[var(--w-radius-sm)]",
               idx === lines - 1 ? "w-2/3" : "w-full"
             )}
           />
@@ -203,11 +203,11 @@ export function SkeletonTable({ rows = 5, columns = 4, className }: SkeletonTabl
       role="status"
       aria-busy="true"
       aria-label={messages.loading}
-      className={cn("w-paper overflow-hidden rounded-[12px]", className)}
+      className={cn("w-paper overflow-hidden rounded-[var(--w-radius-lg)]", className)}
     >
       <div className="flex gap-4 border-b border-separator bg-surface-muted/45 px-4 py-2.5">
         {Array.from({ length: columns }).map((_, c) => (
-          <SkeletonBlock key={c} className="h-3 flex-1 rounded-[4px]" />
+          <SkeletonBlock key={c} className="h-3 flex-1 rounded-[var(--w-radius-sm)]" />
         ))}
       </div>
       <div className="divide-y divide-separator bg-surface">
@@ -216,7 +216,7 @@ export function SkeletonTable({ rows = 5, columns = 4, className }: SkeletonTabl
             {Array.from({ length: columns }).map((_, c) => (
               <SkeletonBlock
                 key={c}
-                className={cn("h-3.5 flex-1 rounded-[5px]", c === 0 && "max-w-[140px]")}
+                className={cn("h-3.5 flex-1 rounded-[var(--w-radius-sm)]", c === 0 && "max-w-[140px]")}
               />
             ))}
           </div>

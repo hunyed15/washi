@@ -57,7 +57,7 @@ export function SourcesBar({ sources, className }: SourcesBarProps) {
             {sources.map((s) => (
               <div
                 key={s.id}
-                className="w-paper flex items-start gap-2.5 rounded-[14px] p-2.5"
+                className="w-paper flex items-start gap-2.5 rounded-[var(--w-radius-lg)] p-2.5"
               >
                 <span
                   className={cn(

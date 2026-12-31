@@ -30,7 +30,7 @@ export function AgentProgress({ steps, title, defaultOpen = true, className }: A
   return (
     <section
       aria-label="智能体任务进度"
-      className={cn("w-paper rounded-[18px] px-3.5 py-3", className)}
+      className={cn("w-paper rounded-[var(--w-radius-2xl)] px-3.5 py-3", className)}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -53,7 +53,7 @@ export function AgentProgress({ steps, title, defaultOpen = true, className }: A
           aria-expanded={open}
           aria-label={open ? "折叠任务进度" : "展开任务进度"}
           onClick={() => setOpen((v) => !v)}
-          className="flex size-6 cursor-pointer items-center justify-center rounded-[8px] bg-fill text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg"
+          className="flex size-6 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] bg-fill text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg"
         >
           {open ? <Minus className="size-3.5" /> : <Plus className="size-3.5" />}
         </button>

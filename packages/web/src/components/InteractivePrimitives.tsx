@@ -77,7 +77,7 @@ export function CopyButton({
         }}
         aria-label={copied ? doneText : idleText}
         className={cn(
-          "w-focus-ring inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] font-medium transition-[background-color,color,box-shadow,transform] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)] active:translate-y-[0.5px] motion-reduce:active:translate-y-0",
+          "w-focus-ring inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--w-radius-md)] font-medium transition-[background-color,color,box-shadow,transform] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)] active:translate-y-[0.5px] motion-reduce:active:translate-y-0",
           size === "xs" ? "h-7 px-2 text-[11.5px]" : "h-8 px-2.5 text-[12.5px]",
           !showLabel && (size === "xs" ? "w-7 px-0" : "w-8 px-0"),
           variant === "outline" && "w-btn-secondary",
@@ -183,7 +183,7 @@ export function InlineEdit({
         aria-label={ariaLabel ?? `${messages.edit}: ${value || placeholder || ""}`}
         onClick={() => !disabled && setEditing(true)}
         className={cn(
-          "w-focus-ring group inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-[7px] px-1.5 py-1 text-left text-[13.5px] font-medium text-fg transition-colors hover:bg-fill disabled:cursor-not-allowed disabled:opacity-55",
+          "w-focus-ring group inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-md)] px-1.5 py-1 text-left text-[13.5px] font-medium text-fg transition-colors hover:bg-fill disabled:cursor-not-allowed disabled:opacity-55",
           className
         )}
       >
@@ -221,7 +221,7 @@ export function InlineEdit({
             }
           }}
           className={cn(
-            "w-field-surface w-focus-ring h-8 min-w-[160px] rounded-[8px] px-2.5 text-[13.5px] text-fg",
+            "w-field-surface w-focus-ring h-8 min-w-[160px] rounded-[var(--w-radius-md)] px-2.5 text-[13.5px] text-fg",
             inputClassName
           )}
         />
@@ -232,7 +232,7 @@ export function InlineEdit({
           onClick={() => {
             void commit();
           }}
-          className="w-btn-primary w-focus-ring inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] disabled:opacity-55"
+          className="w-btn-primary w-focus-ring inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] disabled:opacity-55"
         >
           <Check className="size-3.5" aria-hidden="true" />
         </button>
@@ -241,7 +241,7 @@ export function InlineEdit({
           disabled={saving}
           aria-label={messages.cancel}
           onClick={cancel}
-          className="w-btn-secondary w-focus-ring inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] disabled:opacity-55"
+          className="w-btn-secondary w-focus-ring inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] disabled:opacity-55"
         >
           <Xmark className="size-3.5" aria-hidden="true" />
         </button>

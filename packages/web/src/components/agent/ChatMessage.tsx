@@ -28,7 +28,7 @@ export function UserMessage({ content, attachments, timestamp, className }: User
           ))}
         </div>
       )}
-      <div className="max-w-[82%] rounded-[14px] bg-bubble px-4 py-2.5 text-[14px] leading-[22px] text-fg">
+      <div className="max-w-[82%] rounded-[var(--w-radius-lg)] bg-bubble px-4 py-2.5 text-[14px] leading-[22px] text-fg">
         {content}
       </div>
       {timestamp && <span className="w-num pr-1 text-[11.5px] text-fg-muted">{timestamp}</span>}

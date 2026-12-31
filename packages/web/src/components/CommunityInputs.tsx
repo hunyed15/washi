@@ -144,7 +144,7 @@ export function MultiSelect({
           }
         }}
         className={cn(
-          "w-field-surface flex min-h-[var(--w-h-md)] w-full flex-wrap items-center gap-1.5 rounded-[8px] px-2 py-1 transition-shadow",
+          "w-field-surface flex min-h-[var(--w-h-md)] w-full flex-wrap items-center gap-1.5 rounded-[var(--w-radius-md)] px-2 py-1 transition-shadow",
           open && "w-active-ring",
           error && "shadow-[0_0_0_1.5px_var(--w-danger)]",
           disabled && "pointer-events-none opacity-50"
@@ -155,7 +155,7 @@ export function MultiSelect({
           return (
             <span
               key={val}
-              className="inline-flex h-6 items-center gap-1 rounded-[6px] bg-fill px-2 text-[12px] font-medium text-fg"
+              className="inline-flex h-6 items-center gap-1 rounded-[var(--w-radius-md)] bg-fill px-2 text-[12px] font-medium text-fg"
             >
               <span>{item?.label ?? val}</span>
               <button
@@ -165,7 +165,7 @@ export function MultiSelect({
                   e.stopPropagation();
                   toggle(val);
                 }}
-                className="cursor-pointer rounded-[4px] p-0.5 text-fg-muted hover:bg-surface hover:text-fg"
+                className="cursor-pointer rounded-[var(--w-radius-sm)] p-0.5 text-fg-muted hover:bg-surface hover:text-fg"
               >
                 <Xmark className="size-3" />
               </button>
@@ -224,7 +224,7 @@ export function MultiSelect({
                 e.stopPropagation();
                 update([]);
               }}
-              className="cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+              className="cursor-pointer rounded-[var(--w-radius-sm)] p-1 text-fg-muted hover:bg-fill hover:text-fg"
             >
               <Xmark className="size-3.5" />
             </button>
@@ -236,7 +236,7 @@ export function MultiSelect({
               e.stopPropagation();
               setOpen((o) => !o);
             }}
-            className="cursor-pointer rounded-[5px] p-1 text-fg-muted hover:bg-fill hover:text-fg"
+            className="cursor-pointer rounded-[var(--w-radius-sm)] p-1 text-fg-muted hover:bg-fill hover:text-fg"
           >
             <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
           </button>
@@ -261,7 +261,7 @@ export function MultiSelect({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="cursor-pointer rounded-[4px] px-1.5 py-0.5 text-fg-secondary hover:bg-fill hover:text-fg"
+            className="cursor-pointer rounded-[var(--w-radius-sm)] px-1.5 py-0.5 text-fg-secondary hover:bg-fill hover:text-fg"
           >
             {messages.done}
           </button>
@@ -286,7 +286,7 @@ export function MultiSelect({
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => toggle(opt.value)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors",
+                    "flex w-full cursor-pointer items-center justify-between rounded-[var(--w-radius-md)] px-2.5 py-1.5 text-left text-[13px] transition-colors",
                     isSelected
                       ? "bg-accent-soft text-accent-soft-fg"
                       : isHighlighted
@@ -302,7 +302,7 @@ export function MultiSelect({
                   </div>
                   <span
                     className={cn(
-                      "flex size-4 shrink-0 items-center justify-center rounded-[5px] border",
+                      "flex size-4 shrink-0 items-center justify-center rounded-[var(--w-radius-sm)] border",
                       isSelected
                         ? "border-accent bg-accent text-accent-fg"
                         : "border-separator bg-surface"
@@ -429,7 +429,7 @@ export function PasswordInput({
 
       <div
         className={cn(
-          "w-field-surface flex h-[var(--w-h-md)] items-center gap-2 rounded-[8px] px-3 transition-shadow focus-within:shadow-[0_0_0_2px_var(--w-focus)]",
+          "w-field-surface flex h-[var(--w-h-md)] items-center gap-2 rounded-[var(--w-radius-md)] px-3 transition-shadow focus-within:shadow-[0_0_0_2px_var(--w-focus)]",
           error && "shadow-[0_0_0_1.5px_var(--w-danger)]",
           disabled && "opacity-50"
         )}
@@ -457,7 +457,7 @@ export function PasswordInput({
           type="button"
           aria-label={visible ? messages.hidePassword : messages.showPassword}
           onClick={() => setVisible((v) => !v)}
-          className="cursor-pointer rounded-[6px] p-1 text-fg-muted transition-colors hover:bg-fill hover:text-fg"
+          className="cursor-pointer rounded-[var(--w-radius-md)] p-1 text-fg-muted transition-colors hover:bg-fill hover:text-fg"
         >
           {visible ? <EyeSlash className="size-4" /> : <Eye className="size-4" />}
         </button>
@@ -581,7 +581,7 @@ export function PresetDateRangePicker({
               type="button"
               onClick={() => applyPreset(p.key)}
               className={cn(
-                "cursor-pointer rounded-[6px] px-2 py-0.5 text-[11.5px] font-medium transition-colors",
+                "cursor-pointer rounded-[var(--w-radius-md)] px-2 py-0.5 text-[11.5px] font-medium transition-colors",
                 active ? "bg-accent text-accent-fg" : "bg-fill text-fg-secondary hover:text-fg"
               )}
             >

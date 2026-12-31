@@ -37,7 +37,7 @@ export function Accordion({
       variant={variant}
       hideSeparator={hideSeparator}
       className={cn(
-        variant === "surface" && "w-paper overflow-hidden rounded-[10px]",
+        variant === "surface" && "w-paper overflow-hidden rounded-[var(--w-radius-lg)]",
         className
       )}
     >

@@ -25,7 +25,7 @@ export function ActivityRings({ title, score, subtitle, rings, className }: Acti
   const gap = 3;
 
   return (
-    <div className={cn("w-studio flex items-center gap-4 rounded-[18px] p-4 text-left", className)}>
+    <div className={cn("w-studio flex items-center gap-4 rounded-[var(--w-radius-2xl)] p-4 text-left", className)}>
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
           {rings.slice(0, 3).map((ring, idx) => {

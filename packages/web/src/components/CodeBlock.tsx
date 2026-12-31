@@ -248,12 +248,12 @@ export function CodeBlock({
   };
 
   return (
-    <div ref={rootRef} className={cn("w-paper overflow-hidden rounded-[12px]", className)}>
+    <div ref={rootRef} className={cn("w-paper overflow-hidden rounded-[var(--w-radius-lg)]", className)}>
       <div className="flex items-center justify-between border-b border-separator bg-surface-muted/50 px-3.5 py-2">
         <div className="flex items-center gap-2 text-[12px]">
           <Code className="size-3.5 text-fg-muted" />
           {filename && <span className="font-mono font-medium text-fg">{filename}</span>}
-          <span className="rounded-[5px] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
+          <span className="rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
             {language}
           </span>
         </div>
@@ -262,7 +262,7 @@ export function CodeBlock({
           type="button"
           onClick={handleCopy}
           aria-label={messages.copy}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 text-[11.5px] font-medium text-fg-secondary transition-colors hover:bg-fill hover:text-fg"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--w-radius-md)] px-2 py-1 text-[11.5px] font-medium text-fg-secondary transition-colors hover:bg-fill hover:text-fg"
         >
           {copied ? <Check className="size-3.5 text-success-fg" /> : <Copy className="size-3.5" />}
           <span>{copied ? messages.copied : messages.copy}</span>
@@ -342,7 +342,7 @@ export function DiffViewer({
   const delCount = deletions ?? lines.filter((l) => l.type === "removed").length;
 
   return (
-    <div className={cn("w-paper overflow-hidden rounded-[12px]", className)}>
+    <div className={cn("w-paper overflow-hidden rounded-[var(--w-radius-lg)]", className)}>
       <div className="flex items-center justify-between border-b border-separator bg-surface-muted/50 px-3.5 py-2">
         <span className="font-mono text-[12.5px] font-medium text-fg">{filename}</span>
         <div className="w-num flex items-center gap-2 font-mono text-[11.5px] font-medium">
