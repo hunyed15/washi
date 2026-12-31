@@ -153,24 +153,34 @@ def run_check() -> int:
             focused_tag = page.evaluate("document.activeElement?.tagName ?? ''")
             print(f"[PASS] keyboard Tab focused: <{focused_tag.lower()}>")
 
-            # Verify ALL 16 Flagship Templates render cleanly with 0 errors and 0px overflow
+            # Verify ALL 26 Commercial Templates render cleanly with 0 errors and 0px overflow
             FLAGSHIP_IDS = [
+                "auth-enterprise-sso",
+                "workspace-onboarding",
+                "executive-overview",
+                "personal-workspace",
                 "dataops-studio",
                 "cloud-ops-hub",
                 "rbac-iam-console",
                 "gov-affairs-workbench",
+                "enterprise-form-wizard",
+                "erp-order-fulfillment",
+                "commerce-sku-manager",
                 "saas-issue-tracker",
                 "saas-billing-settings",
                 "crm-revenue-pipeline",
                 "crm-support-desk",
                 "product-landing",
                 "dev-docs-playground",
+                "ai-knowledge-studio",
                 "agent-desktop-studio",
                 "desktop-db-studio",
                 "app-mobile-office",
                 "app-fintech-assistant",
+                "app-team-messenger",
                 "mini-retail-order",
                 "mini-service-booking",
+                "mini-commerce-shop",
             ]
             shot_dir = os.environ.get("WASHI_SHOT_DIR")
             if shot_dir:
@@ -179,7 +189,7 @@ def run_check() -> int:
             page.wait_for_timeout(350)
             assert_no_overflow(page, "templates-gallery-light")
 
-            # Verify Templates gallery is genuinely mouse-wheel scrollable down to all 16 cards
+            # Verify Templates gallery is genuinely mouse-wheel scrollable down to all 26 cards
             page.mouse.move(720, 480)
             page.mouse.wheel(0, 900)
             page.wait_for_timeout(200)
@@ -199,25 +209,21 @@ def run_check() -> int:
 
             for tid in FLAGSHIP_IDS:
                 page.goto(f"{url}#templates/{tid}", wait_until="networkidle")
-                page.wait_for_timeout(280)
+                page.wait_for_timeout(260)
                 assert_no_overflow(page, f"tpl-{tid}")
                 if shot_dir and tid in (
-                    "dataops-studio",
+                    "auth-enterprise-sso",
+                    "workspace-onboarding",
+                    "executive-overview",
+                    "personal-workspace",
                     "dataops-studio",
                     "cloud-ops-hub",
-                    "rbac-iam-console",
-                    "gov-affairs-workbench",
-                    "saas-issue-tracker",
-                    "saas-billing-settings",
-                    "crm-revenue-pipeline",
-                    "product-landing",
-                    "dev-docs-playground",
-                    "agent-desktop-studio",
-                    "desktop-db-studio",
-                    "app-mobile-office",
-                    "app-fintech-assistant",
-                    "mini-retail-order",
-                    "mini-service-booking",
+                    "erp-order-fulfillment",
+                    "commerce-sku-manager",
+                    "enterprise-form-wizard",
+                    "ai-knowledge-studio",
+                    "app-team-messenger",
+                    "mini-commerce-shop",
                 ):
                     page.screenshot(path=str(Path(shot_dir) / f"tpl-{tid}.png"), full_page=False)
 

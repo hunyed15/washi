@@ -32,6 +32,7 @@ import {
   SearchField,
   Segment,
   Select,
+  StatusDot,
   Switch,
   Textarea,
   Timeline,
@@ -319,18 +320,14 @@ export function SaasIssueTrackerView({ isThumb = false }: { isThumb?: boolean })
       key: "status",
       header: "状态",
       render: (r) => (
-        <Chip tone={STATUS_META[r.status].tone} size="xs">
-          {STATUS_META[r.status].label}
-        </Chip>
+        <StatusDot tone={STATUS_META[r.status].tone} label={STATUS_META[r.status].label} />
       ),
     },
     {
       key: "priority",
       header: "优先级",
       render: (r) => (
-        <Chip tone={PRIORITY_META[r.priority].tone} size="xs">
-          {PRIORITY_META[r.priority].label}
-        </Chip>
+        <StatusDot tone={PRIORITY_META[r.priority].tone} label={PRIORITY_META[r.priority].label} />
       ),
     },
     { key: "label", header: "模块", render: (r) => <Chip tone="neutral" size="xs">{r.label}</Chip> },
@@ -754,7 +751,7 @@ export function SaasBillingSettingsView({ isThumb = false }: { isThumb?: boolean
       variant="hero"
       brand={
         <span className="flex items-center gap-2">
-          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
+          <span className="inline-flex size-6 items-center justify-center rounded-[var(--w-radius-sm)] bg-accent text-accent-fg">
             <CreditCard className="size-3.5" />
           </span>
           <span className="text-[14px]">PulseCloud</span>

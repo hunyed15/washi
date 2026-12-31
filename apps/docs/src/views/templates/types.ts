@@ -1,6 +1,9 @@
 export type TemplateGroup =
+  | "auth"
+  | "portal"
   | "middle"
   | "admin"
+  | "commerce"
   | "saas"
   | "crm"
   | "marketing"
@@ -27,8 +30,11 @@ export interface TemplateMeta {
 }
 
 export const TEMPLATE_GROUP_ORDER: TemplateGroup[] = [
+  "auth",
+  "portal",
   "middle",
   "admin",
+  "commerce",
   "saas",
   "crm",
   "marketing",
@@ -38,12 +44,15 @@ export const TEMPLATE_GROUP_ORDER: TemplateGroup[] = [
 ];
 
 export const TEMPLATE_GROUP_LABELS: Record<TemplateGroup, string> = {
-  middle: "中台",
+  auth: "认证与引导",
+  portal: "总览与工作台",
+  middle: "数据与云中台",
   admin: "后台与政务",
-  saas: "SaaS",
-  crm: "CRM",
+  commerce: "电商与 ERP",
+  saas: "SaaS 协作",
+  crm: "CRM 与客服",
   marketing: "官网与文档",
-  "agent-pc": "Agent 桌面端",
+  "agent-pc": "AI 与桌面端",
   app: "移动 App",
   mini: "小程序",
 };

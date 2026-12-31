@@ -213,7 +213,11 @@ export function AgentDesktopStudioView({ isThumb = false }: { isThumb?: boolean 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <ActivityRail
           activeId={rail}
-          onChange={setRail}
+          onChange={(next) => {
+            setRail(next);
+            if (next === "diff") setInspectorTab("diff");
+            if (next === "guard") setInspectorTab("quota");
+          }}
           items={[
             { id: "chat", label: "Agent 对话", icon: <Sparkles />, badge: chat.messages.length },
             { id: "diff", label: "产物审查", icon: <FileCode /> },
@@ -597,7 +601,12 @@ export function DesktopDbStudioView({ isThumb = false }: { isThumb?: boolean }) 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <ActivityRail
           activeId={rail}
-          onChange={setRail}
+          onChange={(next) => {
+            setRail(next);
+            if (next === "console") setBottomTab("logs");
+            if (next === "schema") setBottomTab("grid");
+            if (next === "scripts") openTableTab("tbl-audit");
+          }}
           items={[
             { id: "schema", label: "数据库连接", icon: <Database /> },
             { id: "scripts", label: "脚本仓库", icon: <Folder /> },

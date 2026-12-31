@@ -30,15 +30,28 @@ import { Pagination } from "./Navigation";
 import { Checkbox } from "./SelectionControls";
 import { useWashi } from "./WashiProvider";
 
+export interface DataTableEditableSpec<T> {
+  type?: "text" | "number" | "select";
+  options?: Array<{ value: string; label: string }>;
+  getValue: (row: T) => string | number;
+  onCommit: (row: T, nextValue: string) => void;
+}
+
 export interface DataTableColumn<T> {
   key: string;
   header: string;
   align?: "left" | "right";
   widthClass?: string;
+  /** Minimum pixel width when resizable is enabled */
+  minWidth?: number;
   hideable?: boolean;
   defaultHidden?: boolean;
   sortValue?: (row: T) => string | number;
   render: (row: T) => ReactNode;
+  /** Optional inline cell editor (click cell to edit in-place, Enter/blur commits, Esc cancels) */
+  editable?: DataTableEditableSpec<T>;
+  /** Optional summary footer renderer (automatically displays a clean <tfoot> aggregation row) */
+  footer?: (rows: T[]) => ReactNode;
 }
 
 export interface DataTableProps<T> {
@@ -53,6 +66,10 @@ export interface DataTableProps<T> {
   onSelectionChange?: (ids: string[]) => void;
   bulkActions?: ReactNode;
   columnToggle?: boolean;
+  /** Enable drag-to-resize column widths on header borders */
+  resizable?: boolean;
+  /** Row vertical padding density */
+  density?: "comfortable" | "compact";
   stickyFirstColumn?: boolean;
   renderSubRow?: (row: T) => ReactNode;
   /** Enable windowed virtual scrolling for 1,000–100,000+ rows */
@@ -99,6 +116,8 @@ export function DataTable<T>({
   onSelectionChange,
   bulkActions,
   columnToggle = false,
+  resizable = false,
+  density = "comfortable",
   stickyFirstColumn = false,
   renderSubRow,
   virtualized = false,
@@ -139,7 +158,31 @@ export function DataTable<T>({
   const [colMenuOpen, setColMenuOpen] = useState(false);
   const [internalPageIndex, setInternalPageIndex] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
+  const [colWidths, setColWidths] = useState<Record<string, number>>({});
+  const [editingCell, setEditingCell] = useState<{ rowId: string; colKey: string; draft: string } | null>(null);
   const colBtnRef = useRef<HTMLButtonElement>(null);
+
+  const cellPadY = density === "compact" ? "py-1.5" : "py-2.5";
+  const hasFooter = useMemo(() => columns.some((c) => Boolean(c.footer)), [columns]);
+
+  const startResize = (colKey: string, minWidth: number, e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const th = e.currentTarget.parentElement;
+    const startX = e.clientX;
+    const startW = colWidths[colKey] ?? th?.getBoundingClientRect().width ?? 140;
+
+    const onMove = (ev: MouseEvent) => {
+      const next = Math.max(minWidth, Math.round(startW + (ev.clientX - startX)));
+      setColWidths((prev) => ({ ...prev, [colKey]: next }));
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
 
   const sorting = controlledSorting ?? internalSorting;
   const pageIndex = controlledPage !== undefined ? Math.max(0, controlledPage - 1) : internalPageIndex;
@@ -393,9 +436,13 @@ export function DataTable<T>({
                               ? "descending"
                               : undefined
                         }
-                        style={sticky ? { left: stickyOffsetPx } : undefined}
+                        style={{
+                          ...(sticky ? { left: stickyOffsetPx } : undefined),
+                          ...(colWidths[header.column.id] ? { width: colWidths[header.column.id], minWidth: colWidths[header.column.id] } : undefined),
+                        }}
                         className={cn(
-                          "px-3.5 py-2.5 text-[12.5px] font-semibold text-fg-secondary",
+                          "relative px-3.5 text-[12.5px] font-semibold text-fg-secondary",
+                          cellPadY,
                           meta?.align === "right" && "text-right",
                           meta?.widthClass,
                           sticky && "sticky z-10 bg-surface-muted"
@@ -418,6 +465,15 @@ export function DataTable<T>({
                           </button>
                         ) : (
                           flexRender(header.column.columnDef.header, header.getContext())
+                        )}
+                        {resizable && (
+                          <div
+                            role="separator"
+                            aria-orientation="vertical"
+                            aria-label={`调整${meta?.header ?? ""}列宽`}
+                            onMouseDown={(e) => startResize(header.column.id, meta?.minWidth ?? 72, e)}
+                            className="absolute top-1.5 right-0 bottom-1.5 w-1.5 cursor-col-resize rounded-full opacity-0 transition-opacity hover:bg-accent/50 hover:opacity-100"
+                          />
                         )}
                       </th>
                     );
@@ -549,12 +605,26 @@ export function DataTable<T>({
                           {row.getVisibleCells().map((cell, cIdx) => {
                             const meta = cell.column.columnDef.meta as DataTableColumn<T> | undefined;
                             const sticky = stickyFirstColumn && cIdx === 0;
+                            const isEditing =
+                              Boolean(meta?.editable) &&
+                              editingCell?.rowId === rowId &&
+                              editingCell?.colKey === cell.column.id;
+
+                            const commitEdit = (nextVal: string) => {
+                              meta?.editable?.onCommit(row.original, nextVal);
+                              setEditingCell(null);
+                            };
+
                             return (
                               <td
                                 key={cell.id}
-                                style={sticky ? { left: stickyOffsetPx } : undefined}
+                                style={{
+                                  ...(sticky ? { left: stickyOffsetPx } : undefined),
+                                  ...(colWidths[cell.column.id] ? { width: colWidths[cell.column.id], minWidth: colWidths[cell.column.id] } : undefined),
+                                }}
                                 className={cn(
-                                  "px-3.5 py-2.5 text-[13px] text-fg",
+                                  "px-3.5 text-[13px] text-fg",
+                                  cellPadY,
                                   !isFirst && "border-t border-separator",
                                   meta?.align === "right" && "text-right",
                                   meta?.widthClass,
@@ -567,7 +637,74 @@ export function DataTable<T>({
                                     )
                                 )}
                               >
-                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                {isEditing && meta?.editable ? (
+                                  meta.editable.type === "select" && meta.editable.options ? (
+                                    <select
+                                      autoFocus
+                                      aria-label={`编辑${meta.header}`}
+                                      value={editingCell.draft}
+                                      onChange={(e) => commitEdit(e.target.value)}
+                                      onBlur={() => setEditingCell(null)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Escape") setEditingCell(null);
+                                      }}
+                                      className="h-7 w-full rounded-[var(--w-radius-sm)] border border-accent bg-surface px-2 text-[12.5px] text-fg focus:outline-none"
+                                    >
+                                      {meta.editable.options.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                          {opt.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    <input
+                                      autoFocus
+                                      type={meta.editable.type === "number" ? "number" : "text"}
+                                      aria-label={`编辑${meta.header}`}
+                                      value={editingCell.draft}
+                                      onChange={(e) =>
+                                        setEditingCell((prev) =>
+                                          prev ? { ...prev, draft: e.target.value } : null
+                                        )
+                                      }
+                                      onBlur={() => commitEdit(editingCell.draft)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                          e.preventDefault();
+                                          commitEdit(editingCell.draft);
+                                        } else if (e.key === "Escape") {
+                                          e.preventDefault();
+                                          setEditingCell(null);
+                                        }
+                                      }}
+                                      className={cn(
+                                        "w-num h-7 w-full min-w-[72px] rounded-[var(--w-radius-sm)] border border-accent bg-surface px-2 text-[12.5px] text-fg focus:outline-none",
+                                        meta.align === "right" && "text-right"
+                                      )}
+                                    />
+                                  )
+                                ) : meta?.editable ? (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setEditingCell({
+                                        rowId,
+                                        colKey: cell.column.id,
+                                        draft: String(meta.editable!.getValue(row.original) ?? ""),
+                                      });
+                                    }}
+                                    className={cn(
+                                      "w-focus-ring inline-flex max-w-full cursor-text items-center rounded-[var(--w-radius-sm)] border border-transparent px-1.5 py-0.5 transition-colors hover:border-border-strong hover:bg-surface-muted/70",
+                                      meta.align === "right" && "ml-auto justify-end"
+                                    )}
+                                    title="点击行内编辑"
+                                  >
+                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                  </button>
+                                ) : (
+                                  flexRender(cell.column.columnDef.cell, cell.getContext())
+                                )}
                               </td>
                             );
                           })}
@@ -624,6 +761,29 @@ export function DataTable<T>({
                 </>
               )}
             </tbody>
+            {hasFooter && !loading && !error && filteredData.length > 0 && (
+              <tfoot>
+                <tr className="border-t border-border bg-surface-muted/70 font-medium text-fg">
+                  {renderSubRow && <td className="w-9 px-2 py-2" />}
+                  {selectable && <td className="w-10 px-3.5 py-2" />}
+                  {visibleLeafCols.map((col, idx) => {
+                    const meta = col.columnDef.meta as DataTableColumn<T> | undefined;
+                    return (
+                      <td
+                        key={col.id}
+                        className={cn(
+                          "w-num px-3.5 py-2 text-[12.5px]",
+                          meta?.align === "right" && "text-right",
+                          idx === 0 && !meta?.footer && "text-fg-secondary"
+                        )}
+                      >
+                        {meta?.footer ? meta.footer(filteredData) : idx === 0 ? "合计" : null}
+                      </td>
+                    );
+                  })}
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       </div>

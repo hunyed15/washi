@@ -18,9 +18,11 @@ import {
   InlineEdit,
   Input,
   KanbanBoard,
+  MetricStrip,
   SearchField,
   Segment,
   Select,
+  StatusDot,
   Textarea,
   Timeline,
   cn,
@@ -277,9 +279,7 @@ export function CrmRevenuePipelineView({ isThumb = false }: { isThumb?: boolean 
       key: "stage",
       header: "当前阶段",
       render: (r) => (
-        <Chip tone={STAGE_META[r.stage].tone} size="xs">
-          {STAGE_META[r.stage].label}
-        </Chip>
+        <StatusDot tone={STAGE_META[r.stage].tone} label={STAGE_META[r.stage].label} />
       ),
     },
     { key: "amount", header: "预估金额", align: "right", sortValue: (r) => r.amountWan, render: (r) => <span className="w-num font-medium text-fg">¥{r.amountWan} 万</span> },
@@ -300,7 +300,7 @@ export function CrmRevenuePipelineView({ isThumb = false }: { isThumb?: boolean 
       variant="board"
       brand={
         <span className="flex items-center gap-2">
-          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
+          <span className="inline-flex size-6 items-center justify-center rounded-[var(--w-radius-sm)] bg-accent text-accent-fg">
             <Briefcase className="size-3.5" />
           </span>
           <span className="text-[14px]">Meridian CRM</span>
@@ -356,28 +356,17 @@ export function CrmRevenuePipelineView({ isThumb = false }: { isThumb?: boolean 
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         {/* Live Weighted Forecast Strip */}
-        <div className="w-paper flex flex-col gap-3 rounded-[12px] p-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <div className="text-[11.5px] text-fg-muted">管道商机总金额</div>
-              <div className="w-num mt-0.5 text-[22px] font-semibold tracking-[-0.02em] text-fg">
-                ¥{totals.pipeline.toLocaleString()} 万
-              </div>
-            </div>
-            <div>
-              <div className="text-[11.5px] text-fg-muted">阶段加权预测金额</div>
-              <div className="w-num mt-0.5 text-[22px] font-semibold tracking-[-0.02em] text-accent">
-                ¥{totals.weighted.toFixed(1)} 万
-              </div>
-            </div>
-            <div>
-              <div className="text-[11.5px] text-fg-muted">已签约落袋金额</div>
-              <div className="w-num mt-0.5 text-[22px] font-semibold tracking-[-0.02em] text-success-fg">
-                ¥{totals.closed.toLocaleString()} 万
-              </div>
-            </div>
+        <div className="flex flex-col gap-3">
+          <MetricStrip
+            items={[
+              { label: "管道商机总金额", value: `¥${totals.pipeline.toLocaleString()} 万` },
+              { label: "阶段加权预测", value: `¥${totals.weighted.toFixed(1)} 万`, meta: "按阶段概率加权" },
+              { label: "已签约落袋金额", value: `¥${totals.closed.toLocaleString()} 万`, delta: "Q1 达成 84%", deltaDirection: "up" },
+            ]}
+          />
+          <div className="rounded-[var(--w-radius-md)] border border-border bg-surface px-4 py-3">
+            <CategoryBar segments={stageWeights} />
           </div>
-          <CategoryBar segments={stageWeights} />
         </div>
 
         {view === "kanban" ? (

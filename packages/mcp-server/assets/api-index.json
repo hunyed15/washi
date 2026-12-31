@@ -1,14 +1,14 @@
 {
   "$schema": "https://washi.ui/schema/api-index.v1.json",
   "version": "3.0.0",
-  "totalSymbols": 199,
+  "totalSymbols": 202,
   "countsByPackage": {
     "@washi/app": 14,
     "@washi/core": 17,
     "@washi/mini-app": 13,
     "@washi/pc": 7,
     "@washi/tokens": 13,
-    "@washi/web": 135
+    "@washi/web": 138
   },
   "countsByCategory": {
     "mobile": 14,
@@ -16,14 +16,14 @@
     "mini-app": 13,
     "desktop": 7,
     "tokens": 13,
-    "primitives": 23,
+    "primitives": 25,
     "overlay": 7,
     "charts": 11,
     "ai": 22,
     "feedback": 8,
     "navigation": 5,
     "heroui-bridge": 30,
-    "forms": 18,
+    "forms": 19,
     "data": 11
   },
   "symbols": [
@@ -2910,7 +2910,7 @@
       "platform": "web",
       "category": "charts",
       "file": "packages/web/src/components/EnterpriseWidgets.tsx",
-      "line": 810,
+      "line": 872,
       "props": [
         {
           "name": "title",
@@ -3059,7 +3059,7 @@
       "platform": "web",
       "category": "primitives",
       "file": "packages/web/src/components/Chip.tsx",
-      "line": 25,
+      "line": 27,
       "props": [
         {
           "name": "ref",
@@ -3071,6 +3071,12 @@
           "type": "ChipTone",
           "required": false,
           "defaultValue": "\"neutral\""
+        },
+        {
+          "name": "appearance",
+          "type": "ChipAppearance",
+          "required": false,
+          "defaultValue": "\"soft\""
         },
         {
           "name": "size",
@@ -3723,7 +3729,7 @@
       "platform": "web",
       "category": "data",
       "file": "packages/web/src/components/DataTable.tsx",
-      "line": 90,
+      "line": 107,
       "props": [
         {
           "name": "rows",
@@ -3783,6 +3789,20 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false"
+        },
+        {
+          "name": "resizable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Enable drag-to-resize column widths on header borders"
+        },
+        {
+          "name": "density",
+          "type": "\"comfortable\" | \"compact\"",
+          "required": false,
+          "defaultValue": "\"comfortable\"",
+          "description": "Row vertical padding density"
         },
         {
           "name": "stickyFirstColumn",
@@ -4429,7 +4449,7 @@
       "platform": "web",
       "category": "data",
       "file": "packages/web/src/components/EnterpriseWidgets.tsx",
-      "line": 619,
+      "line": 681,
       "props": [
         {
           "name": "title",
@@ -5376,6 +5396,44 @@
       "props": [],
       "peerDeps": [],
       "snippet": "import { Meter } from \"@washi/web\";\n\n<Meter />"
+    },
+    {
+      "name": "MetricStrip",
+      "kind": "component",
+      "package": "@washi/web",
+      "subpath": "@washi/web/core",
+      "platform": "web",
+      "category": "primitives",
+      "file": "packages/web/src/components/MetricStrip.tsx",
+      "line": 29,
+      "description": "Big-tech restrained single-layer KPI rail. Eliminates 4-card icon-box clutter: one crisp surface, hairline dividers, bold tabular numerals, 60% less noise.",
+      "props": [
+        {
+          "name": "items",
+          "type": "MetricStripItem[]",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "\"surface\" | \"plain\"",
+          "required": false,
+          "defaultValue": "\"surface\"",
+          "description": "\"surface\" renders a single clean bordered strip (zero box-in-box); \"plain\" renders borderless hairline strip"
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "peerDeps": [],
+      "snippet": "import { MetricStrip } from \"@washi/web/core\";\n\n<MetricStrip items={[]} />"
     },
     {
       "name": "Modal",
@@ -6762,6 +6820,45 @@
       "snippet": "import { SplitButton } from \"@washi/web/core\";\n\n<SplitButton label=\"...\" onPrimaryClick={() => {}} options={[]} />"
     },
     {
+      "name": "StatusDot",
+      "kind": "component",
+      "package": "@washi/web",
+      "subpath": "@washi/web/core",
+      "platform": "web",
+      "category": "primitives",
+      "file": "packages/web/src/components/Chip.tsx",
+      "line": 76,
+      "props": [
+        {
+          "name": "tone",
+          "type": "ChipTone",
+          "required": false,
+          "defaultValue": "\"neutral\"",
+          "description": "Semantic dot tone — keeps table/list chrome 90%+ monochrome while communicating status crisply"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Subtle live indicator ONLY for actively streaming/running states"
+        },
+        {
+          "name": "muted",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        }
+      ],
+      "peerDeps": [],
+      "snippet": "import { StatusDot } from \"@washi/web/core\";\n\n<StatusDot label={...} />"
+    },
+    {
       "name": "Stepper",
       "kind": "component",
       "package": "@washi/web",
@@ -6769,7 +6866,7 @@
       "platform": "web",
       "category": "data",
       "file": "packages/web/src/components/EnterpriseWidgets.tsx",
-      "line": 735,
+      "line": 797,
       "props": [
         {
           "name": "steps",
@@ -7282,7 +7379,7 @@
       "platform": "web",
       "category": "data",
       "file": "packages/web/src/components/EnterpriseWidgets.tsx",
-      "line": 286,
+      "line": 307,
       "props": [
         {
           "name": "nodes",
@@ -7323,6 +7420,18 @@
           "type": "(checkedIds: string[], halfCheckedIds: string[]) => void",
           "required": false,
           "description": "Fired with fully checked node IDs and indeterminate ancestor IDs"
+        },
+        {
+          "name": "draggable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Enable drag-and-drop node reparenting with automatic cycle protection"
+        },
+        {
+          "name": "onDropNode",
+          "type": "(dragId: string, targetId: string) => void",
+          "required": false
         },
         {
           "name": "renderActions",
@@ -7372,7 +7481,7 @@
       "platform": "web",
       "category": "primitives",
       "file": "packages/web/src/components/Chip.tsx",
-      "line": 53,
+      "line": 118,
       "props": [
         {
           "name": "value",
@@ -7389,6 +7498,13 @@
           "name": "positive",
           "type": "boolean",
           "required": false
+        },
+        {
+          "name": "appearance",
+          "type": "\"plain\" | \"pill\"",
+          "required": false,
+          "defaultValue": "\"plain\"",
+          "description": "\"plain\" renders big-tech restrained inline text; \"pill\" renders soft pill"
         },
         {
           "name": "className",
@@ -7544,6 +7660,39 @@
       ],
       "peerDeps": [],
       "snippet": "import { useWashiChat } from \"@washi/web/ai\";\nconst state = useWashiChat();"
+    },
+    {
+      "name": "useWashiForm",
+      "kind": "hook",
+      "package": "@washi/web",
+      "subpath": "@washi/web/core",
+      "platform": "web",
+      "category": "forms",
+      "file": "packages/web/src/components/useWashiForm.ts",
+      "line": 97,
+      "description": "Lightweight zero-dependency enterprise form validation hook. Supports declarative rules, cross-field checks, dirty tracking, async submit lock, and automatic focus + scroll to first invalid field on failed submission.",
+      "props": [
+        {
+          "name": "initialValues",
+          "type": "TValues",
+          "required": true
+        },
+        {
+          "name": "rules",
+          "type": "ValidationSchema<TValues>",
+          "required": false,
+          "defaultValue": "{}"
+        },
+        {
+          "name": "focusFirstError",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Automatically scroll and focus first invalid field on failed submit"
+        }
+      ],
+      "peerDeps": [],
+      "snippet": "import { useWashiForm } from \"@washi/web/core\";\nconst state = useWashiForm();"
     },
     {
       "name": "VoiceInputBar",

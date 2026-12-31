@@ -17,6 +17,7 @@ import {
   Pagination,
   Segment,
   Select,
+  StatusDot,
   Switch,
   TreeView,
   cn,
@@ -230,22 +231,22 @@ export function ShowcaseHomeView({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-canvas">
       {/* ==================== 1. Clean Pure-White Opening Header ==================== */}
-      <div className="border-b border-separator bg-surface">
-        <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-end gap-8 px-5 py-10 md:px-8 md:py-12 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-7">
-            <h1 className="text-[32px] font-semibold leading-[1.18] tracking-[-0.025em] text-fg sm:text-[40px]">
-              跨端工程 UI 组件系统
+      <div className="border-b border-border bg-surface">
+        <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-end gap-10 px-5 py-12 md:px-8 md:py-16 lg:grid-cols-12">
+          <div className="flex flex-col gap-5 lg:col-span-7">
+            <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.028em] text-fg sm:text-[42px]">
+              跨端企业级 UI 组件系统
             </h1>
-            <p className="max-w-[56ch] text-[15px] leading-[24px] text-fg-secondary">
-              一套中立、锐利、无障碍达标的设计令牌与组件库，同时服务 React 19、Vue 3（Element Plus 桥接）、Tauri 桌面、移动 App 与小程序，配套本地 MCP 与 Skill 防止 AI 编程风格漂移。
+            <p className="max-w-[50ch] text-[15px] leading-[24px] text-fg-secondary">
+              面向 React 19、Vue 3、桌面端、移动 App 与小程序的统一令牌与组件底座，内置 AST MCP 与防漂移规范。
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Button variant="primary" size="md" onPress={() => onOpenComponents()}>
-                <span>浏览 50 组组件</span>
+                <span>浏览组件库</span>
                 <ArrowRight className="w-nudge-arrow size-4" />
               </Button>
               <Button variant="secondary" size="md" onPress={onOpenTemplates}>
-                <span>查看 16 套旗舰模板</span>
+                <span>26 套商用模板</span>
               </Button>
               {onOpenAiTooling && (
                 <Button variant="ghost" size="md" onPress={onOpenAiTooling}>
@@ -266,9 +267,9 @@ export function ShowcaseHomeView({
                     aria-selected={codeTab === k}
                     onClick={() => setCodeTab(k)}
                     className={cn(
-                      "cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] font-medium transition-colors",
+                      "cursor-pointer rounded-[var(--w-radius-sm)] px-2.5 py-1 text-[12px] font-medium transition-colors",
                       codeTab === k
-                        ? "bg-fill text-fg"
+                        ? "bg-surface-muted text-fg"
                         : "text-fg-muted hover:text-fg"
                     )}
                   >
@@ -279,13 +280,13 @@ export function ShowcaseHomeView({
               <button
                 type="button"
                 onClick={copyCode}
-                className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-[6px] px-2 text-[12px] font-medium text-fg-secondary transition-colors hover:bg-fill hover:text-fg"
+                className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-[var(--w-radius-sm)] px-2 text-[12px] font-medium text-fg-secondary transition-colors hover:bg-surface-muted hover:text-fg"
               >
                 {copiedCode ? <Check className="size-3.5 text-success-fg" /> : <Copy className="size-3.5" />}
                 <span>{copiedCode ? "已复制" : "复制"}</span>
               </button>
             </div>
-            <pre className="overflow-x-auto rounded-[10px] border border-separator bg-canvas px-3.5 py-3 font-mono text-[12px] leading-[19px] text-fg">
+            <pre className="overflow-x-auto rounded-[var(--w-radius-lg)] border border-border bg-canvas px-4 py-3.5 font-mono text-[12px] leading-[19px] text-fg">
               {CODE_TABS[codeTab].code}
             </pre>
           </div>
@@ -293,7 +294,7 @@ export function ShowcaseHomeView({
       </div>
 
       {/* ==================== 2. Live Component Craft Playground (Core Controls + Data) ==================== */}
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-12 px-5 py-10 md:px-8 md:py-12">
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-16 px-5 py-12 md:px-8 md:py-16">
         {/* Core Controls Row */}
         <section aria-label="基础交互组件实操" className="flex flex-col gap-5">
           <div className="flex items-baseline justify-between gap-4">
@@ -310,11 +311,11 @@ export function ShowcaseHomeView({
             </button>
           </div>
 
-          <div className="w-specimen-sheet grid grid-cols-1 divide-y divide-separator rounded-[14px] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-            {/* Buttons, Chips, Alerts */}
-            <div className="flex flex-col justify-between gap-5 p-5 lg:col-span-5">
-              <div className="flex flex-col gap-3">
-                <div className="text-[12.5px] font-medium text-fg-muted">按钮层级与语义标签</div>
+          <div className="w-specimen-sheet grid grid-cols-1 divide-y divide-border rounded-[var(--w-radius-lg)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            {/* Buttons, StatusDots & Neutral Chips */}
+            <div className="flex flex-col justify-between gap-6 p-6 lg:col-span-5">
+              <div className="flex flex-col gap-4">
+                <div className="text-[12.5px] font-medium text-fg-muted">按钮层级与克制状态指示</div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="primary" size="sm" onPress={() => toast.success("已触发主操作")}>
                     主要操作
@@ -333,20 +334,20 @@ export function ShowcaseHomeView({
                   </Button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <Chip tone="neutral">默认</Chip>
-                  <Chip tone="accent">处理中</Chip>
-                  <Chip tone="success">已上线</Chip>
-                  <Chip tone="warning">延迟预警</Chip>
-                  <Chip tone="danger">异常中断</Chip>
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <StatusDot tone="success" label="运行中" live />
+                  <StatusDot tone="accent" label="部署中" />
+                  <StatusDot tone="warning" label="延迟预警" />
+                  <StatusDot tone="danger" label="异常中断" />
+                  <Chip tone="neutral" size="xs">v3.1</Chip>
                 </div>
               </div>
 
               <Alert
                 tone="info"
-                className="rounded-[10px] border-0 bg-canvas shadow-none"
-                title="所有控件原生支持浅暗模式与 32px 紧凑密度"
-                description="点击右上角密度与明暗按钮，可实时观察当前页面所有控件变化。"
+                className="rounded-[var(--w-radius-md)] border border-border bg-canvas shadow-none"
+                title="明暗同步与紧凑密度"
+                description="右上角可一键切换浅/暗色与 32px 紧凑密度。"
               />
             </div>
 

@@ -246,10 +246,10 @@ export function TemplatesView({
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-separator pb-5">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-fg">
-            {FLAGSHIP_TEMPLATES.length} 套全端旗舰场景模板
+            {FLAGSHIP_TEMPLATES.length} 套全端商用场景模板
           </h1>
           <p className="max-w-[66ch] text-[13.5px] leading-[21px] text-fg-secondary">
-            围绕中台、后台与政务、SaaS、CRM、官网与文档、Agent 桌面端、移动 App 与小程序 8 大高频领域从零精雕。全部内置真实交互状态机，支持一键切换色板与通过 CLI 复制独立源码。
+            覆盖认证引导、总览工作台、数据与云中台、后台政务、电商 ERP、SaaS、CRM、官网文档、AI 桌面端、移动 App 与小程序 11 大核心领域，全部内置真实交互状态机。
           </p>
         </div>
 
@@ -283,7 +283,7 @@ export function TemplatesView({
           type="button"
           onClick={() => setGroupFilter("all")}
           className={cn(
-            "cursor-pointer rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium transition-colors",
+            "cursor-pointer rounded-[var(--w-radius-sm)] px-3 py-1.5 text-[12.5px] font-medium transition-colors",
             groupFilter === "all"
               ? "bg-accent text-accent-fg"
               : "border border-border bg-surface text-fg-secondary hover:bg-fill hover:text-fg"
@@ -300,7 +300,7 @@ export function TemplatesView({
               type="button"
               onClick={() => setGroupFilter(g)}
               className={cn(
-                "cursor-pointer rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium transition-colors",
+                "cursor-pointer rounded-[var(--w-radius-sm)] px-3 py-1.5 text-[12.5px] font-medium transition-colors",
                 selected
                   ? "bg-accent text-accent-fg"
                   : "border border-border bg-surface text-fg-secondary hover:bg-fill hover:text-fg"
@@ -337,15 +337,10 @@ export function TemplatesView({
                     {tpl.productName} · {tpl.title}
                   </span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Chip tone="accent" size="xs">
-                    {TEMPLATE_GROUP_LABELS[tpl.group]}
-                  </Chip>
-                  {tpl.platforms.map((p) => (
-                    <Chip key={p} tone="neutral" size="xs">
-                      {PLATFORM_LABELS[p]}
-                    </Chip>
-                  ))}
+                <div className="flex items-center gap-1.5 text-[11.5px] text-fg-muted">
+                  <span className="font-medium text-fg-secondary">{TEMPLATE_GROUP_LABELS[tpl.group]}</span>
+                  <span>·</span>
+                  <span>{tpl.platforms.map((p) => PLATFORM_LABELS[p]).join(" / ")}</span>
                 </div>
               </div>
 

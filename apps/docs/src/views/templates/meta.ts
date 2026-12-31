@@ -1,7 +1,103 @@
 import type { TemplateMeta } from "./types";
 
 export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
-  // ==================== 1. 中台 (2) ====================
+  // ==================== 1. 认证与引导 (2) ====================
+  {
+    id: "auth-enterprise-sso",
+    group: "auth",
+    platforms: ["web", "pc"],
+    title: "企业级统一身份认证与 SSO 登录",
+    productName: "Washi Identity",
+    scenario: "企业门户登录 · 密码/短信/企业 SSO · 2FA 动态口令",
+    description:
+      "克制明亮的左右双栏企业级认证入口，集成账号密码、短信验证码与企业 SAML/OIDC SSO 登录模式，内置 `useWashiForm` 强校验、6 位 2FA 安全验证与找回密码闭环。",
+    defaultPalette: "default",
+    components: [
+      "useWashiForm",
+      "FormField",
+      "Input",
+      "PasswordInput",
+      "PinInput",
+      "Segment",
+      "Button",
+      "Alert",
+    ],
+    highlights: ["密码 / 短信 / SSO 三模", "6 位 2FA 动态验证", "useWashiForm 自动聚焦", "零暗黑遮罩明亮质感"],
+    sourceFile: "apps/docs/src/views/templates/AuthPortalTemplates.tsx",
+  },
+  {
+    id: "workspace-onboarding",
+    group: "auth",
+    platforms: ["web"],
+    title: "多步骤组织创建与初始化向导",
+    productName: "Washi Onboarding",
+    scenario: "SaaS 租户开通 · 团队邀请 · 合规区域与安全基线",
+    description:
+      "高转化的三步组织开通流程：组织信息与主域名自动校验、团队成员批量邀请、合规数据驻留区域与安全策略配置，完成后呈现可一键复制邀请链接的结果视图。",
+    defaultPalette: "default",
+    components: [
+      "Stepper",
+      "useWashiForm",
+      "FormField",
+      "Input",
+      "Select",
+      "Switch",
+      "CopyButton",
+      "Button",
+    ],
+    highlights: ["3 步强校验向导", "自动错误滚动聚焦", "成员列表动态增删", "完成态直达控制台"],
+    sourceFile: "apps/docs/src/views/templates/AuthPortalTemplates.tsx",
+  },
+
+  // ==================== 2. 总览与工作台 (2) ====================
+  {
+    id: "executive-overview",
+    group: "portal",
+    platforms: ["web", "pc"],
+    title: "经营总览与多维分析首页",
+    productName: "Arco BI Overview",
+    scenario: "企业经营大盘 · 营收/留存监控 · 周期对比分析",
+    description:
+      "贯彻大厂留白减法的经营分析总览页：顶部单层 `MetricStrip` 替代框套框卡片，搭配周期联动面积/柱状趋势图、渠道转化占比环形图与重点客户健康度明细表。",
+    defaultPalette: "default",
+    components: [
+      "MetricStrip",
+      "AreaChartCard",
+      "DonutChartCard",
+      "BarList",
+      "DataTable",
+      "StatusDot",
+      "Segment",
+      "Button",
+    ],
+    highlights: ["MetricStrip 零框套框", "7/30/90 天数据联动", "90% 冷静中性色调", "StatusDot 极简状态"],
+    sourceFile: "apps/docs/src/views/templates/AuthPortalTemplates.tsx",
+  },
+  {
+    id: "personal-workspace",
+    group: "portal",
+    platforms: ["web", "pc"],
+    title: "个人工作台与协同待办中心",
+    productName: "Washi Desk",
+    scenario: "员工日常首页 · 审批待办 · 项目进度与动态留痕",
+    description:
+      "以任务推进为核心的高效率个人首页：顶部紧凑指标栏、可实时勾选闭环的我的待办清单、负责项目里程碑进度以及右侧高频应用快捷入口与最新协作动态。",
+    defaultPalette: "default",
+    components: [
+      "MetricStrip",
+      "StatusDot",
+      "ProgressBar",
+      "Timeline",
+      "Segment",
+      "SearchField",
+      "Checkbox",
+      "Button",
+    ],
+    highlights: ["待办勾选实时归档", "项目里程碑追踪", "高频入口直达", "时间线动态留痕"],
+    sourceFile: "apps/docs/src/views/templates/AuthPortalTemplates.tsx",
+  },
+
+  // ==================== 3. 数据与云中台 (2) ====================
   {
     id: "dataops-studio",
     group: "middle",
@@ -10,9 +106,11 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     productName: "数枢 DataOps",
     scenario: "数据集成 · 调度编排 · 元数据版本治理",
     description:
-      "业务目录树联动高密任务台账、行内启停开关、多维折叠筛选，以及集配置/DDL 只读预览/字段快照 Diff/调度日志于一体的四标签检查抽屉。",
+      "业务目录树联动高密任务台账、行内启停与批量控制、多维折叠筛选，以及集配置/DDL 只读预览/字段快照 Diff/调度日志于一体的四标签检查抽屉。",
     defaultPalette: "default",
     components: [
+      "MetricStrip",
+      "StatusDot",
       "TreeView",
       "ListFilterBar",
       "DataTable",
@@ -22,7 +120,7 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
       "Timeline",
       "CommandDialog",
     ],
-    highlights: ["类目树实时过滤", "4 标签检查抽屉", "新建同步任务", "⌘K 速搜作业"],
+    highlights: ["类目树与侧栏联动", "批量启停 + 4 标签抽屉", "MetricStrip 极简指标", "⌘K 速搜作业"],
     sourceFile: "apps/docs/src/views/templates/MiddlePlatformTemplates.tsx",
   },
   {
@@ -31,11 +129,13 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     platforms: ["web", "pc"],
     title: "云资源与算力调度中台",
     productName: "星云算力 Hub",
-    scenario: "多集群云管 · GPU 算力池 · 配额与 SLA 监控",
+    scenario: "多集群云管 · GPU 算力池 · 配额治理 · 安全组策略",
     description:
-      "集群与周期联动的柱折趋势图、部门算力排行、30 天 SLA 可用性轨，配合多面筛选、批量实例启停与异步危险确认。",
+      "多视图云管工作台：涵盖集群与周期联动的柱折趋势图、30 天 SLA 可用性轨、多面筛选与批量主机启停，以及可交互扩容的部门配额治理与安全组策略视图。",
     defaultPalette: "default",
     components: [
+      "MetricStrip",
+      "StatusDot",
       "ComboChartCard",
       "BarList",
       "Tracker",
@@ -45,11 +145,11 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
       "Pagination",
       "AlertDialog",
     ],
-    highlights: ["集群与周期联动", "多面筛选 + 批量操作", "30 天 SLA 轨", "主机详情抽屉"],
+    highlights: ["4 侧栏视图全可交互", "配额一键扩容 + 安全组", "30 天 SLA 轨", "批量重启与异步释放"],
     sourceFile: "apps/docs/src/views/templates/MiddlePlatformTemplates.tsx",
   },
 
-  // ==================== 2. 后台与政务 (2) ====================
+  // ==================== 4. 后台与政务 (3) ====================
   {
     id: "rbac-iam-console",
     group: "admin",
@@ -61,6 +161,8 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
       "左侧组织树联动成员台账、内置三态勾选树的 RBAC 角色权限矩阵（未保存提醒与保存提交），以及含实时密码强度校验的新建成员表单。",
     defaultPalette: "default",
     components: [
+      "MetricStrip",
+      "StatusDot",
       "TreeView",
       "FormField",
       "PasswordInput",
@@ -85,6 +187,7 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     defaultPalette: "gov-blue",
     components: [
       "Stepper",
+      "StatusDot",
       "Descriptions",
       "Timeline",
       "ListFilterBar",
@@ -96,8 +199,81 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     highlights: ["真实签批推进节点", "退回补正二次确认", "政务蓝 AA 主题", "办件全量跳页台账"],
     sourceFile: "apps/docs/src/views/templates/AdminGovTemplates.tsx",
   },
+  {
+    id: "enterprise-form-wizard",
+    group: "admin",
+    platforms: ["web", "pc"],
+    title: "企业级长表单与多步审核提单",
+    productName: "Washi Procurement",
+    scenario: "采购立项 · 合同审批 · 动态明细表与表单强校验",
+    description:
+      "B 端最核心的复杂提单范式：整合 `useWashiForm` 声明式跨字段校验、自动滚动聚焦首个错误项、行内可编辑预算明细表（带底部合计行）与附件拖拽上传。",
+    defaultPalette: "default",
+    components: [
+      "useWashiForm",
+      "Stepper",
+      "FormField",
+      "Input",
+      "Select",
+      "DataTable",
+      "FileDropzone",
+      "Descriptions",
+      "Alert",
+    ],
+    highlights: ["useWashiForm 强校验", "行内编辑 + 底部合计行", "3 步立项核对闭环", "附件拖拽上传"],
+    sourceFile: "apps/docs/src/views/templates/EnterpriseFormAiTemplates.tsx",
+  },
 
-  // ==================== 3. SaaS (2) ====================
+  // ==================== 5. 电商与 ERP (2) ====================
+  {
+    id: "erp-order-fulfillment",
+    group: "commerce",
+    platforms: ["web", "pc"],
+    title: "全渠道订单履约与供应链 ERP",
+    productName: "Meridian ERP",
+    scenario: "订单中心 · 批量发货 · 退款审核 · 财务合计对账",
+    description:
+      "高频商业履约工作台：支持按订单状态分段筛选、列宽拖拽调节、底部金额与件数实时合计行、批量打单发货，以及滑出订单履约详情与物流轨迹抽屉。",
+    defaultPalette: "default",
+    components: [
+      "MetricStrip",
+      "StatusDot",
+      "DataTable",
+      "ListFilterBar",
+      "Drawer",
+      "Timeline",
+      "Descriptions",
+      "Segment",
+      "AlertDialog",
+    ],
+    highlights: ["列宽拖拽 + 底部合计行", "批量发货与退款拦截", "全链路物流轨迹抽屉", "高密表格紧凑模式"],
+    sourceFile: "apps/docs/src/views/templates/CommerceErpTemplates.tsx",
+  },
+  {
+    id: "commerce-sku-manager",
+    group: "commerce",
+    platforms: ["web", "pc"],
+    title: "商品 SKU 与多仓实时库存管理",
+    productName: "Meridian Catalog",
+    scenario: "商品中台 · 类目树 · 行内改价改库存 · 上下架管控",
+    description:
+      "展示 Washi `DataTable` 原生行内编辑能力：左侧类目树联动右侧商品 SKU 台账，支持单元格双击/点击原地修改售价与安全库存、实时重算货值汇总与批量上架。",
+    defaultPalette: "default",
+    components: [
+      "MetricStrip",
+      "StatusDot",
+      "TreeView",
+      "DataTable",
+      "SearchField",
+      "Switch",
+      "Drawer",
+      "FormField",
+    ],
+    highlights: ["单元格行内改价改库存", "类目树拖拽与筛选", "库存预警自动标红", "新建 SKU 抽屉"],
+    sourceFile: "apps/docs/src/views/templates/CommerceErpTemplates.tsx",
+  },
+
+  // ==================== 6. SaaS 协作 (2) ====================
   {
     id: "saas-issue-tracker",
     group: "saas",
@@ -111,6 +287,7 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     components: [
       "KanbanBoard",
       "DataTable",
+      "StatusDot",
       "FacetedFilter",
       "InlineEdit",
       "CopyButton",
@@ -145,7 +322,7 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     sourceFile: "apps/docs/src/views/templates/SaasTemplates.tsx",
   },
 
-  // ==================== 4. CRM (2) ====================
+  // ==================== 7. CRM 与客服 (2) ====================
   {
     id: "crm-revenue-pipeline",
     group: "crm",
@@ -157,13 +334,14 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
       "拖拽商机跨越阶段自动重算阶段金额与加权预测，点击任意商机滑出 360° 客户抽屉支持原地改报价与实时追加跟进时间线。",
     defaultPalette: "default",
     components: [
+      "MetricStrip",
+      "StatusDot",
       "KanbanBoard",
       "CategoryBar",
       "Drawer",
       "Descriptions",
       "InlineEdit",
       "Timeline",
-      "FacetedFilter",
       "Segment",
     ],
     highlights: ["拖单实时重算预测", "360° 客户抽屉", "原地编辑报价", "追加跟进留痕"],
@@ -193,7 +371,7 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     sourceFile: "apps/docs/src/views/templates/CrmTemplates.tsx",
   },
 
-  // ==================== 5. 官网与文档 (2) ====================
+  // ==================== 8. 官网与文档 (2) ====================
   {
     id: "product-landing",
     group: "marketing",
@@ -231,7 +409,30 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     sourceFile: "apps/docs/src/views/templates/MarketingDocsTemplates.tsx",
   },
 
-  // ==================== 6. Agent 桌面端 (2) ====================
+  // ==================== 9. AI 与桌面端 (3) ====================
+  {
+    id: "ai-knowledge-studio",
+    group: "agent-pc",
+    platforms: ["web", "pc"],
+    title: "AI 知识库与 RAG 智能问答工作台",
+    productName: "Washi Knowledge AI",
+    scenario: "企业 RAG 知识库 · 文档切片索引 · 溯源流式问答",
+    description:
+      "面向企业级 AI 落地的三栏 RAG 工作台：左栏知识库文档目录与拖拽上传切片、中栏 `useWashiChat` 流式问答与引用溯源、右栏命中片段评分与参数配置。",
+    defaultPalette: "default",
+    components: [
+      "useWashiChat",
+      "StreamingMarkdown",
+      "ComposerPanel",
+      "ReasoningPanel",
+      "ToolCallCard",
+      "FileDropzone",
+      "TreeView",
+      "StatusDot",
+    ],
+    highlights: ["真实流式 RAG 问答", "知识切片溯源评分", "文档拖拽入库索引", "思考链路与工具透明"],
+    sourceFile: "apps/docs/src/views/templates/EnterpriseFormAiTemplates.tsx",
+  },
   {
     id: "agent-desktop-studio",
     group: "agent-pc",
@@ -255,7 +456,7 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
       "ComposerPanel",
       "TokenQuotaMeter",
     ],
-    highlights: ["真实流式 Agent 对话", "工具审批与生成式 UI", "可拖拽桌面分栏", "分支重生成与产物 Diff"],
+    highlights: ["真实流式 Agent 对话", "工具审批与生成式 UI", "可拖拽桌面分栏", "侧栏图标联动检查器"],
     sourceFile: "apps/docs/src/views/templates/AgentDesktopTemplates.tsx",
   },
   {
@@ -283,7 +484,7 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     sourceFile: "apps/docs/src/views/templates/AgentDesktopTemplates.tsx",
   },
 
-  // ==================== 7. 移动 App (2) ====================
+  // ==================== 10. 移动 App (3) ====================
   {
     id: "app-mobile-office",
     group: "app",
@@ -334,8 +535,32 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
     highlights: ["一键金额脱敏", "模拟转账实时扣减", "分类流水筛选", "AI 账单洞察视图"],
     sourceFile: "apps/docs/src/views/templates/MobileAppTemplates.tsx",
   },
+  {
+    id: "app-team-messenger",
+    group: "app",
+    platforms: ["app"],
+    title: "企业即时通讯与 AI 纪要 App",
+    productName: "轻语 IM",
+    scenario: "React Native 团队群聊 · 未读清零 · AI 会议纪要",
+    description:
+      "100% 基于 `@washi/app` Route B 零 DOM 原语，涵盖会话搜索、点击清零未读、群聊实时发消息、快捷回复与原生底部 `ActionSheet` 一键提炼 AI 决策摘要。",
+    defaultPalette: "default",
+    components: [
+      "WashiAppProvider",
+      "MobileShell",
+      "MobileListGroup",
+      "MobileInput",
+      "MobileButton",
+      "MobileCard",
+      "MobileBadge",
+      "ActionSheet",
+      "BottomTabBar",
+    ],
+    highlights: ["会话列表 + 未读清零", "群聊实时发送消息", "AI 会议纪要一键提炼", "Route B 零 DOM 直通 RN"],
+    sourceFile: "apps/docs/src/views/templates/MobileAppTemplates.tsx",
+  },
 
-  // ==================== 8. 小程序 (2) ====================
+  // ==================== 11. 小程序 (3) ====================
   {
     id: "mini-retail-order",
     group: "mini",
@@ -381,6 +606,30 @@ export const FLAGSHIP_TEMPLATES: TemplateMeta[] = [
       "MiniTabBar",
     ],
     highlights: ["三级网点级联选择", "分时段余号点选", "预约凭证弹窗", "我的预约在线取消"],
+    sourceFile: "apps/docs/src/views/templates/MiniAppTemplates.tsx",
+  },
+  {
+    id: "mini-commerce-shop",
+    group: "mini",
+    platforms: ["mini"],
+    title: "品牌电商与商城小程序",
+    productName: "简物严选",
+    scenario: "Taro 4 / 微信小程序 · 类目筛选 · SKU 弹窗 · 闭环下单",
+    description:
+      "100% 基于 `@washi/mini-app` Route B 零 DOM 原语，覆盖类目 `GridMenu`、双列商品瀑布流、SKU 规格 `MiniPopup` 选配、`SkuActionBar` 算价与实时生成履约订单。",
+    defaultPalette: "default",
+    components: [
+      "WashiMiniProvider",
+      "CapsuleNavbar",
+      "NoticeBar",
+      "GridMenu",
+      "MiniPopup",
+      "MiniButton",
+      "SkuActionBar",
+      "MiniCellGroup",
+      "MiniTabBar",
+    ],
+    highlights: ["类目筛选双列商品流", "SKU 弹窗加购算价", "一键结算生成订单", "Route B 直通 Taro 4"],
     sourceFile: "apps/docs/src/views/templates/MiniAppTemplates.tsx",
   },
 ];

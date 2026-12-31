@@ -256,7 +256,7 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
       method: "resources/read",
       params: { uri: "washi://skill" },
     });
-    expect(resRead?.result?.contents?.[0]?.text).toContain("Washi UI Skill (v3.0)");
+    expect(resRead?.result?.contents?.[0]?.text).toContain("Washi UI Skill (v3.1)");
 
     const elResRead = handleJsonRpcMessage({
       jsonrpc: "2.0",
@@ -409,6 +409,51 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     const pcBadParsed = JSON.parse(pcBadAudit?.result?.content?.[0]?.text ?? "{}");
     expect(pcBadParsed.passed).toBe(false);
     expect(pcBadParsed.findings.some((f: { rule: string }) => f.rule === "washi-invalid-import")).toBe(true);
+
+    // 10. Big-Tech Subtraction + JSX Prop Hallucination Audit (MCP v1.1)
+    const bigTechAudit = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 28,
+      method: "tools/call",
+      params: {
+        name: "washi_audit_code",
+        arguments: {
+          platform: "web",
+          code: `import { Button, Chip, CodeBlock } from "@washi/web/core";
+export function SloppyPage() {
+  return (
+    <div className="w-soft-panel">
+      <div className="w-inner-tile">一站式智能赋能平台</div>
+      <Button variant="primary" disabled>保存</Button>
+      <Button variant="primary">提交</Button>
+      <Button variant="primary">发布</Button>
+      <Chip tone="success">A</Chip><Chip tone="warning">B</Chip><Chip tone="danger">C</Chip><Chip tone="accent">D</Chip><Chip tone="success">E</Chip><Chip tone="warning">F</Chip>
+      <CodeBlock title="hallucinated" code="x" />
+    </div>
+  );
+}`,
+        },
+      },
+    });
+    const bigTechParsed = JSON.parse(bigTechAudit?.result?.content?.[0]?.text ?? "{}");
+    const bigTechRules = bigTechParsed.findings.map((f: { rule: string }) => f.rule);
+    expect(bigTechRules).toContain("washi-unknown-prop");
+    expect(bigTechRules).toContain("bigtech-too-many-primary-ctas");
+    expect(bigTechRules).toContain("bigtech-color-chip-spam");
+    expect(bigTechRules).toContain("bigtech-box-in-box");
+    expect(bigTechRules).toContain("bigtech-banned-microcopy");
+
+    // 11. All 26 commercial templates registered across 11 domains (incl. auth/portal/commerce)
+    const regJson = JSON.parse(fs.readFileSync(path.join(rootDir, "packages/registry/registry.json"), "utf8"));
+    expect(regJson.templates.length).toBe(26);
+    const commerceSearch = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 29,
+      method: "tools/call",
+      params: { name: "washi_search_components", arguments: { group: "commerce" } },
+    });
+    const commerceParsed = JSON.parse(commerceSearch?.result?.content?.[0]?.text ?? "{}");
+    expect(commerceParsed.templates.length).toBe(2);
   });
 
   it("washi:add --alias keeps filesystem-relative CSS @import/@source paths", () => {

@@ -211,6 +211,9 @@ export interface TreeViewProps {
   checkedIds?: string[];
   /** Fired with fully checked node IDs and indeterminate ancestor IDs */
   onCheckedChange?: (checkedIds: string[], halfCheckedIds: string[]) => void;
+  /** Enable drag-and-drop node reparenting with automatic cycle protection */
+  draggable?: boolean;
+  onDropNode?: (dragId: string, targetId: string) => void;
   /** Optional hover/focus action slot rendered at the trailing edge of each row */
   renderActions?: (node: TreeNodeData) => ReactNode;
   /** Show skeleton rows while tree data is loading */
@@ -283,6 +286,24 @@ function computeTreeCheckStates(
   return { stateMap, checked, halfChecked };
 }
 
+function isTreeDescendant(list: TreeNodeData[], ancestorId: string, targetId: string): boolean {
+  const findNode = (arr: TreeNodeData[]): TreeNodeData | null => {
+    for (const n of arr) {
+      if (n.id === ancestorId) return n;
+      if (n.children?.length) {
+        const found = findNode(n.children);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  const ancestor = findNode(list);
+  if (!ancestor?.children?.length) return false;
+  const search = (arr: TreeNodeData[]): boolean =>
+    arr.some((n) => n.id === targetId || (n.children ? search(n.children) : false));
+  return search(ancestor.children);
+}
+
 export function TreeView({
   nodes,
   selectedId,
@@ -291,6 +312,8 @@ export function TreeView({
   checkable = false,
   checkedIds,
   onCheckedChange,
+  draggable = false,
+  onDropNode,
   renderActions,
   loading = false,
   error = null,
@@ -298,6 +321,8 @@ export function TreeView({
   emptyText = "暂无目录节点",
   className,
 }: TreeViewProps) {
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
     const map: Record<string, boolean> = {};
     for (const id of defaultExpandedIds) map[id] = true;
@@ -402,9 +427,46 @@ export function TreeView({
         >
           <div
             style={{ paddingLeft: `${depth * 14 + 6}px` }}
+            draggable={draggable && !node.disabled && !node.locked}
+            onDragStart={(e) => {
+              if (!draggable || node.disabled || node.locked) return;
+              setDraggedId(node.id);
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", node.id);
+            }}
+            onDragOver={(e) => {
+              if (!draggable || !draggedId || draggedId === node.id) return;
+              if (isTreeDescendant(nodes, draggedId, node.id)) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "move";
+              if (dragOverId !== node.id) setDragOverId(node.id);
+            }}
+            onDragLeave={() => {
+              if (dragOverId === node.id) setDragOverId(null);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              const sourceId = draggedId || e.dataTransfer.getData("text/plain");
+              setDraggedId(null);
+              setDragOverId(null);
+              if (
+                !draggable ||
+                !sourceId ||
+                sourceId === node.id ||
+                isTreeDescendant(nodes, sourceId, node.id)
+              ) {
+                return;
+              }
+              onDropNode?.(sourceId, node.id);
+            }}
+            onDragEnd={() => {
+              setDraggedId(null);
+              setDragOverId(null);
+            }}
             className={cn(
               "group flex h-8 w-full items-center gap-1 rounded-[var(--w-radius-md)] pr-2 text-[13px] transition-colors",
               node.disabled && "opacity-50",
+              dragOverId === node.id && "ring-2 ring-accent bg-accent-soft/60",
               isSelected
                 ? "bg-accent-soft font-medium text-accent-soft-fg"
                 : "text-fg-secondary hover:bg-fill hover:text-fg"

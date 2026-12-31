@@ -8,7 +8,7 @@
     "app",
     "mini-app"
   ],
-  "totalSymbols": 199,
+  "totalSymbols": 202,
   "modules": [
     {
       "id": "tokens",
@@ -71,6 +71,7 @@
         "packages/web/src/components/InteractivePrimitives.tsx",
         "packages/web/src/components/KpiCard.tsx",
         "packages/web/src/components/ListFilterBar.tsx",
+        "packages/web/src/components/MetricStrip.tsx",
         "packages/web/src/components/MobilePrimitives.tsx",
         "packages/web/src/components/Navigation.tsx",
         "packages/web/src/components/NumberField.tsx",
@@ -107,6 +108,7 @@
         "packages/web/src/components/pro/CommandMenu.tsx",
         "packages/web/src/components/pro/KanbanBoard.tsx",
         "packages/web/src/components/pro/ScheduleCard.tsx",
+        "packages/web/src/components/useWashiForm.ts",
         "packages/web/src/entries/ai.ts",
         "packages/web/src/entries/charts.ts",
         "packages/web/src/entries/core.ts",
@@ -927,6 +929,7 @@
       ],
       "exports": [
         "Chip",
+        "StatusDot",
         "TrendChip"
       ],
       "dependencies": [
@@ -1292,6 +1295,25 @@
       ]
     },
     {
+      "id": "metric-strip",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/Chip.tsx",
+        "packages/web/src/components/MetricStrip.tsx",
+        "packages/web/src/utils.ts"
+      ],
+      "exports": [
+        "MetricStrip"
+      ],
+      "dependencies": [
+        "@gravity-ui/icons",
+        "@heroui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": []
+    },
+    {
       "id": "community-inputs",
       "module": "web",
       "files": [
@@ -1630,6 +1652,18 @@
       ]
     },
     {
+      "id": "use-washi-form",
+      "module": "web",
+      "files": [
+        "packages/web/src/components/useWashiForm.ts"
+      ],
+      "exports": [
+        "useWashiForm"
+      ],
+      "dependencies": [],
+      "registryDependencies": []
+    },
+    {
       "id": "voice-input-bar",
       "module": "web",
       "files": [
@@ -1653,24 +1687,109 @@
     }
   ],
   "templates": [
+    "auth-enterprise-sso",
+    "workspace-onboarding",
+    "executive-overview",
+    "personal-workspace",
     "dataops-studio",
     "cloud-ops-hub",
     "rbac-iam-console",
     "gov-affairs-workbench",
+    "enterprise-form-wizard",
+    "erp-order-fulfillment",
+    "commerce-sku-manager",
     "saas-issue-tracker",
     "saas-billing-settings",
     "crm-revenue-pipeline",
     "crm-support-desk",
     "product-landing",
     "dev-docs-playground",
+    "ai-knowledge-studio",
     "agent-desktop-studio",
     "desktop-db-studio",
     "app-mobile-office",
     "app-fintech-assistant",
+    "app-team-messenger",
     "mini-retail-order",
-    "mini-service-booking"
+    "mini-service-booking",
+    "mini-commerce-shop"
   ],
   "templateItems": [
+    {
+      "id": "template-auth-enterprise-sso",
+      "templateId": "auth-enterprise-sso",
+      "group": "auth",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "企业级统一身份认证与 SSO 登录",
+      "productName": "Washi Identity",
+      "files": [
+        "apps/docs/src/views/templates/AuthPortalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-workspace-onboarding",
+      "templateId": "workspace-onboarding",
+      "group": "auth",
+      "platforms": [
+        "web"
+      ],
+      "title": "多步骤组织创建与初始化向导",
+      "productName": "Washi Onboarding",
+      "files": [
+        "apps/docs/src/views/templates/AuthPortalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-executive-overview",
+      "templateId": "executive-overview",
+      "group": "portal",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "经营总览与多维分析首页",
+      "productName": "Arco BI Overview",
+      "files": [
+        "apps/docs/src/views/templates/AuthPortalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-personal-workspace",
+      "templateId": "personal-workspace",
+      "group": "portal",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "个人工作台与协同待办中心",
+      "productName": "Washi Desk",
+      "files": [
+        "apps/docs/src/views/templates/AuthPortalTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
     {
       "id": "template-dataops-studio",
       "templateId": "dataops-studio",
@@ -1740,6 +1859,63 @@
       "productName": "政通协同",
       "files": [
         "apps/docs/src/views/templates/AdminGovTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-enterprise-form-wizard",
+      "templateId": "enterprise-form-wizard",
+      "group": "admin",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "企业级长表单与多步审核提单",
+      "productName": "Washi Procurement",
+      "files": [
+        "apps/docs/src/views/templates/EnterpriseFormAiTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-erp-order-fulfillment",
+      "templateId": "erp-order-fulfillment",
+      "group": "commerce",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "全渠道订单履约与供应链 ERP",
+      "productName": "Meridian ERP",
+      "files": [
+        "apps/docs/src/views/templates/CommerceErpTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web"
+      ]
+    },
+    {
+      "id": "template-commerce-sku-manager",
+      "templateId": "commerce-sku-manager",
+      "group": "commerce",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "商品 SKU 与多仓实时库存管理",
+      "productName": "Meridian Catalog",
+      "files": [
+        "apps/docs/src/views/templates/CommerceErpTemplates.tsx",
         "apps/docs/src/views/templates/TemplateShell.tsx",
         "apps/docs/src/views/templates/types.ts"
       ],
@@ -1859,6 +2035,26 @@
       ]
     },
     {
+      "id": "template-ai-knowledge-studio",
+      "templateId": "ai-knowledge-studio",
+      "group": "agent-pc",
+      "platforms": [
+        "web",
+        "pc"
+      ],
+      "title": "AI 知识库与 RAG 智能问答工作台",
+      "productName": "Washi Knowledge AI",
+      "files": [
+        "apps/docs/src/views/templates/EnterpriseFormAiTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web",
+        "pc"
+      ]
+    },
+    {
       "id": "template-agent-desktop-studio",
       "templateId": "agent-desktop-studio",
       "group": "agent-pc",
@@ -1936,6 +2132,25 @@
       ]
     },
     {
+      "id": "template-app-team-messenger",
+      "templateId": "app-team-messenger",
+      "group": "app",
+      "platforms": [
+        "app"
+      ],
+      "title": "企业即时通讯与 AI 纪要 App",
+      "productName": "轻语 IM",
+      "files": [
+        "apps/docs/src/views/templates/MobileAppTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web",
+        "app"
+      ]
+    },
+    {
       "id": "template-mini-retail-order",
       "templateId": "mini-retail-order",
       "group": "mini",
@@ -1963,6 +2178,25 @@
       ],
       "title": "本地生活与便民预约小程序",
       "productName": "城事通预约",
+      "files": [
+        "apps/docs/src/views/templates/MiniAppTemplates.tsx",
+        "apps/docs/src/views/templates/TemplateShell.tsx",
+        "apps/docs/src/views/templates/types.ts"
+      ],
+      "registryDependencies": [
+        "web",
+        "mini-app"
+      ]
+    },
+    {
+      "id": "template-mini-commerce-shop",
+      "templateId": "mini-commerce-shop",
+      "group": "mini",
+      "platforms": [
+        "mini"
+      ],
+      "title": "品牌电商与商城小程序",
+      "productName": "简物严选",
       "files": [
         "apps/docs/src/views/templates/MiniAppTemplates.tsx",
         "apps/docs/src/views/templates/TemplateShell.tsx",

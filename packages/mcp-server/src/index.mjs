@@ -342,7 +342,7 @@ const TOOLS = [
         },
         group: {
           type: "string",
-          enum: ["all", "middle", "admin", "saas", "crm", "marketing", "agent-pc", "app", "mini"],
+          enum: ["all", "auth", "portal", "middle", "admin", "commerce", "saas", "crm", "marketing", "agent-pc", "app", "mini"],
           description: "Optional template domain group filter",
         },
       },
@@ -695,6 +695,120 @@ function auditSnippet(code, platform = "web", apiIndex = null) {
         });
       }
     }
+
+    // AST-backed JSX Prop Hallucination Detector (catches wrong prop names against api-index.json)
+    const COMMON_REACT_PROPS = new Set([
+      "key", "ref", "id", "className", "style", "children", "role", "tabIndex", "title", "dir", "lang", "hidden", "slot",
+    ]);
+    const PROP_FIX_HINTS = {
+      "Button.disabled": 'Button 基于 HeroUI v3，禁用请使用 isDisabled 而非 disabled',
+      "Button.onClick": 'Button 推荐使用 onPress（支持键盘/触控统一触发）',
+      "CodeBlock.title": 'CodeBlock 请使用 filename 而非 title',
+      "DiffViewer.title": 'DiffViewer 请使用 filename 而非 title',
+      "Tracker.slots": 'Tracker 数据属性为 data 而非 slots',
+      "DataTable.dense": 'DataTable 请使用 density="compact" 而非 dense',
+      "DataTable.sortable": 'DataTable 排序请在列定义中提供 sortValue',
+      "Chip.dot": '语义圆点状态请使用 <StatusDot tone="..." label="..." /> 而非 Chip.dot',
+      "QRCodeCard.size": 'QRCodeCard 尺寸属性为 sizePx 而非 size',
+    };
+    const STRICT_PROP_COMPONENTS = new Set([
+      "Button", "Chip", "StatusDot", "TrendChip", "MetricStrip", "KpiCard", "DataTable", "TreeView",
+      "CodeBlock", "DiffViewer", "Tracker", "CategoryBar", "Stepper", "Timeline", "Descriptions",
+      "Pagination", "ListFilterBar", "FacetedFilter", "SplitButton", "Dialog", "Drawer",
+      "AlertDialog", "CommandDialog", "KanbanBoard", "QRCodeCard", "AreaChartCard",
+      "BarChartCard", "LineChartCard", "ComboChartCard", "DonutChartCard", "BarList",
+    ]);
+    const symbolPropMap = new Map();
+    for (const sym of apiIndex.symbols ?? []) {
+      if (STRICT_PROP_COMPONENTS.has(sym.name) && Array.isArray(sym.props) && sym.props.length > 0) {
+        symbolPropMap.set(sym.name, new Set(sym.props.map((p) => p.name)));
+      }
+    }
+    const jsxTagRe = /<([A-Z][A-Za-z0-9]*)(\s+[^<>]*?)?\/?>/g;
+    let tagMatch;
+    while ((tagMatch = jsxTagRe.exec(raw)) !== null) {
+      const compName = tagMatch[1];
+      const attrBlob = tagMatch[2] ?? "";
+      if (!attrBlob || !symbolPropMap.has(compName)) continue;
+      const allowedProps = symbolPropMap.get(compName);
+      const tagLine = raw.slice(0, tagMatch.index).split(/\r?\n/).length;
+      // Strip brace expressions so inner object keys aren't confused with JSX props
+      const cleanedAttrs = attrBlob.replace(/=\{[^}]*\}/g, "={}").replace(/="[^"]*"/g, '=""').replace(/='[^']*'/g, "=''");
+      const attrRe = /\b([a-zA-Z][a-zA-Z0-9_-]*)(?:\s*=|\s|\/|$)/g;
+      let am;
+      while ((am = attrRe.exec(cleanedAttrs)) !== null) {
+        const propName = am[1];
+        if (COMMON_REACT_PROPS.has(propName) || propName.startsWith("aria-") || propName.startsWith("data-")) {
+          continue;
+        }
+        const hintKey = `${compName}.${propName}`;
+        if (PROP_FIX_HINTS[hintKey]) {
+          findings.push({
+            line: tagLine,
+            rule: "washi-unknown-prop",
+            severity: propName === "onClick" ? "warning" : "error",
+            match: `<${compName} ${propName} />`,
+            message: PROP_FIX_HINTS[hintKey],
+          });
+          continue;
+        }
+        if (compName !== "Button" && !allowedProps.has(propName)) {
+          findings.push({
+            line: tagLine,
+            rule: "washi-unknown-prop",
+            severity: "warning",
+            match: `<${compName} ${propName} />`,
+            message: `${compName} 未声明属性 "${propName}"，请调用 washi_get_component_api({ name: "${compName}" }) 核对真实 Props`,
+          });
+        }
+      }
+    }
+  }
+
+  // Big-Tech Subtraction & Aesthetic Restraint Audits (Law 0: Cut copy, No box-in-box, 90% monochrome)
+  const primaryBtnMatches = raw.match(/variant=["']primary["']/g) ?? [];
+  if (primaryBtnMatches.length >= 3) {
+    findings.push({
+      line: 1,
+      rule: "bigtech-too-many-primary-ctas",
+      severity: "warning",
+      match: `${primaryBtnMatches.length}x variant="primary"`,
+      message: `单屏出现 ${primaryBtnMatches.length} 个实心主按钮，会稀释视觉焦点；大厂规范要求一屏仅保留 1-2 个主按钮，其余降级为 secondary / ghost`,
+    });
+  }
+
+  const coloredChipMatches = raw.match(/<Chip\b[^>]*\btone=["'](?:accent|success|warning|danger)["']/g) ?? [];
+  if (coloredChipMatches.length >= 6) {
+    findings.push({
+      line: 1,
+      rule: "bigtech-color-chip-spam",
+      severity: "warning",
+      match: `${coloredChipMatches.length}x colored <Chip>`,
+      message: `页面出现 ${coloredChipMatches.length} 处彩色底色 Chip，容易显得碎和小气；请遵循 90% 黑白灰原则，表格状态改用 <StatusDot />，普通标签用 neutral`,
+    });
+  }
+
+  if (/\bw-soft-panel\b/.test(raw) && /\bw-inner-tile\b/.test(raw)) {
+    findings.push({
+      line: 1,
+      rule: "bigtech-box-in-box",
+      severity: "warning",
+      match: "w-soft-panel + w-inner-tile",
+      message: "检测到框套框嵌套（w-soft-panel 内嵌 w-inner-tile）；大厂页面遵循外宽内紧，改用单层 <MetricStrip /> 或留白/细线分组",
+    });
+  }
+
+  const bannedCopyRe = /欢迎回来|一站式|智能赋能|打造极致|数据驱动未来|开启您的/;
+  const bannedCopyMatch = raw.match(bannedCopyRe);
+  if (bannedCopyMatch) {
+    const lineNum = raw.slice(0, bannedCopyMatch.index ?? 0).split(/\r?\n/).length;
+    findings.push({
+      line: lineNum,
+      rule: "bigtech-banned-microcopy",
+      severity: "warning",
+      match: bannedCopyMatch[0],
+      message: `检测到典型 AI 废话套话 "${bannedCopyMatch[0]}"；大厂页面敢删 60% 解释短句，只保留实体标题、核心指标与关键操作`,
+    });
   }
 
   const errorCount = findings.filter((f) => f.severity === "error").length;
@@ -710,11 +824,11 @@ function auditSnippet(code, platform = "web", apiIndex = null) {
 
 /* ---------- Intelligent Multi-Platform UI Planner ---------- */
 const INTENT_RULES = [
-  { match: /table|grid|list|crud|台账|列表|表格|筛选|分页/i, web: ["ListFilterBar", "FacetedFilter", "DataTable", "Pagination"], vue: ["el-table + .w-gov-table", "el-pagination", "ListFilterBar pattern"] },
-  { match: /form|login|setting|表单|登录|密码|设置|配置/i, web: ["FormField", "Input", "Select", "MultiSelect", "PasswordInput", "DatePicker", "Switch", "Button"], vue: ["el-form", "el-input", "el-select", "element-plus.css"] },
+  { match: /table|grid|list|crud|台账|列表|表格|筛选|分页|状态/i, web: ["ListFilterBar", "FacetedFilter", "DataTable", "StatusDot", "Pagination"], vue: ["el-table + .w-gov-table", "el-pagination", "ListFilterBar pattern"] },
+  { match: /form|login|setting|表单|登录|密码|设置|配置|校验/i, web: ["useWashiForm", "FormField", "Input", "Select", "MultiSelect", "PasswordInput", "DatePicker", "Switch", "Button"], vue: ["el-form", "el-input", "el-select", "element-plus.css"] },
   { match: /command|shortcut|search|搜索|快捷键|命令/i, web: ["CommandDialog", "CommandMenu", "SearchField"], pc: ["WindowTitlebar", "useGlobalShortcut", "CommandDialog"] },
-  { match: /ai|agent|chat|llm|对话|智能体|工作台|流式/i, web: ["useWashiChat", "AutoScrollContainer", "AssistantMessage", "UserMessage", "StreamingMarkdown", "ReasoningPanel", "ToolCallCard", "ApprovalCard", "ComposerPanel", "GenerativeUIRenderer", "TokenQuotaMeter"] },
-  { match: /chart|kpi|dashboard|analytics|看板|统计|报表|图表|指标/i, web: ["KpiCard", "AreaChartCard", "BarChartCard", "LineChartCard", "ComboChartCard", "DonutChartCard", "BarList", "Tracker", "CategoryBar"] },
+  { match: /ai|agent|chat|llm|rag|知识库|对话|智能体|工作台|流式/i, web: ["useWashiChat", "AutoScrollContainer", "AssistantMessage", "UserMessage", "StreamingMarkdown", "ReasoningPanel", "ToolCallCard", "ApprovalCard", "SourcesBar", "ComposerPanel", "GenerativeUIRenderer", "TokenQuotaMeter"] },
+  { match: /chart|kpi|dashboard|analytics|看板|统计|报表|图表|指标|总览/i, web: ["MetricStrip", "KpiCard", "AreaChartCard", "BarChartCard", "LineChartCard", "ComboChartCard", "DonutChartCard", "BarList", "Tracker", "CategoryBar"] },
   { match: /tree|rbac|role|permission|目录|权限|分类树/i, web: ["TreeView", "InlineEdit", "SplitButton"] },
   { match: /kanban|board|task|看板|任务|拖拽/i, web: ["KanbanBoard", "Drawer", "InlineEdit"] },
   { match: /code|sql|diff|log|代码|差异|快照/i, web: ["CodeBlock", "DiffViewer", "CopyButton"] },
@@ -927,7 +1041,7 @@ function handleToolCall(name, args = {}) {
                   id: "default",
                   attr: "(default — no data-palette needed)",
                   summary:
-                    "Neutral-Modern Enterprise: #F7F7F8 canvas / #FFFFFF surface / #111214 fg / #0066FF accent / #D92D3E danger (Dark: #0B0C0E / #131418 / #2667FF with 1px anodized top rim-light)",
+                    "Crisp Enterprise (Arco x Baidu Cloud): #F2F3F5 canvas / #FFFFFF surface / #1D2129 fg / #606875 muted / #E5E6EB border / #165DFF accent / #D92D3E danger (Dark: #0B0C0E / #131418 / #2667FF)",
                 },
                 {
                   id: "washi",

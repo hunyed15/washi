@@ -32,6 +32,18 @@ export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from ".
 export { SplitButton, type SplitButtonOption, type SplitButtonProps } from "./components/SplitButton";
 export { CopyButton, InlineEdit, type CopyButtonProps, type InlineEditProps } from "./components/InteractivePrimitives";
 export { FormField, useFormField, type FormFieldContextValue, type FormFieldProps } from "./components/FormField";
+export {
+  useWashiForm,
+  type FieldValidationRule,
+  type UseWashiFormOptions,
+  type ValidationSchema,
+  type WashiFormHandle,
+} from "./components/useWashiForm";
+export {
+  MetricStrip,
+  type MetricStripItem,
+  type MetricStripProps,
+} from "./components/MetricStrip";
 export { FacetedFilter, type FacetedFilterOption, type FacetedFilterProps } from "./components/FacetedFilter";
 export {
   SkeletonBlock,
@@ -45,7 +57,16 @@ export {
   type WashiErrorBoundaryProps,
 } from "./components/Resilience";
 export { Card, type CardElevation, type CardProps } from "./components/Card";
-export { Chip, TrendChip, type ChipProps, type ChipTone, type TrendChipProps } from "./components/Chip";
+export {
+  Chip,
+  StatusDot,
+  TrendChip,
+  type ChipAppearance,
+  type ChipProps,
+  type ChipTone,
+  type StatusDotProps,
+  type TrendChipProps,
+} from "./components/Chip";
 export { Segment, type SegmentOption, type SegmentProps } from "./components/Segment";
 export { Avatar, AvatarGroup, EmptyState, type AvatarProps, type EmptyStateProps } from "./components/Display";
 export { Accordion, type AccordionItemData, type AccordionProps } from "./components/Accordion";
@@ -87,7 +108,12 @@ export {
   type TagItemData,
   type TagListProps,
 } from "./components/Feedback";
-export { DataTable, type DataTableColumn, type DataTableProps } from "./components/DataTable";
+export {
+  DataTable,
+  type DataTableColumn,
+  type DataTableEditableSpec,
+  type DataTableProps,
+} from "./components/DataTable";
 export { ListFilterBar, type ListFilterBarProps } from "./components/ListFilterBar";
 export { CodeBlock, DiffViewer, type CodeBlockProps, type DiffLine, type DiffViewerProps } from "./components/CodeBlock";
 export {

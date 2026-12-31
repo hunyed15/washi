@@ -3,9 +3,12 @@ import {
   Bell,
   Briefcase,
   Clock,
+  Comment,
   CreditCard,
   Eye,
   EyeSlash,
+  Magnifier,
+  PaperPlane,
   Person,
   Plus,
   Sparkles,
@@ -411,21 +414,21 @@ export function AppFintechAssistantView({ isThumb = false }: { isThumb?: boolean
                   <button
                     type="button"
                     onClick={() => setTab("transfer")}
-                    className="w-nav-pill-active cursor-pointer rounded-[10px] py-2 text-[12px] font-medium"
+                    className="cursor-pointer rounded-[8px] bg-accent py-2 text-[12px] font-medium text-accent-fg"
                   >
                     极速转账
                   </button>
                   <button
                     type="button"
                     onClick={() => setTab("ai")}
-                    className="w-inner-tile cursor-pointer rounded-[10px] py-2 text-[12px] font-medium text-fg"
+                    className="cursor-pointer rounded-[8px] border border-border bg-surface py-2 text-[12px] font-medium text-fg"
                   >
                     AI 洞察
                   </button>
                   <button
                     type="button"
                     onClick={() => toast.info("已导出本月对账单 PDF")}
-                    className="w-inner-tile cursor-pointer rounded-[10px] py-2 text-[12px] font-medium text-fg"
+                    className="cursor-pointer rounded-[8px] border border-border bg-surface py-2 text-[12px] font-medium text-fg"
                   >
                     月度账单
                   </button>
@@ -510,6 +513,266 @@ export function AppFintechAssistantView({ isThumb = false }: { isThumb?: boolean
             title={`确认向 ${recipient} 转出 ¥${amountInput}？`}
             items={[
               { id: "pay", label: "Face ID 验证并立即转出", onPress: executeTransfer },
+            ]}
+          />
+        </MobileShell>
+      </WashiAppProvider>
+    </MobileDeviceStage>
+  );
+}
+
+/* ==========================================================================
+ * app-team-messenger · 轻语 IM · 企业移动协同与 AI 会议助理 App (@washi/app)
+ * ========================================================================== */
+
+interface ChatThread {
+  id: string;
+  name: string;
+  dept: string;
+  unread: number;
+  lastTime: string;
+  messages: Array<{ id: string; sender: string; mine?: boolean; time: string; body: string }>;
+}
+
+const INITIAL_THREADS: ChatThread[] = [
+  {
+    id: "ch-1",
+    name: "核心架构交付群",
+    dept: "18 人 · 项目群",
+    unread: 2,
+    lastTime: "09:14",
+    messages: [
+      { id: "m1", sender: "陈知远", time: "09:10", body: "华东节点灰度发布已完成，P99 延迟从 48ms 降至 19ms。" },
+      { id: "m2", sender: "苏静怡", time: "09:14", body: "等保审计规则同步无异常，可以推进全量切流。" },
+    ],
+  },
+  {
+    id: "ch-2",
+    name: "AI 会议纪要助手",
+    dept: "智能机器人",
+    unread: 1,
+    lastTime: "08:50",
+    messages: [
+      {
+        id: "m3",
+        sender: "AI 助手",
+        time: "08:50",
+        body: "已整理《Q1 商业化路线对齐会》3 项待办：1) 本周五完成计费网关压测；2) 输出大客户 SSO 白皮书；3) 下周一同步移动端发版清单。",
+      },
+    ],
+  },
+  {
+    id: "ch-3",
+    name: "林书瑶 · 政企交付",
+    dept: "直连会话",
+    unread: 0,
+    lastTime: "昨日",
+    messages: [
+      { id: "m4", sender: "林书瑶", time: "昨日 17:30", body: "客户侧已确认最终验收单，明天上午安排签章归档。" },
+    ],
+  },
+];
+
+export function AppTeamMessengerView({ isThumb = false }: { isThumb?: boolean }) {
+  const isDark = useIsDarkMode();
+  const [tab, setTab] = useState("chats");
+  const [threads, setThreads] = useState<ChatThread[]>(INITIAL_THREADS);
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [draftMsg, setDraftMsg] = useState("");
+  const [summarySheet, setSummarySheet] = useState(false);
+
+  const totalUnread = threads.reduce((acc, t) => acc + t.unread, 0);
+  const activeThread = threads.find((t) => t.id === activeThreadId) ?? null;
+  const visibleThreads = threads.filter((t) =>
+    !search.trim() ? true : t.name.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
+  const openThread = (id: string) => {
+    setActiveThreadId(id);
+    setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, unread: 0 } : t)));
+  };
+
+  const sendMessage = (text?: string) => {
+    const body = (text ?? draftMsg).trim();
+    if (!body || !activeThread) return;
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === activeThread.id
+          ? {
+              ...t,
+              lastTime: "刚刚",
+              messages: [
+                ...t.messages,
+                { id: `m-${Date.now()}`, sender: "周予安", mine: true, time: "刚刚", body },
+              ],
+            }
+          : t
+      )
+    );
+    setDraftMsg("");
+    toast.success("消息已发送");
+  };
+
+  return (
+    <MobileDeviceStage
+      platformLabel="React Native · Route B"
+      packageName="@washi/app"
+      title="轻语 IM · 企业即时通讯与 AI 纪要 App"
+      summary="100% 基于 @washi/app 零 DOM 原语，涵盖企业会话列表、未读清零、双人/群聊实时发消息与 AI 会议纪要一键提炼。"
+      capabilities={[
+        "会话列表搜索过滤 + 点击自动清零未读角标",
+        "进入聊天详情页支持实时发送消息与快捷回复",
+        "ActionSheet 唤起 AI 会议纪要提取并写入群聊",
+      ]}
+      isThumb={isThumb}
+    >
+      <WashiAppProvider theme={isDark ? "dark" : "light"} locale="zh-CN">
+        <MobileShell
+          framed={false}
+          title={activeThread ? activeThread.name : tab === "chats" ? "消息" : tab === "ai" ? "AI 纪要" : "通讯录"}
+          subtitle={activeThread ? activeThread.dept : "轻语协同 · 已加密"}
+          rightSlot={
+            activeThread ? (
+              <MobileButton label="返回" size="sm" variant="secondary" onPress={() => setActiveThreadId(null)} />
+            ) : (
+              <MobileBadge label={totalUnread > 0 ? `${totalUnread} 未读` : "已读"} tone={totalUnread > 0 ? "accent" : "neutral"} />
+            )
+          }
+          bottomSlot={
+            !activeThread ? (
+              <BottomTabBar
+                activeId={tab}
+                onChange={setTab}
+                items={[
+                  { id: "chats", label: "消息", icon: <Comment className="size-4" />, badge: totalUnread || undefined },
+                  { id: "ai", label: "AI 纪要", icon: <Sparkles className="size-4" /> },
+                  { id: "contacts", label: "通讯录", icon: <Person className="size-4" /> },
+                ]}
+              />
+            ) : undefined
+          }
+        >
+          {activeThread ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {activeThread.messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`flex flex-col gap-1 rounded-[10px] border p-3 text-[12.5px] leading-[19px] ${
+                      m.mine
+                        ? "ml-6 border-accent/25 bg-accent-soft text-fg"
+                        : "mr-6 border-border bg-surface text-fg"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[11px] text-fg-muted">
+                      <span className="font-medium text-fg">{m.sender}</span>
+                      <span className="w-num">{m.time}</span>
+                    </div>
+                    <div>{m.body}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {["收到，马上跟进", "同意切流发布"].map((quick) => (
+                  <MobileButton
+                    key={quick}
+                    label={quick}
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => sendMessage(quick)}
+                  />
+                ))}
+                <MobileButton
+                  label="AI 总结"
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => setSummarySheet(true)}
+                />
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <MobileInput
+                  value={draftMsg}
+                  onChangeText={setDraftMsg}
+                  placeholder="输入消息内容…"
+                />
+                <MobileButton
+                  label="发送消息"
+                  variant="primary"
+                  fullWidth
+                  onPress={() => sendMessage()}
+                />
+              </div>
+            </div>
+          ) : tab === "chats" ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <MobileInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder="搜索群聊或联系人…"
+              />
+              <MobileListGroup
+                title={`最近会话（${visibleThreads.length}）`}
+                items={visibleThreads.map((t) => ({
+                  id: t.id,
+                  label: t.name,
+                  description: t.messages[t.messages.length - 1]?.body ?? "",
+                  value: t.unread > 0 ? `${t.unread} 条未读` : t.lastTime,
+                  onPress: () => openThread(t.id),
+                }))}
+              />
+              <div className="flex items-center justify-between rounded-[10px] border border-border bg-surface px-3 py-2 text-[11.5px] text-fg-muted">
+                <span className="flex items-center gap-1.5">
+                  <Magnifier className="size-3.5" />
+                  <span>点击任意会话进入即时对话</span>
+                </span>
+                <PaperPlane className="size-3.5 text-accent" />
+              </div>
+            </div>
+          ) : tab === "ai" ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <MobileCard title="今日自动会议纪要" subtitle="3 场会议已提炼 · 5 项待办">
+                <div style={{ fontSize: 12.5, lineHeight: "20px" }}>
+                  1. 华东节点 P99 已稳定至 19ms，同意今日 14:00 全量切流。{"\n"}
+                  2. 本周五前交付计费网关压测报告与大客户 SSO 对接指南。
+                </div>
+              </MobileCard>
+              <MobileButton
+                label="转发纪要至核心架构交付群"
+                variant="primary"
+                fullWidth
+                onPress={() => {
+                  openThread("ch-1");
+                  toast.success("已定位至核心架构交付群");
+                }}
+              />
+            </div>
+          ) : (
+            <MobileListGroup
+              title="常用联系人"
+              items={[
+                { id: "c1", label: "陈知远", description: "基础架构与数据部 · 架构师", value: "在线", onPress: () => openThread("ch-1") },
+                { id: "c2", label: "林书瑶", description: "政企交付中心 · 交付总监", value: "在线", onPress: () => openThread("ch-3") },
+                { id: "c3", label: "苏静怡", description: "信息安全合规部 · 负责人", value: "会议中", onPress: () => openThread("ch-1") },
+              ]}
+            />
+          )}
+
+          <ActionSheet
+            open={summarySheet}
+            onClose={() => setSummarySheet(false)}
+            title="AI 群聊提炼动作"
+            items={[
+              {
+                id: "sum-post",
+                label: "生成决策摘要并发送到当前会话",
+                onPress: () => {
+                  setSummarySheet(false);
+                  sendMessage("[AI 摘要] 结论：华东灰度 P99=19ms 且等保审计通过，批准今日全量切流。");
+                },
+              },
             ]}
           />
         </MobileShell>

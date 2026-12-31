@@ -1,6 +1,14 @@
-# Washi 设计规范（DESIGN.md · v3.0）
+# Washi 设计规范（DESIGN.md · v3.1）
 
-> 浅色主导、明暗同步、中性现代大厂默认视觉 + 按需业务色板（`washi` 暖白 / `gov-blue` 政务亮蓝）、WCAG 2.1 AA 全组合达标的真跨端 UI 与 AI Agent 组件系统。所有令牌单源定义在 `packages/tokens/src/tokens.ts`，一次构建同步输出 Web CSS（HeroUI v3 动态桥接）、Vue 3 / Element Plus 桥接（`element-plus.css`）、W3C DTCG 标准（`tokens.dtcg.json`）、`tokens.json`、微信小程序 `tokens.wxss` 与 React Native `tokens.rn.ts`。
+> 浅色主导、明暗同步、清爽大厂企业级（Arco Design Pro × 百度智能云 × interior.dev）+ 按需业务色板（`washi` 暖白 / `gov-blue` 政务亮蓝）、WCAG 2.1 AA 全组合达标的真跨端 UI 与 AI Agent 组件系统。所有令牌单源定义在 `packages/tokens/src/tokens.ts`，一次构建同步输出 Web CSS（HeroUI v3 动态桥接）、Vue 3 / Element Plus 桥接（`element-plus.css`）、W3C DTCG 标准（`tokens.dtcg.json`）、`tokens.json`、微信小程序 `tokens.wxss` 与 React Native `tokens.rn.ts`。
+
+## 0. 大厂大气三铁律（Law 0 · 最高优先级）
+
+动笔写任何页面前，先用这 3 条尺子砍掉所有“AI 小气味”：
+
+1. **敢删 60% 的字（戒掉怕留白恐惧症）**：不在每个标题下补废话副标题，不在每个卡片角落贴多余徽章，严禁「欢迎回来 / 一站式 / 智能赋能 / 打造极致」等套话。一个标题、一个核心数字、一个清晰操作，其余留给空间说话。
+2. **外宽内紧，严禁框套框**：大区块之间靠 **大留白（`24–40px`）与 1px 细线** 分组，不把卡片塞进卡片，不在 KPI 卡里再套彩色图标方框；顶栏关键指标优先用单层 `<MetricStrip />` 替代 4 个分散盒子；一屏只留 1 个视觉主角。
+3. **90%+ 黑白灰，主色只给 1–2 个焦点**：90% 以上面积保持纯白 `#FFFFFF`、冷灰 `#F2F3F5`、深炭黑 `#1D2129` 与中性灰 `#606875`；表格与列表状态优先用 `<StatusDot />`（`6px` 语义圆点 + 深炭黑文字）而非满屏彩色底药丸；科技蓝 `#165DFF` 只留给全屏最关键的 1 个主按钮和当前导航选中态。
 
 ## 1. 设计原则
 

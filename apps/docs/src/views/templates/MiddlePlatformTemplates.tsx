@@ -26,17 +26,17 @@ import {
   FormField,
   Input,
   ListFilterBar,
+  MetricStrip,
   Pagination,
   ProgressBar,
   SearchField,
   Segment,
   Select,
   SplitButton,
+  StatusDot,
   Switch,
   Timeline,
   TreeView,
-  TrendChip,
-  cn,
   toast,
   type CommandItem,
   type DataTableColumn,
@@ -275,6 +275,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
   const [engineFilter, setEngineFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [ownerFilter, setOwnerFilter] = useState("all");
+  const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([]);
   const [inspectedId, setInspectedId] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState<"config" | "ddl" | "diff" | "logs">("config");
   const [createOpen, setCreateOpen] = useState(false);
@@ -316,6 +317,9 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
   const filteredTasks = useMemo(() => {
     const q = query.trim().toLowerCase();
     return tasks.filter((t) => {
+      if (sideNav === "sql" && t.engine !== "Spark SQL") return false;
+      if (sideNav === "quality" && t.domain !== "quality") return false;
+      if (sideNav === "ops" && t.status !== "failed" && t.status !== "running") return false;
       if (domainId !== "all" && t.domain !== domainId) return false;
       if (engineFilter !== "all" && t.engine !== engineFilter) return false;
       if (statusFilter !== "all" && t.status !== statusFilter) return false;
@@ -327,7 +331,19 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
         t.owner.toLowerCase().includes(q)
       );
     });
-  }, [tasks, domainId, engineFilter, statusFilter, ownerFilter, query]);
+  }, [tasks, sideNav, domainId, engineFilter, statusFilter, ownerFilter, query]);
+
+  const handleBulkToggle = (enable: boolean) => {
+    setTasks((prev) =>
+      prev.map((t) =>
+        selectedTaskIds.includes(t.id)
+          ? { ...t, taskEnabled: enable, status: enable ? "running" : "paused" }
+          : t
+      )
+    );
+    toast.success(`已批量${enable ? "启用" : "暂停"} ${selectedTaskIds.length} 个数据作业`);
+    setSelectedTaskIds([]);
+  };
 
   const inspectedTask = useMemo(
     () => tasks.find((t) => t.id === inspectedId) ?? null,
@@ -431,7 +447,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
           className="flex min-w-0 cursor-pointer flex-col text-left hover:text-accent"
         >
           <span className="truncate font-medium text-fg">{r.name}</span>
-          <span className="font-mono text-[11px] text-fg-muted">{r.code}</span>
+          <span className="font-mono text-[11px] text-fg-muted">{r.code} · {r.owner}</span>
         </button>
       ),
     },
@@ -439,9 +455,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
       key: "engine",
       header: "计算引擎",
       render: (r) => (
-        <Chip tone={r.engine === "Flink CDC" ? "accent" : "neutral"} size="xs">
-          {r.engine}
-        </Chip>
+        <span className="font-mono text-[12px] text-fg-secondary">{r.engine}</span>
       ),
     },
     {
@@ -479,17 +493,14 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
       header: "最近状态",
       render: (r) => (
         <div className="flex items-center gap-2">
-          <Chip tone={TASK_STATUS_META[r.status].tone} size="xs">
-            {TASK_STATUS_META[r.status].label}
-          </Chip>
+          <StatusDot
+            tone={TASK_STATUS_META[r.status].tone}
+            label={TASK_STATUS_META[r.status].label}
+            live={r.status === "running"}
+          />
           <span className="w-num text-[11.5px] text-fg-muted">{r.lastRun}</span>
         </div>
       ),
-    },
-    {
-      key: "owner",
-      header: "负责人",
-      render: (r) => <span className="whitespace-nowrap text-[12.5px] text-fg-secondary">{r.owner}</span>,
     },
     {
       key: "actions",
@@ -524,7 +535,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
       variant="board"
       brand={
         <span className="flex items-center gap-2 whitespace-nowrap">
-          <span className="w-nav-pill-active inline-flex size-6.5 shrink-0 items-center justify-center rounded-[8px]">
+          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-[var(--w-radius-sm)] bg-accent text-accent-fg">
             <Database className="size-3.5" />
           </span>
           <span className="text-[13.5px]">数枢 DataOps</span>
@@ -603,7 +614,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left Business Domain Tree */}
         {!isThumb && (
-          <aside className="hidden w-[212px] shrink-0 flex-col border-r border-border bg-surface p-3 xl:flex">
+          <aside className="hidden w-[184px] shrink-0 flex-col border-r border-border bg-surface p-3 xl:flex">
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[12px] font-semibold text-fg">数据开发类目</span>
               <span className="w-inner-tile w-num rounded-full px-2 py-0.5 text-[11px] font-medium text-fg-secondary">{tasks.length}</span>
@@ -638,70 +649,33 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
             </div>
           )}
 
-          {/* BoardUI Sculpted Soft-Gray KPI Cards with Elevated White Icon Chips */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
-              <div className="flex items-center justify-between">
-                <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-accent">
-                  <Database className="size-4" />
-                </span>
-                <span className="text-[11px] text-fg-muted">24 槽并行</span>
-              </div>
-              <div>
-                <div className="text-[12px] text-fg-secondary">启用中作业</div>
-                <div className="w-num mt-0.5 text-[22px] font-semibold tracking-[-0.025em] text-fg">
-                  {activeCount}/{tasks.length}
-                </div>
-              </div>
-            </div>
-            <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
-              <div className="flex items-center justify-between">
-                <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-success-fg">
-                  <ArrowsRotateRight className="size-4" />
-                </span>
-                <TrendChip value="+8.4%" direction="up" />
-              </div>
-              <div>
-                <div className="text-[12px] text-fg-secondary">今日入湖吞吐</div>
-                <div className="w-num mt-0.5 whitespace-nowrap text-[22px] font-semibold tracking-[-0.025em] text-fg">
-                  {(totalRowsToday / 10000).toFixed(1)} 万行
-                </div>
-              </div>
-            </div>
-            <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
-              <div className="flex items-center justify-between">
-                <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-warning-fg">
-                  <ShieldCheck className="size-4" />
-                </span>
-                <Chip tone="success" size="xs">28/28</Chip>
-              </div>
-              <div>
-                <div className="text-[12px] text-fg-secondary">稽核通过率</div>
-                <div className="w-num mt-0.5 text-[22px] font-semibold tracking-[-0.025em] text-fg">
-                  99.6%
-                </div>
-              </div>
-            </div>
-            <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
-              <div className="flex items-center justify-between">
-                <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-danger-fg">
-                  <Server className="size-4" />
-                </span>
-                <span className="text-[11px] text-fg-muted">SLA 99.2%</span>
-              </div>
-              <div>
-                <div className="text-[12px] text-fg-secondary">异常待处置</div>
-                <div
-                  className={cn(
-                    "w-num mt-0.5 text-[22px] font-semibold tracking-[-0.025em]",
-                    failedCount > 0 ? "text-danger-fg" : "text-fg"
-                  )}
-                >
-                  {failedCount} 项
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Single-Surface Hairline MetricStrip (Zero Box-in-Box) */}
+          <MetricStrip
+            items={[
+              {
+                label: "启用中作业",
+                value: `${activeCount}/${tasks.length}`,
+                meta: "24 槽并行",
+              },
+              {
+                label: "今日入湖吞吐",
+                value: `${(totalRowsToday / 10000).toFixed(1)} 万行`,
+                delta: "+8.4%",
+                deltaDirection: "up",
+              },
+              {
+                label: "稽核通过率",
+                value: "99.6%",
+                meta: "28/28 规则",
+              },
+              {
+                label: "异常待处置",
+                value: `${failedCount} 项`,
+                meta: "SLA 99.2%",
+                tone: failedCount > 0 ? "danger" : "default",
+              },
+            ]}
+          />
 
           {/* Multi-Dimensional Filter Bar */}
           <ListFilterBar
@@ -769,11 +743,31 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
             </div>
           </ListFilterBar>
 
+          {selectedTaskIds.length > 0 && (
+            <div className="flex items-center justify-between gap-2 rounded-[var(--w-radius-md)] border border-border-strong bg-surface px-3.5 py-2">
+              <span className="w-num text-[12.5px] font-medium text-fg">
+                已勾选 {selectedTaskIds.length} 个作业
+              </span>
+              <div className="flex items-center gap-2">
+                <Button variant="secondary" size="xs" onPress={() => handleBulkToggle(true)}>
+                  批量启用
+                </Button>
+                <Button variant="secondary" size="xs" onPress={() => handleBulkToggle(false)}>
+                  批量暂停
+                </Button>
+              </div>
+            </div>
+          )}
+
           {/* Task Ledger */}
           <DataTable
             rows={filteredTasks}
             columns={columns}
             getRowId={(r) => r.id}
+            selectable
+            selectedIds={selectedTaskIds}
+            onSelectionChange={setSelectedTaskIds}
+            density="compact"
             emptyText="当前条件下暂无匹配作业"
           />
         </div>
@@ -1094,6 +1088,7 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
           <ProgressBar
             value={r.cpuPct}
             size="sm"
+            showValue={false}
             tone={r.cpuPct >= 85 ? "danger" : r.cpuPct >= 70 ? "warning" : "accent"}
           />
         </div>
@@ -1103,12 +1098,11 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
       key: "status",
       header: "状态",
       render: (r) => (
-        <Chip
+        <StatusDot
           tone={r.status === "running" ? "success" : r.status === "warning" ? "warning" : "neutral"}
-          size="xs"
-        >
-          {r.status === "running" ? "运行中" : r.status === "warning" ? "高负载告警" : "已停机"}
-        </Chip>
+          label={r.status === "running" ? "运行中" : r.status === "warning" ? "高负载告警" : "已停机"}
+          live={r.status === "running"}
+        />
       ),
     },
   ];
@@ -1116,12 +1110,26 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
   const runningCount = hosts.filter((h) => h.status === "running").length;
   const warningCount = hosts.filter((h) => h.status === "warning").length;
 
+  const [quotas, setQuotas] = useState([
+    { id: "q1", dept: "大模型推理组", gpuUsed: 24, gpuLimit: 32, cpuCores: 512, status: "healthy" as const },
+    { id: "q2", dept: "基础训练平台", gpuUsed: 30, gpuLimit: 32, cpuCores: 640, status: "warning" as const },
+    { id: "q3", dept: "数据平台处", gpuUsed: 8, gpuLimit: 16, cpuCores: 384, status: "healthy" as const },
+    { id: "q4", dept: "政务服务处", gpuUsed: 4, gpuLimit: 8, cpuCores: 256, status: "healthy" as const },
+  ]);
+
+  const [fwRules, setFwRules] = useState([
+    { id: "sg-1", direction: "入方向", proto: "TCP 443", cidr: "10.16.0.0/16", note: "内网 API 网关 HTTPS 入口", enabled: true },
+    { id: "sg-2", direction: "入方向", proto: "TCP 5432", cidr: "172.18.2.0/24", note: "专有云数据库内网访问", enabled: true },
+    { id: "sg-3", direction: "入方向", proto: "TCP 22", cidr: "10.24.0.10/32", note: "堡垒机运维白名单", enabled: true },
+    { id: "sg-4", direction: "出方向", proto: "TCP 8080", cidr: "0.0.0.0/0", note: "临时镜像仓库拉取通道", enabled: false },
+  ]);
+
   return (
     <ConsoleShell
       variant="board"
       brand={
         <span className="flex items-center gap-2">
-          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
+          <span className="inline-flex size-6 items-center justify-center rounded-[var(--w-radius-sm)] bg-accent text-accent-fg">
             <Cloud className="size-3.5" />
           </span>
           <span className="text-[14px]">星云算力 Hub</span>
@@ -1196,156 +1204,223 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
       statusLeft={<span className="w-num">在线节点 {runningCount}/{hosts.length}</span>}
       statusRight={<span className="w-num">近 30 天可用率 99.96%</span>}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
-        {/* BoardUI Soft-Gray Sculpted KPI Cards with Pure-White Icon Chips */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
-            <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-accent">
-              <Server className="size-4" />
-            </span>
-            <div>
-              <div className="text-[12px] text-fg-secondary">纳管节点总数</div>
-              <div className="w-num mt-0.5 flex items-baseline gap-2 text-[22px] font-semibold tracking-[-0.025em] text-fg">
-                <span>{hosts.length} 台</span>
-                <TrendChip value="+2" direction="up" />
-              </div>
-            </div>
-          </div>
-          <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
-            <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-success-fg">
-              <Cpu className="size-4" />
-            </span>
-            <div>
-              <div className="text-[12px] text-fg-secondary">健康运行节点</div>
-              <div className="w-num mt-0.5 flex items-baseline gap-2 text-[22px] font-semibold tracking-[-0.025em] text-fg">
-                <span>{runningCount} 台</span>
-                <Chip tone="success" size="xs">在线</Chip>
-              </div>
-            </div>
-          </div>
-          <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
-            <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-warning-fg">
-              <ChartColumn className="size-4" />
-            </span>
-            <div>
-              <div className="text-[12px] text-fg-secondary">GPU 峰值利用</div>
-              <div className="w-num mt-0.5 flex items-baseline gap-2 text-[22px] font-semibold tracking-[-0.025em] text-fg">
-                <span>79.8%</span>
-                <TrendChip value="+4.2%" direction="up" />
-              </div>
-            </div>
-          </div>
-          <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">
-            <span className="w-inner-tile flex size-8 items-center justify-center rounded-[10px] text-danger-fg">
-              <ShieldCheck className="size-4" />
-            </span>
-            <div>
-              <div className="text-[12px] text-fg-secondary">高负载告警</div>
-              <div className="w-num mt-0.5 flex items-baseline gap-2 text-[22px] font-semibold tracking-[-0.025em] text-danger-fg">
-                <span>{warningCount} 台</span>
-                <Chip tone="danger" size="xs">需关注</Chip>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+        {/* Single-Surface Hairline MetricStrip */}
+        <MetricStrip
+          items={[
+            { label: "纳管节点总数", value: `${hosts.length} 台`, delta: "+2", deltaDirection: "up" },
+            { label: "健康运行节点", value: `${runningCount} 台`, meta: "在线" },
+            { label: "GPU 峰值利用", value: "79.8%", delta: "+4.2%", deltaDirection: "up" },
+            {
+              label: "高负载告警",
+              value: `${warningCount} 台`,
+              meta: warningCount > 0 ? "需关注" : "正常",
+              tone: warningCount > 0 ? "danger" : "default",
+            },
+          ]}
+        />
 
-        {/* Top Analytical Split: 8-col ComboChart + 4-col BarList & SLA Tracker */}
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <div className="xl:col-span-8">
-            <ComboChartCard
-              title="集群算力利用率与配额水位"
-              subtitle="柱体为实际峰值利用率（%），折线为已分配配额水位（%）"
-              metric={period === "24h" ? "76.4%" : period === "7d" ? "79.8%" : "73.2%"}
-              trend={{ value: "+4.2%", direction: "up" }}
-              periods={[
-                { value: "24h", label: "24h" },
-                { value: "7d", label: "7 天" },
-                { value: "30d", label: "30 天" },
-              ]}
-              periodValue={period}
-              onPeriodChange={setPeriod}
-              data={CLUSTER_TRENDS[period]}
-              indexKey="label"
-              barSeries={{ key: "compute", label: "实际利用率" }}
-              lineSeries={{ key: "quota", label: "配额水位" }}
-              height={isThumb ? 165 : 195}
-              valueFormatter={(v) => `${v}%`}
-            />
-          </div>
-
-          <div className="flex flex-col gap-4 xl:col-span-4">
-            <BarList
-              title="部门算力核时消耗排行"
-              items={[
-                { name: "大模型推理组", value: 4820 },
-                { name: "基础训练平台", value: 3940 },
-                { name: "数据平台处", value: 2180 },
-                { name: "政务服务处", value: 1460 },
+        {nav === "quota" ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[14.5px] font-semibold text-fg">部门算力配额治理</h2>
+              <span className="text-[12px] text-fg-muted">支持按业务处室弹性扩容 GPU 配额</span>
+            </div>
+            <DataTable
+              rows={quotas}
+              getRowId={(r) => r.id}
+              columns={[
+                { key: "dept", header: "归属处室", render: (r) => <span className="font-medium text-fg">{r.dept}</span> },
+                {
+                  key: "gpu",
+                  header: "GPU 卡配额",
+                  render: (r) => (
+                    <div className="flex w-44 flex-col gap-1">
+                      <div className="flex justify-between text-[11.5px]">
+                        <span className="w-num text-fg">{r.gpuUsed} / {r.gpuLimit} 卡</span>
+                        <span className="w-num text-fg-muted">{Math.round((r.gpuUsed / r.gpuLimit) * 100)}%</span>
+                      </div>
+                      <ProgressBar
+                        size="sm"
+                        showValue={false}
+                        value={Math.round((r.gpuUsed / r.gpuLimit) * 100)}
+                        tone={r.gpuUsed / r.gpuLimit >= 0.9 ? "danger" : "accent"}
+                      />
+                    </div>
+                  ),
+                },
+                { key: "cpu", header: "CPU 核配额", align: "right", render: (r) => <span className="w-num text-fg-secondary">{r.cpuCores} C</span> },
+                {
+                  key: "status",
+                  header: "水位状态",
+                  render: (r) => (
+                    <StatusDot
+                      tone={r.gpuUsed / r.gpuLimit >= 0.9 ? "warning" : "success"}
+                      label={r.gpuUsed / r.gpuLimit >= 0.9 ? "接近上限" : "充裕"}
+                    />
+                  ),
+                },
+                {
+                  key: "act",
+                  header: "",
+                  align: "right",
+                  render: (r) => (
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      onPress={() => {
+                        setQuotas((prev) =>
+                          prev.map((q) => (q.id === r.id ? { ...q, gpuLimit: q.gpuLimit + 8 } : q))
+                        );
+                        toast.success(`已为「${r.dept}」扩容 +8 卡 GPU 配额`);
+                      }}
+                    >
+                      扩容 +8 卡
+                    </Button>
+                  ),
+                },
               ]}
             />
-            <Tracker title="30 天核心集群 SLA" uptimeLabel="99.96%" data={SLA_SLOTS} />
           </div>
-        </div>
-
-        {/* Host Inventory with FacetedFilter + Bulk Selection Bar */}
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="w-56">
-                <SearchField
-                  size="sm"
-                  value={search}
-                  onChange={setSearch}
-                  placeholder="检索主机名、IP 或处室…"
-                />
-              </div>
-              <FacetedFilter
-                title="运行状态"
-                selected={statusFilters}
-                onChange={setStatusFilters}
-                options={[
-                  { value: "running", label: "运行中", count: hosts.filter((h) => h.status === "running").length },
-                  { value: "warning", label: "高负载告警", count: hosts.filter((h) => h.status === "warning").length },
-                  { value: "stopped", label: "已停机", count: hosts.filter((h) => h.status === "stopped").length },
-                ]}
-              />
+        ) : nav === "security" ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[14.5px] font-semibold text-fg">集群安全组入出站策略</h2>
+              <span className="w-num text-[12px] text-fg-muted">
+                已启用 {fwRules.filter((f) => f.enabled).length} / {fwRules.length} 条规则
+              </span>
             </div>
+            <DataTable
+              rows={fwRules}
+              getRowId={(r) => r.id}
+              columns={[
+                { key: "dir", header: "方向", render: (r) => <span className="font-medium text-fg">{r.direction}</span> },
+                { key: "proto", header: "协议与端口", render: (r) => <code className="font-mono text-[12px] text-fg">{r.proto}</code> },
+                { key: "cidr", header: "授权网段", render: (r) => <code className="font-mono text-[12px] text-fg-secondary">{r.cidr}</code> },
+                { key: "note", header: "策略备注", render: (r) => <span className="text-fg-secondary">{r.note}</span> },
+                {
+                  key: "enabled",
+                  header: "生效开关",
+                  align: "right",
+                  render: (r) => (
+                    <Switch
+                      size="sm"
+                      checked={r.enabled}
+                      onChange={(next) => {
+                        setFwRules((prev) =>
+                          prev.map((item) => (item.id === r.id ? { ...item, enabled: next } : item))
+                        );
+                        toast.info(`规则 ${r.proto} 已${next ? "启用" : "停用"}`);
+                      }}
+                    />
+                  ),
+                },
+              ]}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Top Analytical Split: 8-col ComboChart + 4-col BarList & SLA Tracker */}
+            {nav === "overview" && (
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+                <div className="xl:col-span-8">
+                  <ComboChartCard
+                    title="集群算力利用率与配额水位"
+                    subtitle="实际峰值利用率与已分配配额对比"
+                    metric={period === "24h" ? "76.4%" : period === "7d" ? "79.8%" : "73.2%"}
+                    trend={{ value: "+4.2%", direction: "up" }}
+                    periods={[
+                      { value: "24h", label: "24h" },
+                      { value: "7d", label: "7 天" },
+                      { value: "30d", label: "30 天" },
+                    ]}
+                    periodValue={period}
+                    onPeriodChange={setPeriod}
+                    data={CLUSTER_TRENDS[period]}
+                    indexKey="label"
+                    barSeries={{ key: "compute", label: "实际利用率" }}
+                    lineSeries={{ key: "quota", label: "配额水位" }}
+                    height={isThumb ? 165 : 195}
+                    valueFormatter={(v) => `${v}%`}
+                  />
+                </div>
 
-            {selectedIds.length > 0 && (
-              <div className="flex items-center gap-2 rounded-[8px] border border-border-strong bg-surface px-3 py-1">
-                <span className="w-num text-[12px] font-medium text-fg">
-                  已选 {selectedIds.length} 台
-                </span>
-                <Button variant="secondary" size="xs" onPress={handleBulkRestart}>
-                  <ArrowsRotateRight className="size-3.5" />
-                  <span>批量重启</span>
-                </Button>
-                <Button variant="danger" size="xs" onPress={() => setConfirmRelease(true)}>
-                  释放实例
-                </Button>
+                <div className="flex flex-col gap-4 xl:col-span-4">
+                  <BarList
+                    title="部门算力核时消耗排行"
+                    items={[
+                      { name: "大模型推理组", value: 4820 },
+                      { name: "基础训练平台", value: 3940 },
+                      { name: "数据平台处", value: 2180 },
+                      { name: "政务服务处", value: 1460 },
+                    ]}
+                  />
+                  <Tracker title="30 天核心集群 SLA" uptimeLabel="99.96%" data={SLA_SLOTS} />
+                </div>
               </div>
             )}
-          </div>
 
-          <DataTable
-            rows={visibleHosts}
-            columns={columns}
-            getRowId={(r) => r.id}
-            selectable
-            selectedIds={selectedIds}
-            onSelectionChange={setSelectedIds}
-          />
+            {/* Host Inventory with FacetedFilter + Bulk Selection Bar */}
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="w-56">
+                    <SearchField
+                      size="sm"
+                      value={search}
+                      onChange={setSearch}
+                      placeholder="检索主机名、IP 或处室…"
+                    />
+                  </div>
+                  <FacetedFilter
+                    title="运行状态"
+                    selected={statusFilters}
+                    onChange={setStatusFilters}
+                    options={[
+                      { value: "running", label: "运行中", count: hosts.filter((h) => h.status === "running").length },
+                      { value: "warning", label: "高负载告警", count: hosts.filter((h) => h.status === "warning").length },
+                      { value: "stopped", label: "已停机", count: hosts.filter((h) => h.status === "stopped").length },
+                    ]}
+                  />
+                </div>
 
-          <Pagination
-            page={page}
-            totalPages={Math.max(1, Math.ceil(visibleHosts.length / pageSize))}
-            totalItems={visibleHosts.length}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-            showQuickJumper
-            onChange={setPage}
-          />
-        </div>
+                {selectedIds.length > 0 && (
+                  <div className="flex items-center gap-2 rounded-[var(--w-radius-md)] border border-border-strong bg-surface px-3 py-1">
+                    <span className="w-num text-[12px] font-medium text-fg">
+                      已选 {selectedIds.length} 台
+                    </span>
+                    <Button variant="secondary" size="xs" onPress={handleBulkRestart}>
+                      <ArrowsRotateRight className="size-3.5" />
+                      <span>批量重启</span>
+                    </Button>
+                    <Button variant="danger" size="xs" onPress={() => setConfirmRelease(true)}>
+                      释放实例
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              <DataTable
+                rows={visibleHosts}
+                columns={columns}
+                getRowId={(r) => r.id}
+                selectable
+                selectedIds={selectedIds}
+                onSelectionChange={setSelectedIds}
+              />
+
+              <Pagination
+                page={page}
+                totalPages={Math.max(1, Math.ceil(visibleHosts.length / pageSize))}
+                totalItems={visibleHosts.length}
+                pageSize={pageSize}
+                onPageSizeChange={setPageSize}
+                showQuickJumper
+                onChange={setPage}
+              />
+            </div>
+          </>
+        )}
       </div>
 
       {/* Host Detail Drawer */}

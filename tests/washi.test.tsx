@@ -42,12 +42,14 @@ import {
   KpiCard,
   LineChartCard,
   ListFilterBar,
+  MetricStrip,
   MultiSelect,
   Pagination,
   PasswordInput,
   SkeletonCard,
   SkeletonTable,
   SplitButton,
+  StatusDot,
   StreamingMarkdown,
   TreeView,
   WashiErrorBoundary,
@@ -57,6 +59,7 @@ import {
   useFormField,
   useWashi,
   useWashiChat,
+  useWashiForm,
 } from "@washi/web";
 import { ActivityRail, SplitPane, WindowTitlebar, WorkbenchTabs, useGlobalShortcut } from "@washi/pc";
 import {
@@ -1414,5 +1417,132 @@ describe("Washi v3.0 flagship Web, AI & Cross-Platform primitives", () => {
     await waitFor(() => expect(mathContainer.querySelectorAll(".katex").length).toBe(2));
     expect(mathContainer.textContent).toContain("$10-$20");
     expect(mathContainer.textContent).toContain("($10) and ($20)");
+  });
+
+  it("Big-Tech & Heavy Enterprise primitives: StatusDot, MetricStrip, useWashiForm, DataTable inline edit/footer/resize & TreeView DnD cycle protection", async () => {
+    // 1. StatusDot + MetricStrip render cleanly with tabular numerals and live pulse option
+    const { container: msContainer } = render(
+      <>
+        <StatusDot tone="success" label="运行中" live />
+        <MetricStrip
+          items={[
+            { label: "月营收", value: "¥428.6 万", delta: "+12.4%", deltaDirection: "up" },
+            { label: "活跃租户", value: "1,284", meta: "同比增长" },
+          ]}
+        />
+      </>
+    );
+    expect(screen.getByText("运行中")).toBeInTheDocument();
+    expect(msContainer.querySelector("[class*='animate-ping']")).toBeTruthy();
+    expect(screen.getByText("¥428.6 万")).toBeInTheDocument();
+    expect(screen.getByText("+12.4%")).toBeInTheDocument();
+
+    // 2. DataTable inline editable cell + summary footer row + resizable column header
+    const onCommitPrice = vi.fn();
+    const { container: dtContainer } = render(
+      <DataTable
+        density="compact"
+        resizable
+        rows={[
+          { id: "r1", sku: "SKU-01", price: 100 },
+          { id: "r2", sku: "SKU-02", price: 250 },
+        ]}
+        getRowId={(r) => r.id}
+        columns={[
+          {
+            key: "sku",
+            header: "SKU",
+            render: (r) => r.sku,
+            footer: (rows) => `合计 ${rows.length} 项`,
+          },
+          {
+            key: "price",
+            header: "售价",
+            align: "right",
+            render: (r) => `¥${r.price}`,
+            editable: {
+              type: "number",
+              getValue: (r) => r.price,
+              onCommit: (row, next) => onCommitPrice(row.id, next),
+            },
+            footer: (rows) => `¥${rows.reduce((s, r) => s + r.price, 0)}`,
+          },
+        ]}
+      />
+    );
+    expect(dtContainer.querySelector("tfoot")).toBeTruthy();
+    expect(screen.getByText("合计 2 项")).toBeInTheDocument();
+    expect(screen.getByText("¥350")).toBeInTheDocument();
+    expect(dtContainer.querySelector("[aria-label='调整SKU列宽']")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("¥100"));
+    const cellInput = screen.getByRole("spinbutton");
+    fireEvent.change(cellInput, { target: { value: "180" } });
+    fireEvent.keyDown(cellInput, { key: "Enter" });
+    expect(onCommitPrice).toHaveBeenCalledWith("r1", "180");
+
+    // 3. TreeView drag-and-drop reparenting rejects dropping a node onto its own descendant
+    const onDropNode = vi.fn();
+    render(
+      <TreeView
+        draggable
+        defaultExpandedIds={["root"]}
+        onDropNode={onDropNode}
+        nodes={[
+          {
+            id: "root",
+            label: "根类目",
+            children: [{ id: "child-a", label: "子类目 A" }],
+          },
+          { id: "sibling-b", label: "同级类目 B" },
+        ]}
+      />
+    );
+    const rootNode = screen.getByText("根类目").closest("[draggable='true']")!;
+    const childNode = screen.getByText("子类目 A").closest("[draggable='true']")!;
+    const siblingNode = screen.getByText("同级类目 B").closest("[draggable='true']")!;
+    const dt = {
+      setData: vi.fn(),
+      getData: () => "root",
+      effectAllowed: "move",
+      dropEffect: "move",
+    };
+    fireEvent.dragStart(rootNode, { dataTransfer: dt });
+    fireEvent.drop(childNode, { dataTransfer: dt });
+    expect(onDropNode).not.toHaveBeenCalled();
+
+    fireEvent.dragStart(rootNode, { dataTransfer: dt });
+    fireEvent.drop(siblingNode, { dataTransfer: dt });
+    expect(onDropNode).toHaveBeenCalledWith("root", "sibling-b");
+
+    // 4. useWashiForm declarative validation + error tracking + clean submit
+    const onSubmitValid = vi.fn();
+    const { result: formHook } = renderHook(() =>
+      useWashiForm({
+        initialValues: { email: "", budget: 0 },
+        rules: {
+          email: { required: "请输入邮箱", pattern: { value: /^.+@.+\..+$/, message: "邮箱格式不正确" } },
+          budget: { min: { value: 100, message: "预算不少于 100" } },
+        },
+      })
+    );
+
+    await act(async () => {
+      const ok = await formHook.current.handleSubmit(onSubmitValid);
+      expect(ok).toBe(false);
+    });
+    expect(onSubmitValid).not.toHaveBeenCalled();
+    expect(formHook.current.errors.email).toBe("请输入邮箱");
+    expect(formHook.current.errors.budget).toBe("预算不少于 100");
+
+    act(() => {
+      formHook.current.setValue("email", "ops@washi.dev");
+      formHook.current.setValue("budget", 500);
+    });
+    await act(async () => {
+      const ok = await formHook.current.handleSubmit(onSubmitValid);
+      expect(ok).toBe(true);
+    });
+    expect(onSubmitValid).toHaveBeenCalledWith({ email: "ops@washi.dev", budget: 500 });
   });
 });

@@ -21,12 +21,14 @@ import {
   FormField,
   Input,
   ListFilterBar,
+  MetricStrip,
   MultiSelect,
   Pagination,
   PasswordInput,
   SearchField,
   Segment,
   Select,
+  StatusDot,
   Stepper,
   Switch,
   Textarea,
@@ -269,9 +271,7 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
       key: "mfa",
       header: "MFA",
       render: (r) => (
-        <Chip tone={r.mfa ? "success" : "warning"} size="xs">
-          {r.mfa ? "已绑定" : "未开启"}
-        </Chip>
+        <StatusDot tone={r.mfa ? "success" : "warning"} label={r.mfa ? "已绑定" : "未开启"} />
       ),
     },
     {
@@ -318,9 +318,10 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
       key: "risk",
       header: "敏感等级",
       render: (r) => (
-        <Chip tone={r.risk === "high" ? "danger" : r.risk === "medium" ? "warning" : "success"} size="xs">
-          {r.risk === "high" ? "高敏" : r.risk === "medium" ? "中敏" : "常规"}
-        </Chip>
+        <StatusDot
+          tone={r.risk === "high" ? "danger" : r.risk === "medium" ? "warning" : "success"}
+          label={r.risk === "high" ? "高敏" : r.risk === "medium" ? "中敏" : "常规"}
+        />
       ),
     },
   ];
@@ -334,7 +335,7 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
       variant="board"
       brand={
         <span className="flex items-center gap-2">
-          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
+          <span className="inline-flex size-6 items-center justify-center rounded-[var(--w-radius-sm)] bg-accent text-accent-fg">
             <ShieldCheck className="size-3.5" />
           </span>
           <span className="text-[14px]">鉴权中枢 IAM</span>
@@ -388,50 +389,24 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
                 onSelect={(id) => setDeptId(id)}
               />
             </aside>
-            <div className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
-              {/* BoardUI Soft-Gray Security Posture Cards */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="w-soft-panel flex items-center gap-3 p-3.5">
-                  <span className="w-inner-tile flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent">
-                    <FileText className="size-4" />
-                  </span>
-                  <div>
-                    <div className="text-[11.5px] text-fg-secondary">在册成员</div>
-                    <div className="w-num text-[20px] font-semibold text-fg">{members.length}</div>
-                  </div>
-                </div>
-                <div className="w-soft-panel flex items-center gap-3 p-3.5">
-                  <span className="w-inner-tile flex size-8 shrink-0 items-center justify-center rounded-[10px] text-success-fg">
-                    <ShieldCheck className="size-4" />
-                  </span>
-                  <div>
-                    <div className="text-[11.5px] text-fg-secondary">MFA 覆盖率</div>
-                    <div className="w-num text-[20px] font-semibold text-fg">{mfaPct}%</div>
-                  </div>
-                </div>
-                <div className="w-soft-panel flex items-center gap-3 p-3.5">
-                  <span className="w-inner-tile flex size-8 shrink-0 items-center justify-center rounded-[10px] text-warning-fg">
-                    <Clock className="size-4" />
-                  </span>
-                  <div>
-                    <div className="text-[11.5px] text-fg-secondary">待绑定 MFA</div>
-                    <div className="w-num text-[20px] font-semibold text-warning-fg">
-                      {members.filter((m) => !m.mfa).length}
-                    </div>
-                  </div>
-                </div>
-                <div className="w-soft-panel flex items-center gap-3 p-3.5">
-                  <span className="w-inner-tile flex size-8 shrink-0 items-center justify-center rounded-[10px] text-danger-fg">
-                    <ShieldCheck className="size-4" />
-                  </span>
-                  <div>
-                    <div className="text-[11.5px] text-fg-secondary">高敏审计事件</div>
-                    <div className="w-num text-[20px] font-semibold text-danger-fg">
-                      {AUDIT_LOGS.filter((a) => a.risk === "high").length}
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+              {/* Single-Surface Hairline MetricStrip */}
+              <MetricStrip
+                items={[
+                  { label: "在册成员", value: `${members.length} 人` },
+                  { label: "MFA 覆盖率", value: `${mfaPct}%` },
+                  {
+                    label: "待绑定 MFA",
+                    value: `${members.filter((m) => !m.mfa).length} 人`,
+                    tone: members.some((m) => !m.mfa) ? "warning" : "default",
+                  },
+                  {
+                    label: "高敏审计事件",
+                    value: `${AUDIT_LOGS.filter((a) => a.risk === "high").length} 条`,
+                    tone: "danger",
+                  },
+                ]}
+              />
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -817,12 +792,10 @@ export function GovAffairsWorkbenchView({ isThumb = false }: { isThumb?: boolean
       key: "status",
       header: "办件状态",
       render: (r) => (
-        <Chip
+        <StatusDot
           tone={r.status === "approved" ? "success" : r.status === "returned" ? "danger" : "accent"}
-          size="xs"
-        >
-          {r.status === "approved" ? "已办结" : r.status === "returned" ? "退回补正" : "办理中"}
-        </Chip>
+          label={r.status === "approved" ? "已办结" : r.status === "returned" ? "退回补正" : "办理中"}
+        />
       ),
     },
     { key: "deadline", header: "时限督办", align: "right", render: (r) => <span className="w-num text-[12px] text-fg-muted">{r.deadline}</span> },

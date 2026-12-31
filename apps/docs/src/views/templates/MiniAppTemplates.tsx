@@ -123,7 +123,7 @@ export function MiniRetailOrderView({ isThumb = false }: { isThumb?: boolean }) 
                   <button
                     type="button"
                     onClick={() => toast.success("已领取 ¥3 早间现萃立减券")}
-                    className="w-nav-pill-active cursor-pointer rounded-full px-3 py-1.5 text-[11.5px] font-semibold"
+                    className="cursor-pointer rounded-full bg-accent px-3 py-1.5 text-[11.5px] font-semibold text-accent-fg"
                   >
                     立即领取
                   </button>
@@ -521,6 +521,216 @@ export function MiniServiceBookingView({ isThumb = false }: { isThumb?: boolean 
                     setTab("mine");
                   }}
                 />
+              </div>
+            )}
+          </MiniPopup>
+        </div>
+      </WashiMiniProvider>
+    </MobileDeviceStage>
+  );
+}
+
+/* ==========================================================================
+ * mini-commerce-shop · 简物严选 · 品牌电商与商城小程序 (@washi/mini-app)
+ * ========================================================================== */
+
+interface ShopProduct {
+  id: string;
+  cat: "keyboard" | "audio" | "desk" | "travel";
+  name: string;
+  brief: string;
+  price: number;
+  sales: string;
+  specs: string[];
+  monogram: string;
+}
+
+const SHOP_PRODUCTS: ShopProduct[] = [
+  { id: "sp-1", cat: "keyboard", name: "铝坨坨 75% 机械键盘", brief: "CNC 阳极银 · 无线三模", price: 599, sales: "已售 2.4k", specs: ["阳极银 / 静音轴", "深空灰 / 段落轴"], monogram: "K75" },
+  { id: "sp-2", cat: "audio", name: "主动降噪头戴耳机 Pro", brief: "48dB 降噪 · 60h 续航", price: 899, sales: "已售 1.9k", specs: ["雾白标准版", "曜石黑礼盒"], monogram: "ANC" },
+  { id: "sp-3", cat: "desk", name: "双屏气动悬臂支架", brief: "承重 12kg · 隐藏理线", price: 329, sales: "已售 3.1k", specs: ["桌面夹持款", "穿孔安装款"], monogram: "ARM" },
+  { id: "sp-4", cat: "travel", name: "氮化镓 140W 桌面充", brief: "3C1A · PD3.1 快充", price: 249, sales: "已售 5.6k", specs: ["瓷白单充", "含 240W 编织线"], monogram: "GaN" },
+];
+
+export function MiniCommerceShopView({ isThumb = false }: { isThumb?: boolean }) {
+  const isDark = useIsDarkMode();
+  const [tab, setTab] = useState("home");
+  const [cat, setCat] = useState<"all" | ShopProduct["cat"]>("all");
+  const [inspectProduct, setInspectProduct] = useState<ShopProduct | null>(null);
+  const [chosenSpec, setChosenSpec] = useState("");
+  const [cart, setCart] = useState<Array<{ id: string; name: string; spec: string; price: number }>>([
+    { id: "sp-4", name: "氮化镓 140W 桌面充", spec: "瓷白单充", price: 249 },
+  ]);
+  const [orders, setOrders] = useState<Array<{ id: string; summary: string; amount: number; status: string }>>([
+    { id: "ORD-8821", summary: "双屏气动悬臂支架 ×1", amount: 329, status: "已签收" },
+  ]);
+
+  const visibleProducts = cat === "all" ? SHOP_PRODUCTS : SHOP_PRODUCTS.filter((p) => p.cat === cat);
+  const cartTotal = cart.reduce((acc, item) => acc + item.price, 0);
+
+  const openSpec = (p: ShopProduct) => {
+    setInspectProduct(p);
+    setChosenSpec(p.specs[0]);
+  };
+
+  const addCart = () => {
+    if (!inspectProduct) return;
+    setCart((prev) => [
+      ...prev,
+      { id: `${inspectProduct.id}-${Date.now()}`, name: inspectProduct.name, spec: chosenSpec || inspectProduct.specs[0], price: inspectProduct.price },
+    ]);
+    setInspectProduct(null);
+    toast.success(`已加入购物袋：${inspectProduct.name}`);
+  };
+
+  const checkout = () => {
+    if (cart.length === 0) {
+      toast.info("购物袋为空，请先选购商品");
+      return;
+    }
+    const summary = `${cart[0].name}${cart.length > 1 ? ` 等 ${cart.length} 件` : ""}`;
+    setOrders((prev) => [
+      { id: `ORD-${8822 + prev.length}`, summary, amount: cartTotal, status: "待发货" },
+      ...prev,
+    ]);
+    setCart([]);
+    setTab("orders");
+    toast.success(`下单成功，合计 ¥${cartTotal}`);
+  };
+
+  return (
+    <MobileDeviceStage
+      platformLabel="Taro 4 / 微信小程序 · Route B"
+      packageName="@washi/mini-app"
+      title="简物严选 · 品牌电商与商城小程序"
+      summary="100% 基于 @washi/mini-app 零 DOM 原语，涵盖类目金刚区、双列商品瀑布流、SKU 规格弹窗选配与吸底购物车闭环结算。"
+      capabilities={[
+        "GridMenu 类目入口一键筛选双列商品网格",
+        "MiniPopup 规格选择 + SkuActionBar 实时算价",
+        "结算自动生成订单并写入「订单」子页跟踪履约状态",
+      ]}
+      isThumb={isThumb}
+    >
+      <WashiMiniProvider theme={isDark ? "dark" : "light"} locale="zh-CN">
+        <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
+          <CapsuleNavbar title="简物严选" subtitle="官方自营 · 顺丰包邮" />
+          <NoticeBar text="满 ¥500 立减 ¥50 · 7 天无理由退换" tone="accent" />
+
+          <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+            {tab === "home" && (
+              <>
+                <GridMenu
+                  columns={4}
+                  items={[
+                    { id: "c-all", label: "全部好物", icon: <House className="size-4" />, onPress: () => setCat("all") },
+                    { id: "c-kb", label: "外设键盘", icon: <Star className="size-4" />, onPress: () => setCat("keyboard") },
+                    { id: "c-au", label: "声学耳机", icon: <Compass className="size-4" />, onPress: () => setCat("audio") },
+                    { id: "c-dk", label: "桌面效率", icon: <Ticket className="size-4" />, onPress: () => setCat("desk") },
+                  ]}
+                />
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {visibleProducts.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex flex-col justify-between gap-2 rounded-[10px] border border-border bg-surface p-2.5"
+                    >
+                      <div className="flex h-20 items-center justify-center rounded-[8px] border border-separator bg-surface-muted font-mono text-[15px] font-semibold text-fg-secondary">
+                        {p.monogram}
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <div className="line-clamp-1 text-[12.5px] font-semibold text-fg">{p.name}</div>
+                        <div className="line-clamp-1 text-[11px] text-fg-muted">{p.brief}</div>
+                      </div>
+                      <div className="flex items-center justify-between pt-0.5">
+                        <div>
+                          <div className="w-num text-[14px] font-bold text-fg">¥{p.price}</div>
+                          <div className="text-[10px] text-fg-muted">{p.sales}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openSpec(p)}
+                          className="cursor-pointer rounded-[6px] bg-accent px-2 py-1 text-[11px] font-medium text-accent-fg"
+                        >
+                          选购
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {tab === "cart" && (
+              <MiniCellGroup
+                title={`购物袋（${cart.length} 件）`}
+                items={
+                  cart.length > 0
+                    ? cart.map((item) => ({
+                        id: item.id,
+                        label: item.name,
+                        description: item.spec,
+                        value: `¥${item.price}`,
+                      }))
+                    : [{ id: "empty", label: "购物袋空空如也", description: "前往首页挑选商品", value: "去逛逛", onPress: () => setTab("home") }]
+                }
+              />
+            )}
+
+            {tab === "orders" && (
+              <MiniCellGroup
+                title={`我的订单（${orders.length} 笔）`}
+                items={orders.map((o) => ({
+                  id: o.id,
+                  label: `${o.id} · ¥${o.amount}`,
+                  description: o.summary,
+                  value: o.status,
+                }))}
+              />
+            )}
+          </div>
+
+          {(tab === "home" || tab === "cart") && (
+            <SkuActionBar
+              cartCount={cart.length}
+              priceLabel={`¥${cartTotal}`}
+              secondaryLabel="清空"
+              primaryLabel="提交订单"
+              onSecondaryPress={() => setCart([])}
+              onPrimaryPress={checkout}
+            />
+          )}
+
+          <MiniTabBar
+            activeId={tab}
+            onChange={setTab}
+            items={[
+              { id: "home", label: "商城", icon: <House className="size-4" /> },
+              { id: "cart", label: "购物袋", icon: <ShoppingCart className="size-4" />, badge: cart.length || undefined },
+              { id: "orders", label: "订单", icon: <FileText className="size-4" />, badge: orders.length || undefined },
+            ]}
+          />
+
+          <MiniPopup
+            open={Boolean(inspectProduct)}
+            onClose={() => setInspectProduct(null)}
+            title={inspectProduct ? `${inspectProduct.name} · ¥${inspectProduct.price}` : "选择规格"}
+          >
+            {inspectProduct && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div style={{ fontSize: 12, opacity: 0.7 }}>{inspectProduct.brief}</div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {inspectProduct.specs.map((sp) => (
+                    <MiniButton
+                      key={sp}
+                      label={sp}
+                      size="sm"
+                      variant={chosenSpec === sp ? "primary" : "secondary"}
+                      onClick={() => setChosenSpec(sp)}
+                    />
+                  ))}
+                </div>
+                <MiniButton label="加入购物袋" variant="primary" block onClick={addCart} />
               </div>
             )}
           </MiniPopup>

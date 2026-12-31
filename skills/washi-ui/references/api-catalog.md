@@ -1,6 +1,6 @@
 # Washi UI Complete Public API Catalog (Auto-Generated)
 
-> Generated directly from TypeScript AST (`packages/registry/api-index.json`). Total public symbols: **199**.
+> Generated directly from TypeScript AST (`packages/registry/api-index.json`). Total public symbols: **202**.
 > Never guess prop names—call MCP `washi_get_component_api({ name })` for exact prop types & defaults.
 
 ## `@washi/app` (14)
@@ -92,7 +92,7 @@
 | `space` | token | tokens | — | — |
 | `tokens` | token | tokens | — | — |
 
-## `@washi/web/core` (72)
+## `@washi/web/core` (75)
 
 | Symbol | Kind | Category | Key Props | Optional Peers |
 | --- | --- | --- | --- | --- |
@@ -111,7 +111,7 @@
 | `Button` | component | primitives | `ref?`, `variant?`, `size?`, `loading?`, `loadingDelayMs?` | — |
 | `Card` | component | primitives | `ref?`, `elevation?`, `padding?` | — |
 | `Checkbox` | component | forms | `checked?`, `defaultChecked?`, `indeterminate?`, `onChange?`, `name?` | — |
-| `Chip` | component | primitives | `ref?`, `tone?`, `size?`, `icon?` | — |
+| `Chip` | component | primitives | `ref?`, `tone?`, `appearance?`, `size?`, `icon?` | — |
 | `cn` | utility | primitives | — | — |
 | `CodeBlock` | component | data | `code`, `language?`, `filename?`, `showLineNumbers?`, `maxHeightClass?` | `shiki` |
 | `ComboBox` | component | forms | `name?`, `label?`, `description?`, `error?`, `placeholder?` | — |
@@ -137,6 +137,7 @@
 | `KanbanBoard` | component | data | `columns`, `onTaskClick?`, `onAddClick?`, `onMoveTask?`, `onReorderTask?` | — |
 | `ListFilterBar` | component | data | `children`, `advancedFilters?`, `defaultExpanded?`, `actions?`, `selectionBar?` | — |
 | `Marquee` | component | primitives | `items`, `pauseOnHover?`, `reverse?`, `durationSec?`, `className?` | — |
+| `MetricStrip` | component | primitives | `items`, `variant?`, `compact?`, `className?` | — |
 | `MultiSelect` | component | forms | `ref?`, `name?`, `label?`, `description?`, `error?` | — |
 | `NumberField` | component | forms | `ref?`, `label?`, `description?`, `error?`, `value?` | — |
 | `NumberTicker` | component | primitives | `value`, `prefix?`, `suffix?`, `decimals?`, `durationMs?` | — |
@@ -156,16 +157,18 @@
 | `SkeletonCard` | component | feedback | `lines?`, `hasHeader?`, `className?` | — |
 | `SkeletonTable` | component | feedback | `rows?`, `columns?`, `className?` | — |
 | `SplitButton` | component | primitives | `label`, `icon?`, `onPrimaryClick`, `options`, `variant?` | — |
+| `StatusDot` | component | primitives | `tone?`, `label`, `live?`, `muted?` | — |
 | `Stepper` | component | data | `steps`, `activeIndex`, `onStepClick?`, `className?` | — |
 | `Switch` | component | forms | `checked?`, `defaultChecked?`, `onChange?`, `name?`, `value?` | — |
 | `TagList` | component | feedback | `label?`, `items`, `selectedIds?`, `onSelectionChange?`, `onRemove?` | — |
 | `Textarea` | component | forms | `ref?`, `label?`, `description?`, `error?`, `variant?` | — |
 | `Timeline` | component | data | `items`, `className?` | — |
 | `TreeView` | component | data | `nodes`, `selectedId?`, `onSelect?`, `defaultExpandedIds?`, `checkable?` | — |
-| `TrendChip` | component | primitives | `value`, `direction?`, `positive?`, `className?` | — |
+| `TrendChip` | component | primitives | `value`, `direction?`, `positive?`, `appearance?`, `className?` | — |
 | `useFormField` | hook | forms | — | — |
 | `useIsDarkMode` | hook | primitives | — | — |
 | `useWashi` | hook | primitives | — | — |
+| `useWashiForm` | hook | forms | `initialValues`, `rules?`, `focusFirstError?` | — |
 | `WashiErrorBoundary` | component | feedback | `children`, `title?`, `description?`, `resetKeys?`, `onError?` | — |
 | `WashiProvider` | component | primitives | `locale?`, `density?`, `dir?`, `theme?`, `palette?` | — |
 
