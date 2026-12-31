@@ -128,7 +128,7 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
           <Button variant="secondary" size="xs" onPress={() => toast.info("已切换至企业单点登录入口")}>
             控制台登录
           </Button>
-          <Button variant="ink" size="xs" onPress={() => toast.success("已创建 14 天全功能试用工作区")}>
+          <Button variant="primary" size="xs" onPress={() => toast.success("已创建 14 天全功能试用工作区")}>
             免费开始部署
           </Button>
         </div>
@@ -136,13 +136,13 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
 
       {/* Luminous HeroUI / BoardUI Daylight Hero + Sculpted Soft-Gray Bento Live Edge Cockpit */}
       <section className="w-hero-atmosphere border-b border-separator">
-        <div className="mx-auto grid w-full max-w-[1140px] grid-cols-1 items-center gap-8 px-6 py-10 lg:grid-cols-12 lg:py-12">
+        <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-10 px-6 py-12 lg:grid-cols-12 lg:py-16">
           <div className="flex flex-col items-start gap-4 lg:col-span-5">
             <h1 className="text-[32px] font-bold leading-[1.14] tracking-[-0.03em] text-fg md:text-[38px]">
               低延迟 AI 推理与专网调度底座
             </h1>
             <p className="max-w-[44ch] text-[14.5px] leading-[23px] text-fg-secondary">
-              统一接管多模型边缘路由、敏感字段国密脱敏与全链路合规审计，让关键业务在单一声明式网关中稳定承载生产级流量。
+              多模型边缘路由、国密专线互联与全链路合规审计一体化网关。
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Button variant="primary" size="md" onPress={() => toast.success("正在初始化华东区生产工作区…")}>
@@ -170,7 +170,7 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
           </div>
 
           {/* BoardUI Sculpted Light-Mode Edge Topology Cockpit (Pure White Tiles inside Soft-Gray Shell) */}
-          <div className="w-soft-panel flex flex-col gap-3 p-3.5 shadow-raised lg:col-span-7">
+          <div className="flex flex-col gap-4 rounded-[var(--w-radius-lg)] border border-border bg-surface p-5 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
                 <span className="size-2 rounded-full bg-success" />
@@ -209,8 +209,8 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
                     type="button"
                     onClick={() => setActiveRegion(pop.id)}
                     className={cn(
-                      "w-inner-tile flex cursor-pointer flex-col gap-1.5 p-3 text-left transition-all",
-                      selected && "ring-2 ring-accent"
+                      "flex cursor-pointer flex-col gap-1.5 rounded-[var(--w-radius-md)] border border-border bg-surface p-3 text-left transition-[border-color,background-color] duration-[var(--w-dur-fast)]",
+                      selected ? "border-accent bg-accent-soft/40" : "hover:border-border-strong"
                     )}
                   >
                     <div className="flex items-center justify-between">
@@ -230,7 +230,7 @@ export function ProductLandingView({ isThumb = false }: { isThumb?: boolean }) {
               })}
             </div>
 
-            <div className="w-inner-tile grid grid-cols-3 divide-x divide-separator">
+            <div className="grid grid-cols-3 divide-x divide-border border-y border-border">
               <div className="px-3.5 py-2.5">
                 <div className="text-[11px] text-fg-muted">当前主路由节点</div>
                 <div className="mt-0.5 text-[13.5px] font-semibold text-fg">{selectedPop.name}</div>

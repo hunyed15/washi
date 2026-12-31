@@ -147,7 +147,7 @@ export function ConsoleShell({
         </header>
       )}
 
-      <div className={cn("flex min-h-0 flex-1 overflow-hidden", hasSidebar && "gap-3 p-2.5")}>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Floating Light Inset Sidebar (BoardUI Pro × HeroUI Pro signature) */}
         {hasSidebar && sidebarItems && (
           <aside
@@ -189,12 +189,12 @@ export function ConsoleShell({
                             type="button"
                             onClick={() => onNavChange?.(item.id)}
                             className={cn(
-                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[11px] px-3 py-2 text-left text-[13px] transition-all",
+                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--w-radius-md)] px-3 py-2 text-left text-[13px] transition-[background-color,color] duration-[var(--w-dur-fast)]",
                               active
                                 ? isHero
                                   ? "w-nav-pill-soft font-semibold text-fg"
                                   : "w-nav-pill-active font-medium"
-                                : "text-fg-secondary hover:bg-surface/75 hover:text-fg"
+                                : "text-fg-secondary hover:bg-surface-muted hover:text-fg"
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2.5">
@@ -205,7 +205,7 @@ export function ConsoleShell({
                                     active
                                       ? isHero
                                         ? "text-accent"
-                                        : "text-accent-fg"
+                                        : "text-accent-soft-fg"
                                       : "text-fg-muted"
                                   )}
                                 >
@@ -219,8 +219,8 @@ export function ConsoleShell({
                                 className={cn(
                                   "w-num rounded-full px-1.5 py-0.5 text-[11px] font-medium leading-none",
                                   active && !isHero
-                                    ? "bg-accent-fg/22 text-accent-fg"
-                                    : "bg-surface text-fg-secondary"
+                                    ? "bg-accent/15 text-accent-soft-fg"
+                                    : "bg-surface-muted text-fg-secondary"
                                 )}
                               >
                                 {item.badge}
@@ -246,10 +246,10 @@ export function ConsoleShell({
         {/* Open Pure-White Main Content Stage */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-surface">
           {!isGov && hasSidebar && (
-            <header className="flex h-12 shrink-0 items-center justify-between gap-3 px-3 pb-2">
+            <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-5">
               <div className="flex min-w-0 items-center gap-2.5">
                 {topTabs && topTabs.length > 0 && (
-                  <nav className="hidden items-center gap-1 rounded-full bg-canvas p-1 lg:flex">
+                  <nav className="hidden items-center gap-1 rounded-[var(--w-radius-md)] bg-surface-muted p-1 lg:flex">
                     {topTabs.map((tab) => {
                       const isActive = tab.id === activeTopTab;
                       return (
@@ -258,7 +258,7 @@ export function ConsoleShell({
                           type="button"
                           onClick={() => onTopTabChange?.(tab.id)}
                           className={cn(
-                            "flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-all",
+                            "flex cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-sm)] px-3 py-1 text-[12.5px] font-medium transition-[background-color,color] duration-[var(--w-dur-fast)]",
                             isActive
                               ? "w-nav-pill-soft text-fg"
                               : "text-fg-secondary hover:text-fg"
@@ -283,7 +283,7 @@ export function ConsoleShell({
                       value={searchValue ?? ""}
                       onChange={(e) => onSearchChange(e.target.value)}
                       placeholder={searchPlaceholder ?? "快速搜索…"}
-                      className="h-8 w-44 rounded-full border border-border bg-canvas pr-3 pl-8 text-[12.5px] text-fg placeholder:text-fg-muted focus:border-accent focus:bg-surface focus:outline-none"
+                      className="h-8 w-48 rounded-[var(--w-radius-md)] border border-border-strong bg-surface pr-3 pl-8 text-[12.5px] text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
                     />
                   </label>
                 )}
@@ -303,7 +303,7 @@ export function ConsoleShell({
             </header>
           )}
 
-          <main className="flex min-w-0 flex-1 flex-col overflow-hidden">{children}</main>
+          <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">{children}</main>
         </div>
       </div>
 

@@ -601,9 +601,9 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
       statusRight={<span className="w-num">调度队列积压 0 · 时区 Asia/Shanghai</span>}
     >
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Business Domain Tree (BoardUI Sculpted Soft Panel) */}
+        {/* Left Business Domain Tree */}
         {!isThumb && (
-          <aside className="w-soft-panel mr-3 hidden w-[212px] shrink-0 flex-col p-3 xl:flex">
+          <aside className="hidden w-[212px] shrink-0 flex-col border-r border-border bg-surface p-3 xl:flex">
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[12px] font-semibold text-fg">数据开发类目</span>
               <span className="w-inner-tile w-num rounded-full px-2 py-0.5 text-[11px] font-medium text-fg-secondary">{tasks.length}</span>
@@ -620,7 +620,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
         )}
 
         {/* Right Operations Workspace */}
-        <div className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto px-1 pb-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
           {showNotice && (
             <div className="w-qdata-notice flex items-center justify-between gap-3 rounded-[14px] px-4 py-2.5 text-[12px]">
               <div className="flex min-w-0 items-center gap-2">
@@ -1196,7 +1196,7 @@ export function CloudOpsHubView({ isThumb = false }: { isThumb?: boolean }) {
       statusLeft={<span className="w-num">在线节点 {runningCount}/{hosts.length}</span>}
       statusRight={<span className="w-num">近 30 天可用率 99.96%</span>}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-2 pb-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
         {/* BoardUI Soft-Gray Sculpted KPI Cards with Pure-White Icon Chips */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="w-soft-panel flex flex-col gap-2.5 p-3.5">

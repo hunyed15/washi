@@ -91,7 +91,7 @@ def run_check() -> int:
               return { lightAccent, lightCanvas, govAccent, washiCanvas, washiDarkAccent, washiDarkCanvas, washiDarkSuccess };
             }""")
             print("[TOKENS]", token_check)
-            if token_check["lightAccent"].lower() != "#1664e5":
+            if token_check["lightAccent"].lower() != "#165dff":
                 failures.append(f"Unexpected default light accent: {token_check['lightAccent']}")
             if token_check["govAccent"].lower() != "#1468e0":
                 failures.append(f"Unexpected gov-blue accent: {token_check['govAccent']}")
@@ -213,7 +213,7 @@ def run_check() -> int:
             ctx, page, errs = open_ctx("dark", 1440, 900)
             assert_no_overflow(page, "home-dark-1440")
             dark_bg = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--w-canvas').trim()")
-            if dark_bg.lower() != "#0b0d11":
+            if dark_bg.lower() != "#0b0c0e":
                 failures.append(f"Unexpected dark canvas token: {dark_bg}")
             else:
                 print(f"[PASS] dark canvas token = {dark_bg}")

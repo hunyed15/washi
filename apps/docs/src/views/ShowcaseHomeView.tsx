@@ -652,7 +652,7 @@ export function ShowcaseHomeView({
           <div className="flex flex-col gap-3 lg:col-span-6">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-fg">
-                AI 编程工具链（MCP v0.4 &amp; Skill）
+                AI 编程工具链（MCP v1.0.0 &amp; Skill）
               </h2>
               {onOpenAiTooling && (
                 <button
@@ -694,7 +694,7 @@ export function ShowcaseHomeView({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-separator pt-4 text-[12px] text-fg-muted">
-              <span>Washi UI · v2.3 · WCAG 2.1 AA</span>
+              <span>Washi UI · v3.0 · WCAG 2.1 AA</span>
               {onOpenFoundations && (
                 <button
                   type="button"

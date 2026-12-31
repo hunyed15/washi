@@ -61,7 +61,7 @@ export function Input({
 
   const hasGroup = Boolean(startContent || endContent);
   const pillCls = shape === "pill" && "rounded-full";
-  const frameCls = shape === "rounded" && "rounded-[8px]";
+  const frameCls = shape === "rounded" && "rounded-[var(--w-radius-md)]";
   const resolvedInvalid = Boolean(error) || Boolean(fieldCtx?.invalid);
   const resolvedRequired = required ?? fieldCtx?.required;
   const inputId = props.id ?? (!label ? fieldCtx?.id : undefined);

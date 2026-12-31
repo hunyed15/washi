@@ -108,7 +108,7 @@
 | `BadgeAnchor` | component | feedback | `count?`, `max?`, `showZero?`, `dot?`, `tone?` | — |
 | `BottomTabBar` | component | primitives | `items`, `activeId`, `onChange`, `className?` | — |
 | `Breadcrumbs` | component | navigation | `items`, `className?` | — |
-| `Button` | component | primitives | `ref?`, `variant?`, `size?`, `loading?`, `iconOnly?` | — |
+| `Button` | component | primitives | `ref?`, `variant?`, `size?`, `loading?`, `loadingDelayMs?` | — |
 | `Card` | component | primitives | `ref?`, `elevation?`, `padding?` | — |
 | `Checkbox` | component | forms | `checked?`, `defaultChecked?`, `indeterminate?`, `onChange?`, `name?` | — |
 | `Chip` | component | primitives | `ref?`, `tone?`, `size?`, `icon?` | — |

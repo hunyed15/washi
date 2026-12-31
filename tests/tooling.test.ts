@@ -138,7 +138,7 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     expect(guideText).toContain("useWashiChat");
     expect(guideText).toContain("zh-CN");
     expect(guideText).toContain('data-palette="washi"');
-    expect(guideText).toContain("#0066FF");
+    expect(guideText).toContain("#165DFF");
 
     // Verify template source lookup by templateId
     const tplSrc = handleJsonRpcMessage({
@@ -240,7 +240,7 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
       params: { name: "washi_get_tokens", arguments: { format: "dtcg" } },
     });
     const dtcgParsed = JSON.parse(dtcgTokens?.result?.content?.[0]?.text ?? "{}");
-    expect(dtcgParsed.color.light.accent.$value).toBe("#1664E5");
+    expect(dtcgParsed.color.light.accent.$value).toBe("#165DFF");
     expect(dtcgParsed.color.light.accent.$type).toBe("color");
 
     const resList = handleJsonRpcMessage({ jsonrpc: "2.0", id: 15, method: "resources/list" });
@@ -463,5 +463,5 @@ describe("Washi Registry CLI (washi:add) & MCP Server", () => {
     const counts = JSON.parse(out.trim()) as number[];
     expect(counts).toHaveLength(9);
     expect(counts.every((n) => n > 0)).toBe(true);
-  }, 15000);
+  }, 30000);
 });

@@ -4,7 +4,7 @@
     "$type": "color",
     "light": {
       "canvas": {
-        "$value": "#F5F6F8",
+        "$value": "#F2F3F5",
         "$type": "color"
       },
       "surface": {
@@ -12,11 +12,11 @@
         "$type": "color"
       },
       "surfaceMuted": {
-        "$value": "#ECEEF3",
+        "$value": "#EBEDF0",
         "$type": "color"
       },
       "surfaceHover": {
-        "$value": "#E3E6EE",
+        "$value": "#E5E6EB",
         "$type": "color"
       },
       "overlay": {
@@ -24,35 +24,35 @@
         "$type": "color"
       },
       "border": {
-        "$value": "rgba(15, 23, 42, 0.085)",
+        "$value": "#E5E6EB",
         "$type": "color"
       },
       "borderStrong": {
-        "$value": "rgba(15, 23, 42, 0.16)",
+        "$value": "#C9CDD4",
         "$type": "color"
       },
       "separator": {
-        "$value": "rgba(15, 23, 42, 0.065)",
+        "$value": "#F0F1F5",
         "$type": "color"
       },
       "fg": {
-        "$value": "#0F172A",
+        "$value": "#1D2129",
         "$type": "color"
       },
       "fgSecondary": {
-        "$value": "#364152",
+        "$value": "#4E5969",
         "$type": "color"
       },
       "fgMuted": {
-        "$value": "#546075",
+        "$value": "#606875",
         "$type": "color"
       },
       "accent": {
-        "$value": "#1664E5",
+        "$value": "#165DFF",
         "$type": "color"
       },
       "accentHover": {
-        "$value": "#1052C6",
+        "$value": "#0E42D2",
         "$type": "color"
       },
       "accentFg": {
@@ -60,11 +60,11 @@
         "$type": "color"
       },
       "accentSoft": {
-        "$value": "rgba(22, 100, 229, 0.09)",
+        "$value": "rgba(22, 93, 255, 0.08)",
         "$type": "color"
       },
       "accentSoftFg": {
-        "$value": "#1052C6",
+        "$value": "#0E42D2",
         "$type": "color"
       },
       "success": {
@@ -104,69 +104,69 @@
         "$type": "color"
       },
       "focus": {
-        "$value": "#1664E5",
+        "$value": "#165DFF",
         "$type": "color"
       },
       "bubble": {
-        "$value": "#ECEFF5",
+        "$value": "#ECEEF2",
         "$type": "color"
       },
       "scrim": {
-        "$value": "rgba(15, 23, 42, 0.42)",
+        "$value": "rgba(29, 33, 41, 0.45)",
         "$type": "color"
       }
     },
     "dark": {
       "canvas": {
-        "$value": "#0B0D11",
+        "$value": "#0B0C0E",
         "$type": "color"
       },
       "surface": {
-        "$value": "#111318",
+        "$value": "#131418",
         "$type": "color"
       },
       "surfaceMuted": {
-        "$value": "#161920",
+        "$value": "#1B1D24",
         "$type": "color"
       },
       "surfaceHover": {
-        "$value": "#1C2029",
+        "$value": "#242730",
         "$type": "color"
       },
       "overlay": {
-        "$value": "#181B22",
+        "$value": "#1A1C23",
         "$type": "color"
       },
       "border": {
-        "$value": "rgba(255, 255, 255, 0.105)",
+        "$value": "rgba(255, 255, 255, 0.14)",
         "$type": "color"
       },
       "borderStrong": {
-        "$value": "rgba(255, 255, 255, 0.20)",
+        "$value": "rgba(255, 255, 255, 0.24)",
         "$type": "color"
       },
       "separator": {
-        "$value": "rgba(255, 255, 255, 0.08)",
+        "$value": "rgba(255, 255, 255, 0.09)",
         "$type": "color"
       },
       "fg": {
-        "$value": "#F4F6FA",
+        "$value": "#F2F3F5",
         "$type": "color"
       },
       "fgSecondary": {
-        "$value": "#B1B8C7",
+        "$value": "#B4B8C2",
         "$type": "color"
       },
       "fgMuted": {
-        "$value": "#9099AD",
+        "$value": "#8E95A2",
         "$type": "color"
       },
       "accent": {
-        "$value": "#2563EB",
+        "$value": "#2667FF",
         "$type": "color"
       },
       "accentHover": {
-        "$value": "#1D4ED8",
+        "$value": "#1D53D6",
         "$type": "color"
       },
       "accentFg": {
@@ -174,11 +174,11 @@
         "$type": "color"
       },
       "accentSoft": {
-        "$value": "rgba(37, 99, 235, 0.18)",
+        "$value": "rgba(38, 103, 255, 0.18)",
         "$type": "color"
       },
       "accentSoftFg": {
-        "$value": "#93C5FD",
+        "$value": "#93B8FF",
         "$type": "color"
       },
       "success": {
@@ -218,15 +218,15 @@
         "$type": "color"
       },
       "focus": {
-        "$value": "#3B82F6",
+        "$value": "#4080FF",
         "$type": "color"
       },
       "bubble": {
-        "$value": "#1C2029",
+        "$value": "#242730",
         "$type": "color"
       },
       "scrim": {
-        "$value": "rgba(0, 0, 0, 0.6)",
+        "$value": "rgba(0, 0, 0, 0.62)",
         "$type": "color"
       }
     },
@@ -551,27 +551,27 @@
   },
   "radius": {
     "xs": {
-      "$value": "4px",
+      "$value": "2px",
       "$type": "dimension"
     },
     "sm": {
-      "$value": "8px",
+      "$value": "4px",
       "$type": "dimension"
     },
     "md": {
-      "$value": "10px",
+      "$value": "6px",
       "$type": "dimension"
     },
     "lg": {
-      "$value": "12px",
+      "$value": "8px",
       "$type": "dimension"
     },
     "xl": {
-      "$value": "14px",
+      "$value": "10px",
       "$type": "dimension"
     },
     "2xl": {
-      "$value": "18px",
+      "$value": "12px",
       "$type": "dimension"
     },
     "full": {

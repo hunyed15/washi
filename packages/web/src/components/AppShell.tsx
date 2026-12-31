@@ -77,7 +77,7 @@ export function AppShell({
       {sidebarOpen && (
         <aside
           aria-label={messages.mainNav}
-          className="hidden h-full w-[var(--w-sidebar)] shrink-0 flex-col border-r border-separator bg-canvas md:flex"
+          className="hidden h-full w-[var(--w-sidebar)] shrink-0 flex-col border-r border-border bg-surface md:flex"
         >
           {sidebar}
         </aside>
@@ -111,7 +111,7 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header
           data-tauri-drag-region=""
-          className="flex h-13 shrink-0 items-center justify-between gap-3 px-4 md:px-6"
+          className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-5 md:px-6"
         >
           {header}
         </header>
@@ -122,9 +122,9 @@ export function AppShell({
           {inspector && inspectorOpen && (
             <aside
               aria-label={messages.inspector}
-              className="hidden h-full w-[var(--w-inspector)] shrink-0 pb-4 pr-4 xl:flex"
+              className="hidden h-full w-[var(--w-inspector)] shrink-0 border-l border-border bg-surface xl:flex"
             >
-              <div className="w-paper flex h-full w-full flex-col overflow-hidden rounded-[14px]">
+              <div className="flex h-full w-full flex-col overflow-hidden">
                 {inspector}
               </div>
             </aside>

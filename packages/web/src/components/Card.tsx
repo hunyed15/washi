@@ -14,9 +14,9 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const padMap = {
   none: "p-0",
-  sm: "p-3.5",
-  md: "p-4",
-  lg: "p-5",
+  sm: "p-4",
+  md: "p-5",
+  lg: "p-6",
 };
 
 function CardRoot({ ref, elevation = "paper", padding = "md", className, children, ...props }: CardProps) {
@@ -26,10 +26,10 @@ function CardRoot({ ref, elevation = "paper", padding = "md", className, childre
       {...props}
       variant={elevation === "muted" ? "secondary" : "default"}
       className={cn(
-        "rounded-[14px] border-0 gap-3 text-fg transition-[box-shadow,background-color] duration-[var(--w-dur-fast)]",
+        "rounded-[var(--w-radius-lg)] border border-border gap-3 text-fg transition-[box-shadow,border-color,background-color] duration-[var(--w-dur-fast)]",
         elevation === "muted"
-          ? "bg-surface-muted shadow-[0_0_0_1px_var(--w-border)]"
-          : "w-paper",
+          ? "bg-surface-muted"
+          : "bg-surface",
         elevation === "raised" && "shadow-raised",
         padMap[padding],
         className

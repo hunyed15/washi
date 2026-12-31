@@ -379,7 +379,7 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {tab === "members" && (
           <>
-            <aside className="w-soft-panel mr-3 hidden w-[214px] shrink-0 flex-col p-3 xl:flex">
+            <aside className="hidden w-[214px] shrink-0 flex-col border-r border-border bg-surface p-3 xl:flex">
               <div className="mb-2 px-1 text-[12px] font-semibold text-fg">组织架构树</div>
               <TreeView
                 nodes={ORG_TREE}
@@ -388,7 +388,7 @@ export function RbacIamConsoleView({ isThumb: _isThumb = false }: { isThumb?: bo
                 onSelect={(id) => setDeptId(id)}
               />
             </aside>
-            <div className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto px-1 pb-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
               {/* BoardUI Soft-Gray Security Posture Cards */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="w-soft-panel flex items-center gap-3 p-3.5">

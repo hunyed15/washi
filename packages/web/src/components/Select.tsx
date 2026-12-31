@@ -78,7 +78,7 @@ export function Select<T extends string = string>({
 
       <HeroSelect.Trigger
         className={cn(
-          "rounded-[8px]",
+          "rounded-[var(--w-radius-md)]",
           size === "sm"
             ? "h-[var(--w-h-sm)] min-h-[var(--w-h-sm)] py-1 text-[13px]"
             : "h-[var(--w-h-md)] min-h-[var(--w-h-md)] py-1.5 text-[13.5px]"

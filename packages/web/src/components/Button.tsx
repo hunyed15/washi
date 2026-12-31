@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import { useEffect, useState, type ReactNode, type Ref } from "react";
 import {
   Button as HeroButton,
   Spinner,
@@ -25,8 +25,10 @@ export interface ButtonProps
   ref?: Ref<HTMLButtonElement>;
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** Convenience loading flag (sets pending + disabled and shows inline spinner) */
+  /** Convenience loading flag (grace period before spinner, zero layout shift, keeps focus) */
   loading?: boolean;
+  /** Grace period in ms before showing spinner on fast requests (interior.dev discipline) */
+  loadingDelayMs?: number;
   iconOnly?: boolean;
   isIconOnly?: boolean;
   className?: string;
@@ -47,21 +49,46 @@ const heroVariantMap: Record<
   danger: "danger",
 };
 
+/**
+ * Delay showing spinner briefly (default 120ms) so fast requests never flash a spinner.
+ */
+function useDelayedPending(pending: boolean, delayMs: number): boolean {
+  const [showSpinner, setShowSpinner] = useState(false);
+
+  useEffect(() => {
+    if (!pending) {
+      setShowSpinner(false);
+      return;
+    }
+    if (delayMs <= 0) {
+      setShowSpinner(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowSpinner(true), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [pending, delayMs]);
+
+  return pending && showSpinner;
+}
+
 export function Button({
   ref,
   variant = "secondary",
   size = "sm",
   loading = false,
+  loadingDelayMs = 120,
   isPending,
   isDisabled,
   iconOnly = false,
   isIconOnly = false,
+  onPress,
   className,
   children,
   ...props
 }: ButtonProps) {
   const onlyIcon = iconOnly || isIconOnly;
   const pending = Boolean(loading || isPending);
+  const showSpinner = useDelayedPending(pending, loadingDelayMs);
   const heroSize: NonNullable<HeroButtonProps["size"]> =
     size === "xs" ? "sm" : size;
 
@@ -72,10 +99,17 @@ export function Button({
       variant={heroVariantMap[variant]}
       size={heroSize}
       isPending={pending}
-      isDisabled={isDisabled || pending}
+      isDisabled={isDisabled}
+      aria-busy={pending || undefined}
+      onPress={(e) => {
+        // Prevent duplicate submissions while keeping keyboard focus intact
+        if (pending) return;
+        onPress?.(e);
+      }}
       isIconOnly={onlyIcon}
       className={cn(
-        "w-touch-target rounded-[8px] font-medium leading-none transition-[background-color,box-shadow,border-color,color] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)]",
+        "relative w-touch-target rounded-[var(--w-radius-md)] font-medium leading-none transition-[background-color,box-shadow,border-color,color] duration-[var(--w-dur-fast)] ease-[var(--w-ease-out)]",
+        pending && "cursor-progress",
         variant === "primary" && "w-btn-primary",
         variant === "ink" && "w-btn-ink",
         (variant === "secondary" || variant === "outline") && "w-btn-secondary",
@@ -99,8 +133,23 @@ export function Button({
         className
       )}
     >
-      {pending && <Spinner size="sm" color="current" className="shrink-0" />}
-      {children}
+      {/* Keep original label/icon in flow to reserve exact width (zero layout shift) */}
+      <span
+        className={cn(
+          "inline-flex items-center justify-center [gap:inherit]",
+          showSpinner && "invisible"
+        )}
+      >
+        {children}
+      </span>
+      {showSpinner && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        >
+          <Spinner size="sm" color="current" className="shrink-0" />
+        </span>
+      )}
     </HeroButton>
   );
 }

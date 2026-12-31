@@ -1564,7 +1564,7 @@
       "category": "tokens",
       "file": "packages/tokens/src/tokens.ts",
       "line": 12,
-      "description": "Washi design tokens — single source of truth. Craft direction (Neutral-Modern Enterprise Precision): - Achromatic neutral canvas (#F7F7F8) + pure white surfaces (#FFFFFF) separated by crisp 6% hairline rings and light grounding shadows (zero yellow tint, zero washed-out blue-gray). - Sharp technical geometry: 8px controls/inputs, 12px-14px cards/overlays, 600-weight headings. - High-clarity enterprise blue (#0066FF) & obsidian (#111214) CTAs, slate-first charts. - Inter Variable + PingFang SC / Noto Sans SC (never Microsoft YaHei, never serif in UI).",
+      "description": "Washi design tokens — single source of truth (v3.0). Craft direction (Crisp Enterprise Precision — Arco Design Pro × Baidu Cloud): - Clean neutral cold-gray canvas (#F2F3F5) + pure white surfaces (#FFFFFF) separated by crisp 1px neutral borders (#E5E6EB) and restrained ink grounding shadows. - Tight enterprise geometry: 4px-6px controls/inputs, 8px cards, 10px overlays, 600-weight headings & KPIs. - High-contrast authoritative tech blue (#165DFF, WCAG AA >= 5.1:1 with white) & charcoal ink (#1D2129). - Inter Variable + PingFang SC / Noto Sans SC (never Microsoft YaHei, never serif in UI).",
       "props": [],
       "peerDeps": [],
       "snippet": "import { palette } from \"@washi/tokens\";"
@@ -2766,7 +2766,7 @@
       "platform": "web",
       "category": "primitives",
       "file": "packages/web/src/components/Button.tsx",
-      "line": 50,
+      "line": 74,
       "props": [
         {
           "name": "ref",
@@ -2790,7 +2790,14 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Convenience loading flag (sets pending + disabled and shows inline spinner)"
+          "description": "Convenience loading flag (grace period before spinner, zero layout shift, keeps focus)"
+        },
+        {
+          "name": "loadingDelayMs",
+          "type": "number",
+          "required": false,
+          "defaultValue": "120",
+          "description": "Grace period in ms before showing spinner on fast requests (interior.dev discipline)"
         },
         {
           "name": "iconOnly",

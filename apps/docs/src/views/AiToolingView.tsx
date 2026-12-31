@@ -114,7 +114,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
   {
     name: "washi_get_guidelines",
     tag: "规范护栏",
-    summary: "一次性返回权威 v2.2 DESIGN.md 与 SKILL.md（含双材质色阶、unslop 与 CJK 排版规范），让智能体自动对齐红线。",
+    summary: "一次性返回权威 v3.0 DESIGN.md 与 SKILL.md（含双材质色阶、unslop 与 CJK 排版规范），让智能体自动对齐红线。",
     params: "无必填参数（{}）",
     sampleCall: `{
   "jsonrpc": "2.0",
@@ -122,7 +122,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
   "method": "tools/call",
   "params": { "name": "washi_get_guidelines", "arguments": {} }
 }`,
-    sampleResponse: `# Washi 设计规范（DESIGN.md · v2.2）
+    sampleResponse: `# Washi 设计规范（DESIGN.md · v3.0）
 - 双材质色阶：optical（瓷白） / washi（和纸暖白 + 靛蓝）
 - WCAG 2.1 AA 对比度达标 + unslop + CJK 600 标题字重
 - Route B 真跨端零 DOM 隔离
@@ -327,7 +327,7 @@ export function AiToolingView({ onOpenComponents, onOpenFoundations }: AiTooling
               零依赖本地 MCP Server：让 AI 读真实源码，而不是猜 API
             </h2>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-[6px] bg-fill px-2.5 py-1 font-mono text-[11.5px] text-fg-secondary">
-              @washi/mcp-server v0.3.0 · stdio · 6 tools + 4 resources
+              @washi/mcp-server v1.0.0 · stdio · 10 tools + 7 resources + 4 prompts
             </span>
           </div>
 

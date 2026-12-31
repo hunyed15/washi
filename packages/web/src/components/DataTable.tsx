@@ -265,7 +265,7 @@ export function DataTable<T>({
                   setPage(1);
                 }}
                 placeholder={searchPlaceholder ?? messages.searchPlaceholder}
-                className="w-field-surface h-8 w-56 rounded-[8px] pr-8 pl-8 text-[13px] text-fg placeholder:text-fg-muted focus:shadow-[0_0_0_2px_var(--w-focus)] focus:outline-none"
+                className="h-8 w-56 rounded-[var(--w-radius-md)] border border-border-strong bg-surface pr-8 pl-8 text-[13px] text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
               />
               {query && (
                 <button
@@ -294,7 +294,7 @@ export function DataTable<T>({
                   type="button"
                   aria-expanded={colMenuOpen}
                   onClick={() => setColMenuOpen((o) => !o)}
-                  className="w-paper inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-medium text-fg-secondary hover:text-fg"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-md)] border border-border bg-surface px-2.5 text-[12px] font-medium text-fg-secondary hover:border-border-strong hover:text-fg"
                 >
                   <Sliders className="size-3.5" />
                   <span>{messages.columns}</span>
@@ -367,7 +367,7 @@ export function DataTable<T>({
           <table className="w-full min-w-[520px] border-collapse text-left">
             <thead className={cn(virtualized && "sticky top-0 z-20")}>
               {table.getHeaderGroups().map((hg) => (
-                <tr key={hg.id} className="border-b border-separator bg-surface-muted/45">
+                <tr key={hg.id} className="border-b border-border bg-surface-muted">
                   {renderSubRow && <th className="w-9 px-2 py-2.5" aria-label="展开" />}
                   {selectable && (
                     <th className="w-10 px-3.5 py-2.5">
@@ -395,7 +395,7 @@ export function DataTable<T>({
                         }
                         style={sticky ? { left: stickyOffsetPx } : undefined}
                         className={cn(
-                          "px-3.5 py-2.5 text-[12px] font-medium text-fg-secondary",
+                          "px-3.5 py-2.5 text-[12.5px] font-semibold text-fg-secondary",
                           meta?.align === "right" && "text-right",
                           meta?.widthClass,
                           sticky && "sticky z-10 bg-surface-muted"

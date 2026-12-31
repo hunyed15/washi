@@ -1,44 +1,44 @@
 /**
- * Washi design tokens — single source of truth.
+ * Washi design tokens — single source of truth (v3.0).
  *
- * Craft direction (Neutral-Modern Enterprise Precision):
- * - Achromatic neutral canvas (#F7F7F8) + pure white surfaces (#FFFFFF) separated by
- *   crisp 6% hairline rings and light grounding shadows (zero yellow tint, zero washed-out blue-gray).
- * - Sharp technical geometry: 8px controls/inputs, 12px-14px cards/overlays, 600-weight headings.
- * - High-clarity enterprise blue (#0066FF) & obsidian (#111214) CTAs, slate-first charts.
+ * Craft direction (Crisp Enterprise Precision — Arco Design Pro × Baidu Cloud):
+ * - Clean neutral cold-gray canvas (#F2F3F5) + pure white surfaces (#FFFFFF) separated by
+ *   crisp 1px neutral borders (#E5E6EB) and restrained ink grounding shadows.
+ * - Tight enterprise geometry: 4px-6px controls/inputs, 8px cards, 10px overlays, 600-weight headings & KPIs.
+ * - High-contrast authoritative tech blue (#165DFF, WCAG AA >= 5.1:1 with white) & charcoal ink (#1D2129).
  * - Inter Variable + PingFang SC / Noto Sans SC (never Microsoft YaHei, never serif in UI).
  */
 
 export const palette = {
   ink: {
     0: "#FFFFFF",
-    25: "#FAFBFD",
-    50: "#F5F6F8",
-    100: "#ECEEF3",
-    150: "#E3E6EE",
-    200: "#D5DAE4",
-    300: "#BCC4D4",
-    400: "#8B95A9",
-    500: "#546075",
-    600: "#364152",
-    700: "#1E293B",
-    800: "#1C2029",
-    850: "#161920",
-    900: "#111318",
-    950: "#0B0D11",
+    25: "#FAFBFC",
+    50: "#F2F3F5",
+    100: "#EBEDF0",
+    150: "#E5E6EB",
+    200: "#D5D8DE",
+    300: "#C9CDD4",
+    400: "#86909C",
+    500: "#606875",
+    600: "#4E5969",
+    700: "#272E3B",
+    800: "#242730",
+    850: "#1B1D24",
+    900: "#131418",
+    950: "#0B0C0E",
   },
-  /** Authoritative enterprise cobalt blue (WCAG AA 5.27:1 with white text, crisp on Windows LCD) */
+  /** Authoritative enterprise tech blue (#165DFF, WCAG AA >= 5.1:1 with white text) */
   ai: {
-    50: "#ECF3FE",
-    100: "#D7E6FD",
-    200: "#B0CDFB",
-    300: "#7DAEF8",
-    400: "#4788F0",
-    500: "#1664E5",
-    600: "#1052C6",
-    700: "#0D42A3",
-    800: "#0A3380",
-    900: "#07245C",
+    50: "#E8F3FF",
+    100: "#CFE4FF",
+    200: "#9EC4FF",
+    300: "#6AA1FF",
+    400: "#4080FF",
+    500: "#165DFF",
+    600: "#0E42D2",
+    700: "#0A30A6",
+    800: "#07227A",
+    900: "#041652",
   },
   green: { 50: "#E8F7F0", 500: "#10B981", 600: "#059669", 700: "#046C4A" },
   amber: { 50: "#FEF4E8", 500: "#E06F1F", 600: "#C25912", 700: "#9A420B" },
@@ -86,16 +86,16 @@ export const color: { light: Theme; dark: Theme } = {
     surfaceMuted: p.ink[100],
     surfaceHover: p.ink[150],
     overlay: p.ink[0],
-    border: "rgba(15, 23, 42, 0.085)",
-    borderStrong: "rgba(15, 23, 42, 0.16)",
-    separator: "rgba(15, 23, 42, 0.065)",
-    fg: "#0F172A",
+    border: "#E5E6EB",
+    borderStrong: "#C9CDD4",
+    separator: "#F0F1F5",
+    fg: "#1D2129",
     fgSecondary: p.ink[600],
     fgMuted: p.ink[500],
     accent: p.ai[500],
     accentHover: p.ai[600],
     accentFg: "#FFFFFF",
-    accentSoft: "rgba(22, 100, 229, 0.09)",
+    accentSoft: "rgba(22, 93, 255, 0.08)",
     accentSoftFg: p.ai[600],
     success: p.green[500],
     successSoft: p.green[50],
@@ -107,26 +107,26 @@ export const color: { light: Theme; dark: Theme } = {
     dangerSoft: p.red[50],
     dangerFg: p.red[700],
     focus: p.ai[500],
-    bubble: "#ECEFF5",
-    scrim: "rgba(15, 23, 42, 0.42)",
+    bubble: "#ECEEF2",
+    scrim: "rgba(29, 33, 41, 0.45)",
   },
   dark: {
     canvas: p.ink[950],
     surface: p.ink[900],
     surfaceMuted: p.ink[850],
     surfaceHover: p.ink[800],
-    overlay: "#181B22",
-    border: "rgba(255, 255, 255, 0.105)",
-    borderStrong: "rgba(255, 255, 255, 0.20)",
-    separator: "rgba(255, 255, 255, 0.08)",
-    fg: "#F4F6FA",
-    fgSecondary: "#B1B8C7",
-    fgMuted: "#9099AD",
-    accent: "#2563EB",
-    accentHover: "#1D4ED8", // WCAG AA 5.17:1+ with #FFFFFF
+    overlay: "#1A1C23",
+    border: "rgba(255, 255, 255, 0.14)",
+    borderStrong: "rgba(255, 255, 255, 0.24)",
+    separator: "rgba(255, 255, 255, 0.09)",
+    fg: "#F2F3F5",
+    fgSecondary: "#B4B8C2",
+    fgMuted: "#8E95A2",
+    accent: "#2667FF",
+    accentHover: "#1D53D6", // WCAG AA >= 4.6:1 with #FFFFFF
     accentFg: "#FFFFFF",
-    accentSoft: "rgba(37, 99, 235, 0.18)",
-    accentSoftFg: "#93C5FD",
+    accentSoft: "rgba(38, 103, 255, 0.18)",
+    accentSoftFg: "#93B8FF",
     success: "#20C990",
     successSoft: "rgba(32, 201, 144, 0.14)",
     successFg: "#73E6BF",
@@ -136,9 +136,9 @@ export const color: { light: Theme; dark: Theme } = {
     danger: "#D92D3E",
     dangerSoft: "rgba(217, 45, 62, 0.16)",
     dangerFg: "#FCA5AD",
-    focus: "#3B82F6",
+    focus: "#4080FF",
     bubble: p.ink[800],
-    scrim: "rgba(0, 0, 0, 0.6)",
+    scrim: "rgba(0, 0, 0, 0.62)",
   },
 };
 
@@ -153,12 +153,12 @@ export const iris = {
 };
 
 export const radius = {
-  xs: 4,
-  sm: 8,
-  md: 10,
-  lg: 12,
-  xl: 14,
-  "2xl": 18,
+  xs: 2,
+  sm: 4,
+  md: 6,
+  lg: 8,
+  xl: 10,
+  "2xl": 12,
   full: 9999,
 } as const;
 
@@ -185,14 +185,14 @@ export const font = {
 
 export const shadow = {
   light: {
-    /** Crisp neutral hairline ring + grounded surface separation */
-    paper: "0 0 0 1px rgba(15, 23, 42, 0.095), 0 1px 3px 0 rgba(15, 23, 42, 0.055)",
-    field: "0 0 0 1px rgba(15, 23, 42, 0.18), 0 1px 2px 0 rgba(15, 23, 42, 0.04)",
-    raised: "0 0 0 1px rgba(15, 23, 42, 0.105), 0 6px 18px -6px rgba(15, 23, 42, 0.10)",
-    studio: "0 0 0 1px rgba(15, 23, 42, 0.10), 0 10px 24px -8px rgba(15, 23, 42, 0.11)",
-    glass: "0 0 0 1px rgba(15, 23, 42, 0.085), 0 4px 14px -6px rgba(15, 23, 42, 0.07)",
-    overlay: "0 0 0 1px rgba(15, 23, 42, 0.12), 0 16px 36px -10px rgba(15, 23, 42, 0.16)",
-    thumb: "0 0 0 1px rgba(15, 23, 42, 0.10), 0 1px 2px 0 rgba(15, 23, 42, 0.08)",
+    /** Crisp 1px neutral border + minimal ink grounding (zero diffused glow) */
+    paper: "0 0 0 1px #E5E6EB",
+    field: "0 0 0 1px #D5D8DE",
+    raised: "0 0 0 1px #E5E6EB, 0 4px 12px -4px rgba(29, 33, 41, 0.08)",
+    studio: "0 0 0 1px #E5E6EB, 0 6px 18px -6px rgba(29, 33, 41, 0.09)",
+    glass: "0 0 0 1px #E5E6EB, 0 2px 8px -2px rgba(29, 33, 41, 0.06)",
+    overlay: "0 0 0 1px #D5D8DE, 0 12px 32px -8px rgba(29, 33, 41, 0.14)",
+    thumb: "0 0 0 1px rgba(29, 33, 41, 0.12), 0 1px 2px 0 rgba(29, 33, 41, 0.06)",
   },
   dark: {
     /** Anodized dark-mode rim-light: crisp 1px top catchlight + subtle border + deep grounding */
@@ -217,7 +217,7 @@ export const motion = {
 } as const;
 
 export const size = {
-  /** HeroUI v3 tight micro-scale heights (sm=32, md=36, lg=40) */
+  /** Enterprise control heights aligned to Arco Design Pro (sm=32, md=36, lg=40) */
   comfortable: { xs: 26, sm: 32, md: 36, lg: 40 },
   compact: { xs: 24, sm: 28, md: 32, lg: 36 },
   touchMin: 44,

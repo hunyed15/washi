@@ -66,8 +66,8 @@
   /* Geometry, typography & elevation */
   --el-font-family: var(--w-font-sans);
   --el-font-size-base: 14px;
-  --el-border-radius-base: var(--w-radius-sm, 8px);
-  --el-border-radius-small: 6px;
+  --el-border-radius-base: var(--w-radius-md, 6px);
+  --el-border-radius-small: var(--w-radius-sm, 4px);
   --el-box-shadow-light: var(--w-shadow-paper);
   --el-box-shadow: var(--w-shadow-raised);
   --el-box-shadow-dark: var(--w-shadow-overlay);
@@ -97,7 +97,7 @@ body {
 .w-paper {
   background-color: var(--w-surface);
   box-shadow: var(--w-shadow-paper);
-  border-radius: var(--w-radius-xl, 14px);
+  border-radius: var(--w-radius-lg, 8px);
 }
 
 .w-optical-tray {
@@ -150,23 +150,28 @@ body {
   background-color: #edf4ff;
 }
 
+/* Clean enterprise KPI surfaces (no radial gradient washes) */
 .w-gov-kpi-blue {
-  background: radial-gradient(circle at 100% 100%, rgba(22, 119, 255, 0.12) 0%, var(--w-surface) 58%);
+  background-color: var(--w-surface);
+  border-left: 3px solid var(--w-accent);
   box-shadow: var(--w-shadow-paper);
 }
 
 .w-gov-kpi-green {
-  background: radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.12) 0%, var(--w-surface) 58%);
+  background-color: var(--w-surface);
+  border-left: 3px solid var(--w-success);
   box-shadow: var(--w-shadow-paper);
 }
 
 .w-gov-kpi-amber {
-  background: radial-gradient(circle at 100% 100%, rgba(236, 122, 46, 0.13) 0%, var(--w-surface) 58%);
+  background-color: var(--w-surface);
+  border-left: 3px solid var(--w-warning);
   box-shadow: var(--w-shadow-paper);
 }
 
 .w-gov-kpi-red {
-  background: radial-gradient(circle at 100% 100%, rgba(229, 72, 88, 0.12) 0%, var(--w-surface) 58%);
+  background-color: var(--w-surface);
+  border-left: 3px solid var(--w-danger);
   box-shadow: var(--w-shadow-paper);
 }
 
@@ -201,13 +206,13 @@ body {
  * Element Plus Component Refinements (Whisper-Tactile + Whisper-Ring Craft)
  * ======================================================================== */
 
-/* Cards: whisper-ring paper elevation, 14px corners, no harsh wireframes */
+/* Cards: crisp 1px border, 8px enterprise corners, zero heavy glow */
 .el-card {
-  --el-card-border-radius: var(--w-radius-xl, 14px);
+  --el-card-border-radius: var(--w-radius-lg, 8px);
   --el-card-bg-color: var(--w-surface);
-  --el-card-border-color: transparent;
-  border: none;
-  box-shadow: var(--w-shadow-paper);
+  --el-card-border-color: var(--w-border);
+  border: 1px solid var(--w-border);
+  box-shadow: none;
 }
 
 .el-card__header {
@@ -218,7 +223,7 @@ body {
 
 /* Buttons: 8px geometry + Whisper-Tactile 1px top catchlight (exponential ease-out) */
 .el-button {
-  border-radius: var(--w-radius-sm, 8px);
+  border-radius: var(--w-radius-md, 6px);
   font-weight: 500;
   transition:
     background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -233,15 +238,11 @@ body {
 }
 
 .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 1px 2px rgba(14, 21, 37, 0.14);
+  box-shadow: none;
 }
 
 .el-button--primary:not(.is-plain):not(.is-text):not(.is-link):hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 2px 5px -1px rgba(14, 21, 37, 0.16);
+  box-shadow: none;
 }
 
 .el-button--default:not(.is-text):not(.is-link) {
@@ -270,7 +271,7 @@ body {
 .el-input__wrapper,
 .el-select__wrapper,
 .el-textarea__inner {
-  border-radius: var(--w-radius-sm, 8px);
+  border-radius: var(--w-radius-md, 6px);
   background-color: var(--w-surface);
   box-shadow: var(--w-shadow-field);
   transition: box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
@@ -293,7 +294,7 @@ body {
   --el-table-text-color: var(--w-fg);
   --el-table-border-color: var(--w-separator);
   --el-table-row-hover-bg-color: color-mix(in srgb, var(--w-accent) 4.5%, var(--w-surface));
-  border-radius: var(--w-radius-lg, 12px);
+  border-radius: var(--w-radius-lg, 8px);
   overflow: hidden;
   font-variant-numeric: tabular-nums;
 }
@@ -320,7 +321,7 @@ body {
 /* Dialogs, Drawers & Poppers: 14px sculpted overlay */
 .el-dialog,
 .el-message-box {
-  border-radius: var(--w-radius-xl, 14px);
+  border-radius: var(--w-radius-lg, 8px);
   background-color: var(--w-overlay);
   box-shadow: var(--w-shadow-overlay);
   border: 1px solid var(--w-border);
@@ -355,7 +356,7 @@ body {
 }
 
 .el-popper.is-light {
-  border-radius: var(--w-radius-md, 10px);
+  border-radius: var(--w-radius-md, 6px);
   background-color: var(--w-overlay);
   border: 1px solid var(--w-border);
   box-shadow: var(--w-shadow-overlay);
@@ -370,7 +371,7 @@ body {
 
 .el-tree-node__content {
   height: 30px;
-  border-radius: var(--w-radius-sm, 8px);
+  border-radius: var(--w-radius-md, 6px);
   margin-bottom: 2px;
   transition: background-color 140ms ease, color 140ms ease;
 }
@@ -418,7 +419,7 @@ body {
 .el-pagination.is-background .el-pager li,
 .el-pagination.is-background .btn-prev,
 .el-pagination.is-background .btn-next {
-  border-radius: var(--w-radius-sm, 8px);
+  border-radius: var(--w-radius-md, 6px);
   background-color: var(--w-surface);
   box-shadow: var(--w-shadow-paper);
 }

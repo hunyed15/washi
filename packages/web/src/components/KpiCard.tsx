@@ -43,15 +43,15 @@ export function KpiCard({
   return (
     <dl
       className={cn(
-        "w-paper flex flex-col justify-between rounded-[14px]",
-        compact ? "p-3.5" : "p-4",
+        "flex flex-col justify-between rounded-[var(--w-radius-lg)] border border-border bg-surface",
+        compact ? "p-4" : "p-5",
         className
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <dt className="flex items-center gap-2 text-[12.5px] font-medium text-fg-secondary">
           {icon && (
-            <span className="flex size-6 items-center justify-center rounded-[7px] bg-fill text-fg-secondary [&_svg]:size-3.5">
+            <span className="inline-flex items-center text-fg-muted [&_svg]:size-4">
               {icon}
             </span>
           )}
@@ -66,8 +66,8 @@ export function KpiCard({
         <div>
           <dd
             className={cn(
-              "w-num font-medium tracking-[-0.024em] text-fg",
-              compact ? "text-[21px] leading-[26px]" : "text-[26px] leading-[32px]"
+              "w-num font-semibold tracking-[-0.02em] text-fg",
+              compact ? "text-[22px] leading-[28px]" : "text-[28px] leading-[34px]"
             )}
           >
             {value}

@@ -358,14 +358,13 @@ export function SaasIssueTrackerView({ isThumb = false }: { isThumb?: boolean })
       variant="hero"
       brand={
         <span className="flex items-center gap-2">
-          <span className="w-nav-pill-active inline-flex size-6.5 items-center justify-center rounded-[8px]">
+          <span className="inline-flex size-6 items-center justify-center rounded-[var(--w-radius-sm)] bg-accent text-accent-fg">
             <ListCheck className="size-3.5" />
           </span>
           <span className="text-[14px]">Linearis</span>
         </span>
       }
-      brandBadge="Sprint 24"
-      sidebarWidth="w-[208px]"
+      sidebarWidth="w-[220px]"
       sidebarItems={[
         { id: "sprint", label: "当前迭代", icon: <Layers />, badge: issues.length, group: "研发协作" },
         { id: "inbox", label: "待规划收件箱", icon: <ListCheck />, badge: issues.filter((i) => i.status === "backlog").length, group: "研发协作" },
@@ -408,9 +407,9 @@ export function SaasIssueTrackerView({ isThumb = false }: { isThumb?: boolean })
         </div>
       }
       statusLeft={<span className="w-num">Sprint 24 · 已发布 {issues.filter((i) => i.status === "done").length}/{issues.length}</span>}
-      statusRight={<span>支持拖拽换列与原地编辑标题</span>}
+      statusRight={<span>Arco Enterprise 视图</span>}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <div className="w-52">
@@ -781,12 +780,12 @@ export function SaasBillingSettingsView({ isThumb = false }: { isThumb?: boolean
       statusLeft={<span>当前方案：{currentPlan.toUpperCase()} · {billingCycle === "annual" ? "按年结算" : "按月结算"}</span>}
       statusRight={<span className="w-num">下次扣费日 2027-01-01</span>}
     >
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-3 pb-5">
+      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto p-5">
         <div className="flex w-full max-w-[820px] flex-col gap-4">
           {section === "usage" && (
             <>
-              {/* Luminous Soft-Blue Sculpted Plan Summary Card (HeroUI / BoardUI Daylight Craft) */}
-              <div className="w-soft-blue-card flex flex-wrap items-center justify-between gap-4 rounded-[18px] px-5 py-4">
+              {/* Clean Enterprise Plan Summary Card */}
+              <div className="w-soft-blue-card flex flex-wrap items-center justify-between gap-4 rounded-[var(--w-radius-lg)] px-5 py-4">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
                     <Chip tone="accent" size="xs">{currentPlan.toUpperCase()} PLAN</Chip>

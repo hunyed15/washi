@@ -1,6 +1,6 @@
 # Washi UI (v3.0)
 
-> Neutral-Modern default (`#F7F7F8` / `#FFFFFF` / `#111214` / `#0066FF` / `#D92D3E`, dark `#0B0C0E` / `#131418` / `#2667FF` with 1px anodized top rim-light) + opt-in `washi` & `gov-blue` palettes, WCAG 2.1 AA verified across every palette & mode, W3C DTCG tokens, Route B true multi-platform UI & AI Agent system for Web (React 19 + Vue 3 / Element Plus CSS bridge), Tauri/Electron PC, React Native App, and Taro/WXSS Mini App.
+> Crisp Enterprise default (`#F2F3F5` / `#FFFFFF` / `#1D2129` / `#165DFF` / `#D92D3E` / border `#E5E6EB`, radius `4/6/8/10/12px`, dark `#0B0C0E` / `#131418` / `#2667FF`) + opt-in `washi` & `gov-blue` palettes, WCAG 2.1 AA verified across every palette & mode, W3C DTCG tokens, Route B true multi-platform UI & AI Agent system for Web (React 19 + Vue 3 / Element Plus CSS bridge), Tauri/Electron PC, React Native App, and Taro/WXSS Mini App.
 
 ## Key Files & AI-Native Tooling
 - Design System Spec: `DESIGN.md`

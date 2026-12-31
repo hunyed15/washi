@@ -1,6 +1,6 @@
 ---
 name: washi-ui
-description: Authoritative Washi UI v3.0 design system skill: Neutral-Modern default tokens (#F7F7F8 / #FFFFFF / #111214 / #0066FF) + opt-in washi & gov-blue palettes, WCAG 2.1 AA contrast, W3C DTCG export, 180+ AST-indexed components across Web/PC/RN App/Mini App + Vue 3 Element Plus bridge, anti-slop guardrails, and @washi/mcp-server v1.0.0 protocol workflow.
+description: Authoritative Washi UI v3.0 design system skill: Neutral-Modern default tokens (#F2F3F5 / #FFFFFF / #1D2129 / #165DFF / border #E5E6EB) + opt-in washi & gov-blue palettes, WCAG 2.1 AA contrast, W3C DTCG export, 180+ AST-indexed components across Web/PC/RN App/Mini App + Vue 3 Element Plus bridge, anti-slop guardrails, and @washi/mcp-server v1.0.0 protocol workflow.
 ---
 
 # Washi UI Skill (v3.0)
@@ -23,17 +23,17 @@ For deep details when MCP is offline, read progressive references:
 ## 2. Visual System & WCAG 2.1 AA Guardrails
 
 1. **Neutral-Modern Default (Zero Tint, Zero Decorative Slop)**:
-   - **Light**: canvas `#F7F7F8`, surface `#FFFFFF`, muted `#EFEFF2`, text `#111214` / secondary `#424550` / muted `#5A5E6B`, accent `#0066FF` (hover `#0052D9`), danger `#D92D3E`.
-   - **Dark (`[data-theme="dark"]` or `.dark`)**: canvas `#0B0C0E`, surface `#131418`, muted `#191B20`, text `#F4F5F7` / muted `#8D92A0`, accent `#2667FF` (soft link `#8BB5FF`), danger `#D92D3E`, with `1px` anodized top rim-light on elevated surfaces.
+   - **Light (Arco × Baidu Cloud)**: canvas `#F2F3F5`, surface `#FFFFFF`, muted `#EBEDF0`, border `#E5E6EB` / strong `#C9CDD4`, text `#1D2129` / secondary `#4E5969` / muted `#606875`, accent `#165DFF` (hover `#0E42D2`), danger `#D92D3E`.
+   - **Dark (`[data-theme="dark"]` or `.dark`)**: canvas `#0B0C0E`, surface `#131418`, muted `#1B1D24`, border `rgba(255,255,255,0.14)`, text `#F2F3F5` / muted `#8E95A2`, accent `#2667FF` (soft link `#93B8FF`), danger `#D92D3E`.
    - **Opt-In Palettes Only**: Apply `data-palette="washi"` (warm paper `#F5F2EB` / indigo `#1F4E9E`, dark AA `#3564B8` / `#C9362C`) or `data-palette="gov-blue"` (Chinese gov blue `#1468E0`, dark AA `#1A6CE8`) ONLY when explicitly requested. Never default to cream backgrounds or serif titles.
 2. **Geometry, Micro-Craft & Motion**:
-   - Controls use `8px` radius (`--radius: 0.5rem`), cards/overlays use `14px`, compact desktop mode (`data-density="compact"`) aligns `Button` (`var(--w-h-sm/md/lg)`) flush with `Input`/`Select`.
+   - Controls use `4px–6px` radius (`--radius: 0.375rem`), cards/overlays use `8px–10px`, compact desktop mode (`data-density="compact"`) aligns `Button` (`var(--w-h-sm/md/lg)`) flush with `Input`/`Select`.
    - Pure sans-serif stack (`Inter Variable` + `PingFang SC / Noto Sans SC` + `Geist Mono`); forbid `Microsoft YaHei`; enforce `>= 11px` floor and `.w-num` (`tabular-nums`) on all metrics, prices, counts, and timestamps.
    - Motion uses exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`), `active:translate-y-[0.5px]` tactile press, `.w-focus-ring` unified keyboard focus, and honors `prefers-reduced-motion`.
 3. **Anti-Slop Rules** *(adapted from `unslop` & `impeccable`)*:
    - Never hardcode hex values or raw Tailwind palette classes (`bg-blue-500`, `text-gray-500`) in `.ts`/`.tsx`.
    - Never use arbitrary spacing (`p-[7px]`), `transition-all`, `hover:scale` card bounce, uppercase tracked eyebrows, greeting headlines (`欢迎回来`, `下午好！`), emoji UI icons, or decorative `<Sparkles>` on non-AI controls.
-   - Keep at most 1 solid primary CTA per viewport; pair every interactive state with keyboard + ARIA support (`WashiErrorBoundary` + loading skeleton + retry recovery on async views).
+   - Keep at most 1 solid primary CTA per viewport; avoid filler copy, 3-layer nested cards, decorative badges, and dual radial-gradient hero glows. Follow `interior.dev` micro-interaction craft: zero layout-width jump on loading buttons (invisible label placeholder + centered spinner), `120ms` spinner grace period, and `aria-busy` instead of focus-locking `disabled`. Pair async views with `WashiErrorBoundary` + loading skeleton + retry recovery.
 
 ## 3. Cross-Platform & Packaging Rules (Route B)
 
