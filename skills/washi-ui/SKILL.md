@@ -1,6 +1,6 @@
 ---
 name: washi-ui
-description: Authoritative Washi UI v3.0 design system skill: Neutral-Modern default tokens (#F2F3F5 / #FFFFFF / #1D2129 / #165DFF / border #E5E6EB) + opt-in washi & gov-blue palettes, WCAG 2.1 AA contrast, W3C DTCG export, 180+ AST-indexed components across Web/PC/RN App/Mini App + Vue 3 Element Plus bridge, anti-slop guardrails, and @washi/mcp-server v1.0.0 protocol workflow.
+description: Authoritative Washi UI v3.1 design system skill: single default Neutral-Modern palette (#F2F3F5 / #FFFFFF / #1D2129 / #165DFF / border #E5E6EB, Light & Dark, no palette switcher UI), WCAG 2.1 AA contrast, W3C DTCG export, 200+ AST-indexed components across Web/Native PC/RN App/Mini App + Vue 3 Element Plus bridge, Big-Tech subtraction & anti-slop guardrails, and @washi/mcp-server v1.0.0 protocol workflow.
 ---
 
 # Washi UI Skill (v3.1)
@@ -34,10 +34,10 @@ When `@washi/mcp-server` (`pnpm mcp`, v1.0.0) is connected, follow this determin
 1. **Plan**: Call `washi_plan_ui({ prompt, platform })` (or `washi_inspect_project` on an existing workspace) to pick exact components, subpaths, optional peers, and specialized engine boundaries.
 2. **Introspect (Zero Hallucination)**: Call `washi_get_component_api({ name })` to get exact TypeScript AST-extracted Props, types, defaults, and JSX snippets (~10× lighter than reading raw `.tsx`). Use `washi_search_components` to discover components by keyword, category, or prop name.
 3. **Tokens & Contrast**: Call `washi_get_tokens({ format })` (`json` / `dtcg` / `css` / `element-plus` / `wxss` / `rn` / `styles`) or `washi_check_contrast({ brandHex, paletteName })` to generate WCAG 2.1 AA verified Light & Dark palettes.
-4. **Self-Audit Before Finalizing**: Call `washi_audit_code({ code, platform })` — verifies tokens, AST-backed JSX prop names (`washi-unknown-prop`), Big-Tech subtraction rules (`bigtech-too-many-primary-ctas`, `bigtech-color-chip-spam`, `bigtech-box-in-box`, `bigtech-banned-microcopy`), WCAG a11y, Route B native isolation, RN/Mini App host rules, AND rejects hallucinated `@washi/*` imports against `api-index.json`.
+4. **Self-Audit Before Finalizing**: Call `washi_audit_code({ code, platform })` — verifies tokens, AST-backed JSX prop names (`washi-unknown-prop`), Big-Tech subtraction rules (`bigtech-too-many-primary-ctas`, `bigtech-color-chip-spam`, `bigtech-box-in-box`, `bigtech-banned-microcopy`), single-palette discipline (`no-unrequested-palette-switcher`), native desktop anti-wrapper rules (`pc-no-web-card-wrapper`), WCAG a11y, Route B native isolation, RN/Mini App host rules, AND rejects hallucinated `@washi/*` imports against `api-index.json`.
 
 For deep details when MCP is offline, read progressive references:
-- Full AST catalog (180+ exports): `references/api-catalog.md`
+- Full AST catalog (200+ exports): `references/api-catalog.md`
 - Cross-platform & Vue 3 bridge rules: `references/cross-platform.md`
 - MCP tools, resources & CLI recipes: `references/mcp-workflow.md`
 
@@ -46,7 +46,7 @@ For deep details when MCP is offline, read progressive references:
 1. **Neutral-Modern Default (Zero Tint, Zero Decorative Slop)**:
    - **Light (Arco × Baidu Cloud)**: canvas `#F2F3F5`, surface `#FFFFFF`, muted `#EBEDF0`, border `#E5E6EB` / strong `#C9CDD4`, text `#1D2129` / secondary `#4E5969` / muted `#606875`, accent `#165DFF` (hover `#0E42D2`), danger `#D92D3E`.
    - **Dark (`[data-theme="dark"]` or `.dark`)**: canvas `#0B0C0E`, surface `#131418`, muted `#1B1D24`, border `rgba(255,255,255,0.14)`, text `#F2F3F5` / muted `#8E95A2`, accent `#2667FF` (soft link `#93B8FF`), danger `#D92D3E`.
-   - **Opt-In Palettes Only**: Apply `data-palette="washi"` (warm paper `#F5F2EB` / indigo `#1F4E9E`, dark AA `#3564B8` / `#C9362C`) or `data-palette="gov-blue"` (Chinese gov blue `#1468E0`, dark AA `#1A6CE8`) ONLY when explicitly requested. Never default to cream backgrounds or serif titles.
+   - **Single Default Palette Discipline (No Palette Switcher UI)**: Ship ONLY the single default Neutral-Modern Light/Dark system (`#F2F3F5` / `#FFFFFF` / `#1D2129` / `#165DFF`). NEVER add multi-palette switcher buttons (e.g. `中性默认 / 政务亮蓝 / 和纸暖白`) into app headers or toolbars. Low-level token overrides (`data-palette="washi"` / `data-palette="gov-blue"`) remain strictly internal token-layer hooks for rare explicit brand builds only.
 2. **Geometry, Micro-Craft & Motion**:
    - Controls use `4px–6px` radius (`--radius: 0.375rem`), cards/overlays use `8px–10px`, compact desktop mode (`data-density="compact"`) aligns `Button` (`var(--w-h-sm/md/lg)`) flush with `Input`/`Select`.
    - Pure sans-serif stack (`Inter Variable` + `PingFang SC / Noto Sans SC` + `Geist Mono`); forbid `Microsoft YaHei`; enforce `>= 11px` floor and `.w-num` (`tabular-nums`) on all metrics, prices, counts, and timestamps.
@@ -59,7 +59,11 @@ For deep details when MCP is offline, read progressive references:
 ## 3. Cross-Platform & Packaging Rules (Route B)
 
 - **Subpath Hygiene (`@washi/web`)**: Import lightweight controls from `@washi/web/core` (zero `recharts`/`katex`/`mermaid`/`shiki` static overhead), charts from `@washi/web/charts`, AI Agent workflows from `@washi/web/ai` (optional peer `katex` & `mermaid` load lazily on demand).
-- **Theme Management**: Wrap Web/PC roots in `<WashiProvider theme="system" palette="default" locale="zh-CN">`. Use `useWashi()` for reactive theme/palette/density/locale and `useIsDarkMode()` for custom dark-reactive canvases.
+- **Theme Management**: Wrap Web/PC roots in `<WashiProvider theme="system" locale="zh-CN">`. Use `useWashi()` for reactive light/dark/density/locale and `useIsDarkMode()` for custom dark-reactive canvases. Do not expose palette switchers.
+- **Native Desktop (`@washi/pc`) Anti-Web-Wrapper Discipline**: Desktop apps (Tauri / Electron) MUST feel native (Cursor / Zed / TablePlus craft), NEVER like a web app wrapped in a PC window:
+  - Use ONE unified `38px` `WindowTitlebar` (`leftSlot` / `centerSlot` / `rightSlot` for sidebar toggles, mode switches, and panel toggles) — never stack 3 web headers.
+  - Use flush edge-to-edge `1px` hairline `SplitPane` panes (`p-0`, zero floating `w-soft-panel` / `w-paper` rounded web cards inside IDE or DB panes).
+  - Use native desktop chrome metrics: `44px` `ActivityRail` (2px left active bar), `32px` bottom-connected `WorkbenchTabs`, `22px` `StatusBar`, `24–26px` high-density tree/grid rows, right-click `ContextMenu`, and `useGlobalShortcut` (`Mod+B` / `Mod+J` / `Mod+I` / `Mod+Enter`).
 - **Route B Native Isolation**: `@washi/core`, `@washi/app` (React Native / Expo), and `@washi/mini-app` (Taro 4 / WeChat WXSS) MUST NEVER import `@washi/web`, `@heroui/react`, `react-dom`, or `@gravity-ui/icons`.
   - In `@washi/app`: always use string `fontWeight` (`"500"`), `shadowRN` (never `boxShadow`), and zero `color` on `<View>`.
   - In `@washi/mini-app`: always pair `flexDirection: "row"` with explicit `display: "flex"` on `<View>` and import `@washi/mini-app/wxss`.

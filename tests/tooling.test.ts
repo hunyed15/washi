@@ -454,6 +454,29 @@ export function SloppyPage() {
     });
     const commerceParsed = JSON.parse(commerceSearch?.result?.content?.[0]?.text ?? "{}");
     expect(commerceParsed.templates.length).toBe(2);
+
+    // 12. Native PC anti-wrapper & single default palette discipline audits
+    const pcWrapperAudit = handleJsonRpcMessage({
+      jsonrpc: "2.0",
+      id: 30,
+      method: "tools/call",
+      params: {
+        name: "washi_audit_code",
+        arguments: {
+          platform: "pc",
+          code: `import { WindowTitlebar } from "@washi/pc";
+export function BadDesktop() {
+  const setPalette = () => {};
+  return <div className="w-soft-panel"><WindowTitlebar title="App" /><button onClick={() => setPalette()}>政务亮蓝 / 和纸暖白</button></div>;
+}`,
+        },
+      },
+    });
+    const pcWrapperParsed = JSON.parse(pcWrapperAudit?.result?.content?.[0]?.text ?? "{}");
+    const pcWrapperRules = pcWrapperParsed.findings.map((f: { rule: string }) => f.rule);
+    expect(pcWrapperRules).toContain("pc-no-web-card-wrapper");
+    expect(pcWrapperRules).toContain("no-unrequested-palette-switcher");
+    expect(pcPlanParsed.nativeDesktopLayoutGuidance?.length).toBeGreaterThanOrEqual(3);
   });
 
   it("washi:add --alias keeps filesystem-relative CSS @import/@source paths", () => {

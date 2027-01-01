@@ -14,7 +14,7 @@
 
 - **中性现代大厂默认视觉（零色偏、零文艺装饰）**：
   - **默认清爽企业级（Arco Design Pro × 百度智能云）**：纯白组件面 `#FFFFFF`（暗色 `#131418`）配干净冷灰画布 `#F2F3F5`（暗色 `#0B0C0E`）、清晰 `1px` 中性细边 `#E5E6EB`（暗色 `rgba(255,255,255,0.14)`）、深炭黑主文字 `#1D2129`（暗色 `#F2F3F5`）、稳健科技蓝 `#165DFF`（暗色 `#2667FF`，软链接 `#93B8FF`）与高对比危险色 `#D92D3E`。
-  - **按需业务色板（Opt-in）**：仅在明确需要时通过 `data-palette="gov-blue"`（政务亮蓝 `#1468E0` / 暗色 `#1A6CE8`）或 `data-palette="washi"`（暖白 `#F5F2EB` / 靛蓝 `#1F4E9E` / 暗色 `#3564B8`）覆盖，所有色板明暗态均通过 WCAG 2.1 AA `≥ 4.5:1` 校验。
+  - **唯一默认配色原则（禁止多色板切换器）**：全站与应用界面只交付这一套默认中性大厂明暗系统，**禁止**在顶栏、模板页或设置栏中擅自添加多色板切换按钮（如「中性默认 / 政务亮蓝 / 和纸暖白」切换器）。底层令牌仍保留 `data-palette="gov-blue"` / `data-palette="washi"` 仅作定向品牌覆写钩子，默认不暴露 UI 切换。
 - **统一工业级微细节与动效纪律**：
   - 按钮（`primary` / `ink` / `secondary` / `danger` / `SplitButton`）统一轻触感 `1px` 顶光、指数级缓出 `cubic-bezier(0.16, 1, 0.3, 1)`、`active:translate-y-[0.5px]` 按压反馈与 `.w-focus-ring` 焦点环；全部浮层共享 `overlayStack` LIFO 堆栈与 `prefers-reduced-motion` 降级。
 - **单层纸面秩序与 7 态完备（Impeccable Operate + Nielsen 十大原则）**：
@@ -61,10 +61,10 @@
 - `@washi/tokens`：单源令牌，构建输出 `dist/tokens.js` + `.d.ts`、`theme.css`、`element-plus.css`、`tokens.json`、`tokens.dtcg.json`（W3C DTCG 标准）、`tokens.wxss`、`tokens.rn.ts`。
 - `@washi/core`：零 DOM 纯逻辑层（WCAG 2.1 对比度 & 无障碍品牌色板生成器、ISO 二维码 `uqr`、流式 Markdown/表格/公式解析、安全 URL 清洗、简/繁/英 i18n、密码强度、实时日期预设、Vercel AI SDK `fromAiSdkMessage`、SSE 解析器）。
 - `@washi/web`：Web 主组件库（135+ 导出），提供 `@washi/web/core`（含响应式 `WashiProvider`/`useIsDarkMode`、`CommandDialog`、`FormField`、`CopyButton`、`InlineEdit`、`SplitButton`、`FacetedFilter`、`WashiErrorBoundary`、`SkeletonCard`/`Table`、`ListFilterBar`、`DataTable`、`TreeView`、`Pagination`、`ContextMenu`、`FloatingPortal`）、`@washi/web/charts`、`@washi/web/ai`（含分支编辑 `useWashiChat`、动态按需 KaTeX/Mermaid `StreamingMarkdown`、带 ErrorBoundary 隔离的 `createGenerativeRegistry`/`GenerativeUIRenderer`、`ComposerPanel`、`ApprovalCard`）。
-- `@washi/pc`：Tauri / Electron 桌面工作台（Tauri + Electron 双拖拽 `WindowTitlebar`、方向键 `ActivityRail`、W3C APG 可关闭 `WorkbenchTabs`、横纵 `SplitPane`、`StatusBar`、`useGlobalShortcut`）。
+- `@washi/pc`：原生桌面工作台（拒绝 PC 套壳！38px 统一 `WindowTitlebar` 支持 `leftSlot`/`centerSlot`/`rightSlot` + macOS/Win11 原生窗口控件、44px `ActivityRail` 含 2px 左指示条、32px 底部连通 `WorkbenchTabs`、无缝贴边 1px 细线 `SplitPane`、22px `StatusBar`、`useGlobalShortcut`、`ContextMenu`；桌面窗格内严禁堆砌悬浮 Web 圆角大卡片）。
 - `@washi/app`：零 DOM React Native / Expo 原生模组（`WashiAppProvider` + `MobileShell`、`MobileButton`、`MobileInput`、`MobileCard`、`MobileBadge`、`MobileListGroup`、`SwipeCell`、`PullToRefresh`、`ResultView`、`BottomTabBar`、`ActionSheet`）。
 - `@washi/mini-app`：零 DOM Taro 4 / 微信 WXSS 模组（`WashiMiniProvider` + `CapsuleNavbar`、`NoticeBar`、`GridMenu`、`MiniButton`、`MiniCellGroup`、`MiniPopup`、`PickupCodeCard`、`SkuActionBar`、`CascaderPicker`、`MiniTabBar` + `./wxss`）。
-- **AI 工具链 v1.0**：TS Compiler AST 实时提取 180+ 公共符号至 `packages/registry/api-index.json`；`@washi/mcp-server` v1.0.0 提供 10 个工具（含 `washi_get_component_api`、`washi_check_contrast`、`washi_plan_ui`、`washi_audit_code` 防幻觉导入校验、`washi_inspect_project`）+ 7 个资源 + 4 个 Prompts。
+- **AI 工具链 v1.1**：TS Compiler AST 实时提取 200+ 公共符号至 `packages/registry/api-index.json`；`@washi/mcp-server` 提供 10 个工具（含 `washi_get_component_api`、`washi_check_contrast`、`washi_plan_ui`、`washi_audit_code` 防幻觉导入与 JSX Prop 校验 / 大厂减法 / 桌面反套壳审计、`washi_inspect_project`）+ 7 个资源 + 4 个 Prompts。
 
 ## 6. Vue 3 / Element Plus 桥接与专业引擎外挂边界
 

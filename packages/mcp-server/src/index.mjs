@@ -811,6 +811,34 @@ function auditSnippet(code, platform = "web", apiIndex = null) {
     });
   }
 
+  // Single Default Palette Discipline: disallow unrequested multi-palette switcher buttons in UI
+  const hasPaletteSwitcherUi =
+    /(?:和纸暖白[\s\S]{0,160}政务亮蓝|政务亮蓝[\s\S]{0,160}和纸暖白|\bsetPreviewPalette\b|\bsetPalette\s*\()/m.test(raw);
+  if (hasPaletteSwitcherUi) {
+    findings.push({
+      line: 1,
+      rule: "no-unrequested-palette-switcher",
+      severity: "warning",
+      match: "multi-palette switcher UI",
+      message: "Washi 默认只保留唯一中性大厂配色（明/暗两态），不要在业务页面或顶栏里添加多色板切换按钮",
+    });
+  }
+
+  // Native Desktop (@washi/pc) Anti-Web-Wrapper Discipline
+  if (platform === "pc") {
+    const webCardWrap = raw.match(/\b(?:w-soft-panel|w-paper|rounded-\[1[4-9]px\]|rounded-2xl)\b/);
+    if (webCardWrap) {
+      const lineNum = raw.slice(0, webCardWrap.index ?? 0).split(/\r?\n/).length;
+      findings.push({
+        line: lineNum,
+        rule: "pc-no-web-card-wrapper",
+        severity: "warning",
+        match: webCardWrap[0],
+        message: `桌面端禁止套用 Web 悬浮圆角卡片（${webCardWrap[0]}），以免产生“PC 套壳感”；请改用无缝贴边 1px 细线 SplitPane + 38px 统一 WindowTitlebar + 22px StatusBar`,
+      });
+    }
+  }
+
   const errorCount = findings.filter((f) => f.severity === "error").length;
   const warningCount = findings.filter((f) => f.severity === "warning").length;
   return {
@@ -834,7 +862,7 @@ const INTENT_RULES = [
   { match: /code|sql|diff|log|代码|差异|快照/i, web: ["CodeBlock", "DiffViewer", "CopyButton"] },
   { match: /modal|dialog|drawer|confirm|delete|弹窗|抽屉|删除|确认/i, web: ["Dialog", "Drawer", "AlertDialog", "SplitButton"] },
   { match: /error|loading|skeleton|容错|骨架|降级/i, web: ["WashiErrorBoundary", "SkeletonCard", "SkeletonTable", "EmptyState"] },
-  { match: /desktop|tauri|electron|ide|桌面|分栏/i, pc: ["WindowTitlebar", "ActivityRail", "WorkbenchTabs", "SplitPane", "StatusBar", "useGlobalShortcut"] },
+  { match: /desktop|tauri|electron|ide|桌面|分栏/i, pc: ["WindowTitlebar", "ActivityRail", "WorkbenchTabs", "SplitPane", "StatusBar", "ContextMenu", "useGlobalShortcut"] },
   { match: /mobile|ios|android|expo|rn|移动/i, app: ["WashiAppProvider", "MobileShell", "MobileCard", "MobileButton", "MobileInput", "MobileListGroup", "SwipeCell", "BottomTabBar", "ActionSheet"] },
   { match: /mini|wechat|taro|uni-app|小程序|核销|商城/i, mini: ["WashiMiniProvider", "CapsuleNavbar", "NoticeBar", "GridMenu", "MiniCellGroup", "MiniButton", "MiniPopup", "PickupCodeCard", "SkuActionBar", "MiniTabBar"] },
 ];
@@ -925,6 +953,16 @@ function planUi(prompt, platform = "web", apiIndex) {
     importStatements,
     optionalPeersNeeded: Array.from(peerDeps),
     specializedEngineBoundaries: engineNotes,
+    ...(platform === "pc"
+      ? {
+          nativeDesktopLayoutGuidance: [
+            "Use ONE unified 38px WindowTitlebar (leftSlot/centerSlot/rightSlot) instead of stacking multiple web headers.",
+            "Use flush edge-to-edge 1px SplitPane panes (zero floating w-soft-panel / w-paper web cards inside IDE or DB workspaces).",
+            "Pair 44px ActivityRail + 32px connected WorkbenchTabs + 22px StatusBar + right-click ContextMenu + Mod+B/Mod+J/Mod+I/Mod+Enter shortcuts.",
+            "Keep only the single default Neutral-Modern Light/Dark theme — do not render palette switcher buttons.",
+          ],
+        }
+      : {}),
     installCommand:
       platform === "web"
         ? "pnpm washi:add web --to src/washi"
