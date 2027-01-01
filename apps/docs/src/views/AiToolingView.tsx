@@ -123,7 +123,7 @@ export function DataOpsStudioView({ isThumb = false }: { isThumb?: boolean }) {
   "params": { "name": "washi_get_guidelines", "arguments": {} }
 }`,
     sampleResponse: `# Washi 设计规范（DESIGN.md · v3.0）
-- 双材质色阶：optical（瓷白） / washi（和纸暖白 + 靛蓝）
+- 统一中性大厂语义令牌：--w-canvas / --w-surface / --w-fg / --w-accent（全套 WCAG AA 对比度）
 - WCAG 2.1 AA 对比度达标 + unslop + CJK 600 标题字重
 - Route B 真跨端零 DOM 隔离
 ...`,

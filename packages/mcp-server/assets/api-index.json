@@ -1191,7 +1191,7 @@
       "platform": "pc",
       "category": "desktop",
       "file": "packages/pc/src/components.tsx",
-      "line": 256,
+      "line": 275,
       "props": [
         {
           "name": "items",
@@ -1254,7 +1254,7 @@
       "platform": "pc",
       "category": "desktop",
       "file": "packages/pc/src/components.tsx",
-      "line": 498,
+      "line": 529,
       "props": [
         {
           "name": "left",
@@ -1312,7 +1312,7 @@
       "platform": "pc",
       "category": "desktop",
       "file": "packages/pc/src/components.tsx",
-      "line": 652,
+      "line": 681,
       "props": [
         {
           "name": "leftItems",
@@ -1369,7 +1369,7 @@
       "platform": "pc",
       "category": "desktop",
       "file": "packages/pc/src/components.tsx",
-      "line": 116,
+      "line": 118,
       "props": [
         {
           "name": "title",
@@ -1420,6 +1420,16 @@
           "required": false
         },
         {
+          "name": "leftSlot",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "centerSlot",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "rightSlot",
           "type": "ReactNode",
           "required": false
@@ -1441,7 +1451,7 @@
       "platform": "pc",
       "category": "desktop",
       "file": "packages/pc/src/components.tsx",
-      "line": 358,
+      "line": 383,
       "props": [
         {
           "name": "tabs",

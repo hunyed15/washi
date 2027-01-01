@@ -213,15 +213,11 @@ def run_check() -> int:
                 assert_no_overflow(page, f"tpl-{tid}")
                 if shot_dir and tid in (
                     "auth-enterprise-sso",
-                    "workspace-onboarding",
                     "executive-overview",
-                    "personal-workspace",
                     "dataops-studio",
-                    "cloud-ops-hub",
                     "erp-order-fulfillment",
-                    "commerce-sku-manager",
-                    "enterprise-form-wizard",
-                    "ai-knowledge-studio",
+                    "agent-desktop-studio",
+                    "desktop-db-studio",
                     "app-team-messenger",
                     "mini-commerce-shop",
                 ):

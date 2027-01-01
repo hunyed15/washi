@@ -89,7 +89,7 @@ export function ShortcutBadge({ keys, className }: ShortcutBadgeProps) {
       {keys.map((k, idx) => (
         <kbd
           key={`${k}-${idx}`}
-          className="inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--w-radius-sm)] border border-separator bg-surface px-1 font-mono text-[11px] font-medium text-fg-secondary"
+          className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[var(--w-radius-xs)] border border-border bg-surface px-1 font-mono text-[10px] font-medium leading-none text-fg-secondary"
         >
           {k}
         </kbd>
@@ -98,7 +98,7 @@ export function ShortcutBadge({ keys, className }: ShortcutBadgeProps) {
   );
 }
 
-/* ---------- WindowTitlebar (Tauri / Electron Frameless Drag-Region Bar) ---------- */
+/* ---------- WindowTitlebar (Tauri / Electron Unified Native Chrome) ---------- */
 export interface WindowTitlebarProps {
   title: string;
   subtitle?: string;
@@ -109,6 +109,8 @@ export interface WindowTitlebarProps {
   onMinimize?: () => void;
   onMaximize?: () => void;
   onClose?: () => void;
+  leftSlot?: ReactNode;
+  centerSlot?: ReactNode;
   rightSlot?: ReactNode;
   className?: string;
 }
@@ -123,6 +125,8 @@ export function WindowTitlebar({
   onMinimize,
   onMaximize,
   onClose,
+  leftSlot,
+  centerSlot,
   rightSlot,
   className,
 }: WindowTitlebarProps) {
@@ -131,67 +135,82 @@ export function WindowTitlebar({
       data-tauri-drag-region=""
       style={dragRegionStyle}
       className={cn(
-        "flex h-11 w-full items-center justify-between gap-3 border-b border-separator bg-surface px-3.5 select-none",
+        "flex h-[38px] w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-surface-muted/75 px-3 select-none",
         className
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
         {platform === "macos" && (
-          <div style={noDragRegionStyle} className="flex items-center gap-2">
+          <div style={noDragRegionStyle} className="group/tl flex items-center gap-[7px] pr-1">
             <button
               type="button"
               aria-label="关闭窗口"
               onClick={onClose}
-              className="w-focus-ring size-3 cursor-pointer rounded-full bg-danger/90 transition-opacity hover:opacity-100"
-            />
+              className="w-focus-ring flex size-[11.5px] cursor-pointer items-center justify-center rounded-full bg-danger/90 ring-1 ring-inset ring-fg/15 transition-opacity"
+            >
+              <span className="text-[8px] font-bold leading-none text-fg/75 opacity-0 group-hover/tl:opacity-100">×</span>
+            </button>
             <button
               type="button"
               aria-label="最小化窗口"
               onClick={onMinimize}
-              className="w-focus-ring size-3 cursor-pointer rounded-full bg-warning/90 transition-opacity hover:opacity-100"
-            />
+              className="w-focus-ring flex size-[11.5px] cursor-pointer items-center justify-center rounded-full bg-warning/90 ring-1 ring-inset ring-fg/15 transition-opacity"
+            >
+              <span className="text-[8px] font-bold leading-none text-fg/75 opacity-0 group-hover/tl:opacity-100">−</span>
+            </button>
             <button
               type="button"
               aria-label="切换全屏"
               onClick={onMaximize}
-              className="w-focus-ring size-3 cursor-pointer rounded-full bg-success/90 transition-opacity hover:opacity-100"
-            />
+              className="w-focus-ring flex size-[11.5px] cursor-pointer items-center justify-center rounded-full bg-success/90 ring-1 ring-inset ring-fg/15 transition-opacity"
+            >
+              <span className="text-[8px] font-bold leading-none text-fg/75 opacity-0 group-hover/tl:opacity-100">+</span>
+            </button>
           </div>
         )}
-        <div data-tauri-drag-region="" className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-[13px] font-medium text-fg">{title}</span>
+        {leftSlot && (
+          <div style={noDragRegionStyle} className="flex items-center gap-1">
+            {leftSlot}
+          </div>
+        )}
+        <div data-tauri-drag-region="" className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-[12.5px] font-semibold tracking-[-0.01em] text-fg">{title}</span>
           {subtitle && (
-            <span className="shrink-0 whitespace-nowrap rounded-[var(--w-radius-sm)] bg-fill px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
-              {subtitle}
+            <span className="hidden shrink-0 whitespace-nowrap font-mono text-[11px] text-fg-muted sm:inline">
+              · {subtitle}
             </span>
           )}
         </div>
       </div>
 
-      {onSearchClick && (
+      {centerSlot ? (
+        <div style={noDragRegionStyle} className="flex min-w-0 items-center justify-center">
+          {centerSlot}
+        </div>
+      ) : onSearchClick ? (
         <button
           type="button"
           style={noDragRegionStyle}
           onClick={onSearchClick}
-          className="w-focus-ring hidden h-7 w-56 shrink-0 cursor-pointer items-center justify-between rounded-[var(--w-radius-md)] border border-separator bg-surface-muted/60 px-2.5 text-[12px] text-fg-muted transition-colors hover:bg-fill sm:flex"
+          className="w-focus-ring hidden h-[26px] w-72 shrink-0 cursor-pointer items-center justify-between rounded-[var(--w-radius-sm)] border border-border bg-surface/90 px-2.5 text-[11.5px] text-fg-muted transition-colors hover:border-border-strong hover:text-fg sm:flex"
         >
           <span className="inline-flex items-center gap-1.5 truncate">
-            <Magnifier className="size-3.5 shrink-0" />
+            <Magnifier className="size-3 shrink-0" />
             <span className="truncate">{searchPlaceholder}</span>
           </span>
           <ShortcutBadge keys={shortcutKeys} />
         </button>
-      )}
+      ) : null}
 
-      <div style={noDragRegionStyle} className="flex items-center gap-2">
+      <div style={noDragRegionStyle} className="flex items-center gap-1">
         {rightSlot}
         {platform === "windows" && (
-          <div className="ml-1 flex items-center gap-0.5 text-fg-muted">
+          <div className="ml-1 flex items-center text-fg-muted">
             <button
               type="button"
               aria-label="最小化窗口"
               onClick={onMinimize}
-              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] hover:bg-fill hover:text-fg"
+              className="w-focus-ring flex h-[28px] w-8 cursor-pointer items-center justify-center rounded-[var(--w-radius-xs)] hover:bg-fill hover:text-fg"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
                 <path d="M1.5 5h7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
@@ -201,7 +220,7 @@ export function WindowTitlebar({
               type="button"
               aria-label="最大化窗口"
               onClick={onMaximize}
-              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] hover:bg-fill hover:text-fg"
+              className="w-focus-ring flex h-[28px] w-8 cursor-pointer items-center justify-center rounded-[var(--w-radius-xs)] hover:bg-fill hover:text-fg"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
                 <rect
@@ -219,7 +238,7 @@ export function WindowTitlebar({
               type="button"
               aria-label="关闭窗口"
               onClick={onClose}
-              className="w-focus-ring flex size-7 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] hover:bg-danger-soft hover:text-danger-fg"
+              className="w-focus-ring flex h-[28px] w-8 cursor-pointer items-center justify-center rounded-[var(--w-radius-xs)] hover:bg-danger hover:text-accent-fg"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
                 <path
@@ -277,11 +296,11 @@ export function ActivityRail({
     <aside
       aria-label="桌面主导航"
       className={cn(
-        "flex w-14 shrink-0 flex-col items-center justify-between border-r border-separator bg-surface-muted/40 py-2.5",
+        "flex w-11 shrink-0 flex-col items-center justify-between border-r border-border bg-surface-muted/65 py-2",
         className
       )}
     >
-      <div className="flex flex-col items-center gap-1.5">
+      <div className="flex w-full flex-col items-center gap-1">
         {items.map((item, idx) => {
           const active = item.id === activeId;
           return (
@@ -313,18 +332,24 @@ export function ActivityRail({
                 }
               }}
               className={cn(
-                "w-focus-ring relative flex size-9 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] transition-colors [&_svg]:size-4",
+                "w-focus-ring relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--w-radius-sm)] transition-colors [&_svg]:size-[15px]",
                 active
-                  ? "bg-accent text-accent-fg shadow-field"
-                  : "text-fg-muted hover:bg-fill hover:text-fg"
+                  ? "bg-surface text-fg shadow-field"
+                  : "text-fg-muted hover:bg-surface/60 hover:text-fg"
               )}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 bottom-1.5 -left-[6px] w-[2px] rounded-r-full bg-accent"
+                />
+              )}
               {item.icon}
               {item.badge !== undefined &&
                 (typeof item.badge === "number"
                   ? item.badge > 0
                   : String(item.badge).trim().length > 0) && (
-                  <span className="w-num absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-[15px] font-medium text-accent-fg">
+                  <span className="w-num absolute -top-0.5 -right-0.5 flex min-w-3.5 items-center justify-center rounded-full bg-accent px-1 text-[9.5px] leading-[13px] font-semibold text-accent-fg">
                     {item.badge}
                   </span>
                 )}
@@ -333,7 +358,7 @@ export function ActivityRail({
         })}
       </div>
 
-      {footerSlot && <div className="flex flex-col items-center gap-1.5">{footerSlot}</div>}
+      {footerSlot && <div className="flex flex-col items-center gap-1">{footerSlot}</div>}
     </aside>
   );
 }
@@ -379,11 +404,11 @@ export function WorkbenchTabs({
   return (
     <div
       className={cn(
-        "flex h-9 w-full items-center gap-1 overflow-x-auto border-b border-separator bg-surface-muted/30 px-2",
+        "flex h-8 w-full shrink-0 items-stretch overflow-x-auto border-b border-border bg-surface-muted/65",
         className
       )}
     >
-      <div role="tablist" aria-label="工作区标签" className="flex items-center gap-1">
+      <div role="tablist" aria-label="工作区标签" className="flex items-stretch">
         {tabs.map((tab, idx) => {
           const active = tab.id === activeId;
           return (
@@ -433,12 +458,18 @@ export function WorkbenchTabs({
                 }
               }}
               className={cn(
-                "w-focus-ring group flex h-7 max-w-[180px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--w-radius-md)] px-2.5 text-[12px] select-none transition-colors",
+                "w-focus-ring group relative flex h-full max-w-[192px] shrink-0 cursor-pointer items-center gap-1.5 border-r border-border px-3 text-[12px] select-none transition-colors",
                 active
-                  ? "bg-surface font-medium text-fg shadow-field"
-                  : "text-fg-secondary hover:bg-fill hover:text-fg"
+                  ? "bg-surface font-medium text-fg"
+                  : "text-fg-secondary hover:bg-surface/50 hover:text-fg"
               )}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 right-0 left-0 h-[2px] bg-accent"
+                />
+              )}
               {tab.icon && (
                 <span aria-hidden="true" className="shrink-0 text-fg-muted [&_svg]:size-3.5">
                   {tab.icon}
@@ -459,7 +490,7 @@ export function WorkbenchTabs({
                     e.stopPropagation();
                     onClose(tab.id);
                   }}
-                  className="cursor-pointer rounded-[var(--w-radius-sm)] p-0.5 text-fg-muted opacity-70 hover:bg-fill hover:text-fg hover:opacity-100"
+                  className="cursor-pointer rounded-[var(--w-radius-xs)] p-0.5 text-fg-muted opacity-0 transition-opacity group-hover:opacity-80 hover:bg-fill hover:text-fg hover:opacity-100"
                 >
                   <Xmark className="size-3" aria-hidden="true" />
                 </span>
@@ -474,7 +505,7 @@ export function WorkbenchTabs({
           type="button"
           aria-label="新建标签页"
           onClick={onNewTab}
-          className="w-focus-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--w-radius-md)] text-fg-muted hover:bg-fill hover:text-fg"
+          className="w-focus-ring flex h-full w-8 shrink-0 cursor-pointer items-center justify-center text-fg-muted hover:bg-surface/50 hover:text-fg"
         >
           <Plus className="size-3.5" />
         </button>
@@ -554,10 +585,7 @@ export function SplitPane({
     >
       <div
         style={{ flexBasis: `${ratio}%` }}
-        className={cn(
-          "min-h-0 min-w-0 shrink-0 overflow-auto p-3",
-          isVerticalStack ? "border-b border-separator" : "border-b border-separator md:border-r-0 md:border-b-0"
-        )}
+        className="min-h-0 min-w-0 shrink-0 overflow-hidden"
       >
         {left}
       </div>
@@ -614,27 +642,28 @@ export function SplitPane({
           }
         }}
         className={cn(
-          "w-focus-ring shrink-0 items-center justify-center bg-surface-muted/50 transition-colors hover:bg-accent/20",
+          "w-focus-ring group relative shrink-0 bg-border transition-colors hover:bg-accent",
           isVerticalStack
-            ? "flex h-1.5 w-full cursor-row-resize border-y border-separator"
-            : "hidden w-1.5 cursor-col-resize border-x border-separator md:flex",
-          dragging && "bg-accent/30"
+            ? "flex h-[1px] w-full cursor-row-resize"
+            : "hidden h-full w-[1px] cursor-col-resize md:flex",
+          dragging && "bg-accent"
         )}
       >
         <span
+          aria-hidden="true"
           className={cn(
-            "rounded-full bg-border-strong",
-            isVerticalStack ? "h-0.5 w-6" : "h-6 w-0.5"
+            "absolute z-10",
+            isVerticalStack ? "-top-1 -bottom-1 right-0 left-0" : "top-0 bottom-0 -left-1 -right-1"
           )}
         />
       </div>
 
-      <div className="min-h-0 min-w-0 flex-1 overflow-auto p-3">{right}</div>
+      <div className="min-h-0 min-w-0 flex-1 overflow-hidden">{right}</div>
     </div>
   );
 }
 
-/* ---------- StatusBar (Desktop Bottom Telemetry Strip) ---------- */
+/* ---------- StatusBar (Native Desktop 22px Telemetry Strip) ---------- */
 export interface StatusBarProps {
   leftItems?: ReactNode[];
   rightItems?: ReactNode[];
@@ -659,7 +688,7 @@ export function StatusBar({
   return (
     <footer
       className={cn(
-        "flex h-7 w-full items-center justify-between gap-3 border-t border-separator bg-surface-muted/50 px-3 font-mono text-[11px] text-fg-muted",
+        "flex h-[22px] w-full shrink-0 items-center justify-between gap-3 border-t border-border bg-surface-muted/80 px-2.5 font-mono text-[10.5px] leading-none text-fg-muted select-none",
         className
       )}
     >

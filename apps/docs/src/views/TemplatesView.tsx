@@ -21,7 +21,6 @@ import {
   TEMPLATE_GROUP_LABELS,
   TEMPLATE_GROUP_ORDER,
   type TemplateGroup,
-  type TemplatePalette,
   type TemplatePlatform,
 } from "./templates/types";
 
@@ -29,13 +28,7 @@ export type TemplateId = string;
 export const TEMPLATES = FLAGSHIP_TEMPLATES;
 
 /** Intersection-gated live 1200×750 preview card for silky gallery scrolling. */
-function LiveTemplateThumb({
-  id,
-  palette = "default",
-}: {
-  id: string;
-  palette?: TemplatePalette;
-}) {
+function LiveTemplateThumb({ id }: { id: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.32);
   const [visible, setVisible] = useState(false);
@@ -74,7 +67,6 @@ function LiveTemplateThumb({
       <div
         ref={hostRef}
         aria-hidden="true"
-        data-palette={palette !== "default" ? palette : undefined}
         className="w-bezel-stage w-thumb-stage relative aspect-[16/10] w-full overflow-hidden bg-canvas"
       >
         {visible ? (
@@ -105,12 +97,9 @@ export function TemplatesView({
   const [platformFilter, setPlatformFilter] = useState<"all" | TemplatePlatform>("all");
   const [query, setQuery] = useState("");
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
-  const [previewPalette, setPreviewPalette] = useState<TemplatePalette>("default");
 
   useEffect(() => {
     if (!active) return;
-    const found = FLAGSHIP_TEMPLATES.find((t) => t.id === active);
-    setPreviewPalette(found?.defaultPalette ?? "default");
     setViewport("desktop");
   }, [active]);
 
@@ -163,17 +152,6 @@ export function TemplatesView({
           <div className="flex flex-wrap items-center gap-2">
             <Segment
               size="sm"
-              value={previewPalette}
-              onChange={(v) => setPreviewPalette(v as TemplatePalette)}
-              options={[
-                { value: "default", label: "中性默认" },
-                { value: "gov-blue", label: "政务亮蓝" },
-                { value: "washi", label: "和纸暖白" },
-              ]}
-            />
-
-            <Segment
-              size="sm"
               value={viewport}
               onChange={(v) => setViewport(v as typeof viewport)}
               options={[
@@ -214,7 +192,6 @@ export function TemplatesView({
         {/* Interactive Template Live Stage */}
         <div className="flex h-[clamp(620px,calc(100vh-185px),820px)] min-w-0 shrink-0 justify-center overflow-hidden">
           <div
-            data-palette={previewPalette !== "default" ? previewPalette : undefined}
             className={cn(
               "flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--w-radius-lg)] border border-border bg-canvas transition-[max-width] duration-200",
               frameWidth
@@ -328,7 +305,7 @@ export function TemplatesView({
             }}
             className="group flex cursor-pointer flex-col gap-3 rounded-[14px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--w-focus)]"
           >
-            <LiveTemplateThumb id={tpl.id} palette={tpl.defaultPalette} />
+            <LiveTemplateThumb id={tpl.id} />
 
             <div className="flex flex-col gap-1.5 px-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
